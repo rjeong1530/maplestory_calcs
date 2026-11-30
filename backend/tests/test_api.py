@@ -130,6 +130,18 @@ class ApiTests(unittest.TestCase):
         self.assertNotIn('ATT_PCT', options['potential']['effects'])
         potential_line_values = options['potential']['values_by_line']
         self.assertEqual([row['line'] for row in potential_line_values], [1, 2, 3])
+        first_line_str_value = potential_line_values[0]['values']['STR_PCT'][-1]
+        first_line_str_probability = next(
+            row['probability']
+            for row in potential_line_values[0]['probabilities']['STR_PCT']
+            if row['value'] == first_line_str_value
+        )
+        expected_first_line_str_probability = sum(
+            option.probability
+            for option in calculator.get_potentials_by_line('hat', 150, 'black')[1]
+            if option.effects.get('STR_PCT') == first_line_str_value and '올스탯' not in option.name
+        )
+        self.assertAlmostEqual(first_line_str_probability, expected_first_line_str_probability)
         self.assertEqual(
             potential_line_values[0]['values']['STR_PCT'],
             sorted({

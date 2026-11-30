@@ -8,6 +8,7 @@ import { LoadingPlaceholder } from '../ui/loading'
 import TargetRow from './TargetRow'
 import { effectLabels } from '../ui/potentialLabels'
 import { cubeCostLabel } from '../data/cubeCosts'
+import { percentage } from '../data/numberFormat'
 import { Tooltip } from '../ui/feedback'
 
 const title = value => value.replaceAll('_', ' ').replace(/\b\w/g, letter => letter.toUpperCase())
@@ -61,9 +62,18 @@ export default function PotentialFormView({ options, busy, onChange, equipment, 
         </CalculatorPanel>
       </div>
     <CalculatorPanel title="Available Potential Values" className="potential-values">
-      <p className="mw-help">Obtainable values from the current equipment, level, cube type, and Legendary table, grouped by line.</p>
+      <p className="mw-help">Obtainable Legendary values by line. Each value includes its chance to appear on that line with the selected equipment, level, and cube.</p>
       {loadingOptions ? <LoadingPlaceholder label={<>Loading potential values…</>} /> : !currentOptions?.potential?.values_by_line?.length ? <p className="mw-help">No line values are available for this selection.</p> :
-        currentOptions.potential.values_by_line.map(line => <div className="potential-line-values" key={line.line}><h3>Line {line.line}</h3><dl>{Object.entries(line.values).map(([effect, values]) => <div key={effect}><dt>{effectLabels[effect] ?? effect}</dt><dd>{values.join(' / ')}{effect === 'COOLDOWN_SEC' ? ' sec' : '%'}</dd></div>)}</dl></div>)}
+        currentOptions.potential.values_by_line.map(line => <div className="potential-line-values" key={line.line}><h3>Line {line.line}</h3><dl>{Object.entries(line.values).map(([effect, values]) => <div key={effect}><dt>{effectLabels[effect] ?? effect}</dt><dd>
+          {values.map((value, index) => {
+            const chance = line.probabilities?.[effect]?.find(item => item.value === value)?.probability
+            return <span className="potential-line-value" key={value}>
+              {index > 0 && <span aria-hidden="true">/</span>}
+              <span>{value}{effect === 'COOLDOWN_SEC' ? ' sec' : '%'}</span>
+              <small className="potential-line-chance">{chance == null ? 'Odds unavailable' : `${percentage(chance * 100)}% chance`}</small>
+            </span>
+          })}
+        </dd></div>)}</dl></div>)}
     </CalculatorPanel>
   </div>
 }

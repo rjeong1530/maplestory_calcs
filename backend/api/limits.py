@@ -55,8 +55,8 @@ class RequestBodyLimit:
 class CalculationLimiter:
     """Bounded FIFO admission; waiting happens asynchronously, not in worker threads."""
 
-    def __init__(self, concurrent=2, per_minute=300, max_clients=1024, clock=monotonic,
-                 max_waiting=8, wait_seconds=20):
+    def __init__(self, concurrent=1, per_minute=300, max_clients=1024, clock=monotonic,
+                 max_waiting=4, wait_seconds=20):
         self.concurrent = concurrent
         self.active = 0
         self.waiting = deque()
@@ -117,9 +117,9 @@ class CalculationLimiter:
 
 
 limiter = CalculationLimiter(
-    concurrent=max(1, int(os.getenv('CALCULATION_CONCURRENCY', '2'))),
+    concurrent=max(1, int(os.getenv('CALCULATION_CONCURRENCY', '1'))),
     per_minute=max(1, int(os.getenv('CALCULATIONS_PER_MINUTE', '300'))),
-    max_waiting=max(0, int(os.getenv('CALCULATION_QUEUE_SIZE', '8'))),
+    max_waiting=max(0, int(os.getenv('CALCULATION_QUEUE_SIZE', '4'))),
     wait_seconds=max(0, float(os.getenv('CALCULATION_QUEUE_TIMEOUT_SECONDS', '20'))),
 )
 

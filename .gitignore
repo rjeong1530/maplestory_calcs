@@ -58,3 +58,13 @@ Desktop.ini
 
 # Personal UI migration and audit notes
 /local-ui-notes/
+
+# Generated policy exports and benchmark reports (not required at runtime)
+/all-policies.json
+/backend/starforce_benchmark_results.json
+/backend/starforce_native_benchmark.json
+/backend/starforce_native_memory.json
+/backend/strategies_benchmark.json
+/frontend/rendering-after.json
+/frontend/rendering-before.json
+/frontend/rendering-benchmark.json

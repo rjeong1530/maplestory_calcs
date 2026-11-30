@@ -25,6 +25,13 @@ def _policy(choices):
     }
 
 
+def _policy_key(row):
+    return (
+        tuple(sorted(row['mode_by_star'].items())),
+        tuple(sorted(row['safeguard_by_star'].items())),
+    )
+
+
 def _terms(level, target):
     """Cache calculator rates and prices once for each legal state/action."""
     terms = {}
@@ -102,12 +109,14 @@ def _priced(row, spare_value):
     }
 
 
-def analyze_strategies(level=200, start=15, target=22, spare_value=1_000_000_000):
+def analyze_strategies(level=200, start=15, target=22, spare_value=1_000_000_000,
+                       *, include_all_policies=False):
     """Return presets, exact policy-search winners, and the cost/spare frontier.
 
     The search covers stationary per-star policies, including recovery below
     the starting star. It does not model stopping after a fixed spare budget.
     Spare value can represent replacement price or a user's scarcity penalty.
+    Set ``include_all_policies`` to include every evaluated candidate.
     """
     # Delegate input validation to the calculator before building search states.
     estimate_starforce(level, start, target, replacement_cost_mesos=spare_value,
@@ -120,35 +129,6 @@ def analyze_strategies(level=200, start=15, target=22, spare_value=1_000_000_000
         if row['expected_spares'] < best_spares:
             frontier.append(row)
             best_spares = row['expected_spares']
-    min_cost = frontier[0]['enhancement_cost_mesos']
-    max_cost = frontier[-1]['enhancement_cost_mesos']
-    min_spares = frontier[-1]['expected_spares']
-    max_spares = frontier[0]['expected_spares']
-
-    def balanced_key(row):
-        cost_range = max_cost - min_cost
-        spare_range = max_spares - min_spares
-        normalized_cost = ((row['enhancement_cost_mesos'] - min_cost) / cost_range
-                           if cost_range else 0)
-        normalized_spares = ((row['expected_spares'] - min_spares) / spare_range
-                             if spare_range else 0)
-        return (
-            normalized_cost + normalized_spares,
-            row['enhancement_cost_mesos'] + spare_value * row['expected_spares'],
-            row['enhancement_cost_mesos'],
-        )
-
-    objectives = [
-        ('Lowest enhancement spending',
-         lambda r: (r['enhancement_cost_mesos'], r['expected_spares'])),
-        ('Fewest expected spares',
-         lambda r: (r['expected_spares'], r['enhancement_cost_mesos'])),
-        ('Lowest total cost at your spare value',
-         lambda r: (r['enhancement_cost_mesos'] + spare_value * r['expected_spares'],
-                    r['expected_spares'])),
-        ('Best balanced tradeoff',
-         balanced_key),
-    ]
     def publish(row, name):
         efficient = not any(
             other['enhancement_cost_mesos'] <= row['enhancement_cost_mesos']
@@ -156,42 +136,27 @@ def analyze_strategies(level=200, start=15, target=22, spare_value=1_000_000_000
             and (other['enhancement_cost_mesos'] < row['enhancement_cost_mesos']
                  or other['expected_spares'] < row['expected_spares']) for other in frontier)
         return _priced({**row, 'name': name, 'on_efficient_frontier': efficient}, spare_value)
+
+    recommendation_profiles = [
+        ('Cheapest', (1, 1, 1, 1, 1, 1, 1)),
+        ('Best budget value', (1, 1, 2, 1, 1, 1, 1)),
+        ('Moderate protection', (2, 2, 3, 1, 1, 3, 3)),
+        ('Strong protection', (3, 3, 3, 1, 1, 4, 4)),
+    ]
     published_winners = [
-        publish(min(candidates, key=key), name) for name, key in objectives
+        publish(_evaluate(choices, start, target, terms), name)
+        for name, choices in recommendation_profiles
     ]
     baseline = _evaluate((1,) * 7, start, target, terms)
-    baseline_cost = baseline['enhancement_cost_mesos']
-    baseline_spares = baseline['expected_spares']
-    # No ratio exists when the baseline has no booms or no policy reduces them.
-    value_candidates = [row for row in frontier
-                        if baseline_spares > 0 and baseline_cost > 0
-                        and row['expected_spares'] < baseline_spares * (1 - 1e-12)]
-
-    def baseline_value_key(row):
-        extra_cost = (row['enhancement_cost_mesos'] - baseline_cost) / baseline_cost
-        reduction = (baseline_spares - row['expected_spares']) / baseline_spares
-        # A reduction at no extra cost takes priority over any paid reduction.
-        if extra_cost <= 1e-12:
-            return (0, -reduction, row['enhancement_cost_mesos'])
-        return (1, -reduction / extra_cost,
-                row['enhancement_cost_mesos'] + spare_value * row['expected_spares'],
-                row['enhancement_cost_mesos'])
-
-    if value_candidates:
-        published_winners.append(publish(min(value_candidates, key=baseline_value_key),
-                                         'Best value versus baseline'))
     scenarios_by_policy = {}
     for row in published_winners:
-        policy = (
-            tuple(sorted(row['mode_by_star'].items())),
-            tuple(sorted(row['safeguard_by_star'].items())),
-        )
+        policy = _policy_key(row)
         if policy in scenarios_by_policy:
             scenarios_by_policy[policy]['name'] += f' + {row["name"]}'
         else:
             scenarios_by_policy[policy] = dict(row)
     scenarios = list(scenarios_by_policy.values())
-    return {
+    report = {
         'assumptions': {
             'item_level': level, 'start_star': start, 'target_star': target,
             'shining_starforce_sunday': True, 'mvp_rank': 'none',
@@ -204,11 +169,9 @@ def analyze_strategies(level=200, start=15, target=22, spare_value=1_000_000_000
                 'Outside 15-21 all presets use standard rates. Above target 22, no preset guarantees zero booms.',
                 'Policies may tie or become identical for shorter ranges. Item-specific star caps are not inferred from level.',
                 'Total cost adds the assigned spare value per expected boom; it is not a budget percentile.',
-                'Presets optimize enhancement spending, total cost at the assigned spare value, expected spares, or a balanced tradeoff.',
-                'The balanced preset minimizes the equal-weight sum of normalized enhancement spending and expected spares, scaled between the frontier extremes.',
-                'Best value versus baseline maximizes percentage fewer expected booms divided by percentage extra enhancement spending versus Full Mode 1. Reductions at no extra cost take priority; ties use total cost, then enhancement spending. It is omitted when no boom reduction is available.',
+                'Recommendations are fixed policies: Cheapest, Best budget value, Moderate protection, and Strong protection. Their estimates use the requested level, star range, and spare value.',
                 'Presets with the same policy are combined in scenarios; recommendations retains one row per priority.',
-                'Every preset is on the cost/spare frontier.',
+                'Frontier membership is reported for each recommendation and can vary with the requested star range.',
             ],
         },
         'scenarios': scenarios,
@@ -216,6 +179,23 @@ def analyze_strategies(level=200, start=15, target=22, spare_value=1_000_000_000
         'recommendations': published_winners,
         'efficient_frontier': [publish(row, f'Tradeoff {index}') for index, row in enumerate(frontier, 1)],
     }
+    if include_all_policies:
+        frontier_policies = {_policy_key(row) for row in frontier}
+        report['all_policies'] = [
+            {
+                'policy_id': policy_id,
+                **_priced(row, spare_value),
+                'expected_booms': row['expected_spares'],
+                'on_efficient_frontier': _policy_key(row) in frontier_policies,
+            }
+            for policy_id, row in enumerate(candidates, 1)
+        ]
+    return report
+
+
+def analyze_all_policies(level=200, start=15, target=22, spare_value=1_000_000_000):
+    """Return the normal strategy report plus every evaluated policy."""
+    return analyze_strategies(level, start, target, spare_value, include_all_policies=True)
 
 
 def _policy_text(row):
@@ -231,10 +211,14 @@ def main(argv: Sequence[str] | None = None):
     parser.add_argument('--spare-value', type=float, default=1_000_000_000,
                         help='Meso price or scarcity value assigned to each spare (default: 1B).')
     parser.add_argument('--json', type=Path, help='Write the full report for an app or further analysis.')
+    parser.add_argument('--all-policies-json', type=Path,
+                        help='Write the report plus every evaluated policy as JSON (larger file).')
     parser.add_argument('--csv', type=Path, help='Write scenarios, recommendations and frontier for a spreadsheet.')
     args = parser.parse_args(argv)
     try:
-        report = analyze_strategies(args.level, args.start, args.target, args.spare_value)
+        report = (analyze_all_policies(args.level, args.start, args.target, args.spare_value)
+                  if args.all_policies_json else
+                  analyze_strategies(args.level, args.start, args.target, args.spare_value))
     except ValueError as error:
         parser.error(str(error))
     print(f'Level {args.level}, {args.start} -> {args.target} stars | Shining Star Force | MVP: none')
@@ -248,8 +232,12 @@ def main(argv: Sequence[str] | None = None):
     print(f'Cost/spare frontier: {len(report["efficient_frontier"])} strategies (included in JSON/CSV).')
     for note in report['assumptions']['notes']:
         print(note)
+    summary = {key: value for key, value in report.items() if key != 'all_policies'}
     if args.json:
-        args.json.write_text(json.dumps(report, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+        args.json.write_text(json.dumps(summary, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    if args.all_policies_json:
+        args.all_policies_json.write_text(json.dumps(report, indent=2, allow_nan=False) + '\n',
+                                          encoding='utf-8')
     if args.csv:
         rows = [{ 'section': section, **{key: value for key, value in row.items()
                   if key not in ('mode_by_star', 'safeguard_by_star')}, 'policy': _policy_text(row)}

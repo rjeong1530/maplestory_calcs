@@ -41,10 +41,11 @@ export default function OverallUpgradeOrder({ plan, settings, cubeType, equipmen
       not apply. Record your actual flame score and recalculate to decide what to upgrade next.
       Black Flames are priced at 3M each; Abyssal Flames are excluded because they have no meso price.</p>
     {steps.length ? <>
-      <p className="hint text-[12px] text-subtle mb-4.5">Showing up to {plan.step_limit} projected steps. Later flame steps start from
+      <p className="hint text-[12px] text-subtle mb-4.5">The planner considers up to {plan.step_limit} projected actions. Later flame steps start from
         the projected average result, which may differ from your actual roll. Costs are averages,
-        not guaranteed budgets. Consecutive ordinary Star Force steps for the same item are combined;
-        row numbers show the original step range. Copy swaps and transfers stay separate.</p>
+        not guaranteed budgets. Sequential ordinary Star Force actions are combined only when they
+        are adjacent in the ranked plan; a higher-ranked competing upgrade starts a separate Star Force
+        range. Row numbers follow the displayed rows; laddering and transfer actions stay separate.</p>
       <div className="max-w-full overflow-x-auto" role="region" aria-label="Combined upgrade recommendations" tabIndex="0">
         <table className="upgrade-table overall-upgrade-table min-w-180 text-[13px] table-fixed [&_caption]:text-accent [&_caption]:py-3
         [&_caption]:px-0 [&_th]:py-3 [&_th]:pr-2.5 [&_th]:pl-2.5 [&_td]:py-3 [&_td]:pr-2.5 [&_td]:pl-2.5
@@ -62,8 +63,8 @@ export default function OverallUpgradeOrder({ plan, settings, cubeType, equipmen
             <th scope="col">Expected mesos</th><th scope="col">Score gain / 100M</th>
             <th scope="col">Total mesos so far</th>
           </tr></thead>
-          <tbody>{steps.map(entry => <motion.tr layout={reduced ? false : 'position'} {...entrance} transition={transition} key={entry.step}>
-            <td>{entry.last_step != null ? `${entry.step}–${entry.last_step}` : entry.step}</td>
+          <tbody>{steps.map((entry, index) => <motion.tr layout={reduced ? false : 'position'} {...entrance} transition={transition} key={entry.step}>
+            <td>{index + 1}</td>
             <th scope="row"><div className="upgrade-item-name"><EquipmentIcon item={equipment?.[entry.slot]} /><span><span aria-hidden="true" className="upgrade-type-icon">{entry.category === 'starforce' ? '★' : entry.category === 'flames' ? '🔥' : '◇'}</span> {entry.name}{entry.copy_label && ` — ${entry.copy_label}`}</span></div>
               {entry.copy_label && <small>{entry.laddering ? 'Backup copy → equipped after this step' : 'Equipped copy'}</small>}
               <small>{entry.slot}{entry.equipment_level != null && ` · Lv. ${entry.equipment_level}`}</small>

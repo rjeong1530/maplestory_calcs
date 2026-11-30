@@ -11,7 +11,7 @@ import unittest
 
 from backend.calc.starforce_calculator import estimate_starforce
 from backend.examples.starforce_strategies import (
-    _candidates, _evaluate, _policy, _terms, analyze_strategies, main,
+    _candidates, _evaluate, _policy, _terms, analyze_all_policies, analyze_strategies, main,
 )
 
 
@@ -68,31 +68,42 @@ class StarforceStrategyTests(unittest.TestCase):
                                              (row['expected_attempts'], expected.expected_attempts)):
                         self.assertAlmostEqual(value / reference, 1, places=8) if reference else self.assertEqual(value, 0)
 
-    def test_optimal_policies_match_exhaustive_calculator_search(self):
+    def test_recommended_policies_match_calculator_estimates(self):
         value = 5_000_000_000
         report = analyze_strategies(200, 17, 18, value)
-        expected = [estimate_starforce(200, 17, 18, **_policy(actions + (1,) * 4),
-                    shining_starforce_sunday=True, mvp_rank='none', replacement_cost_mesos=value)
-                    for actions in product(range(1, 5), repeat=3)]
         self.assertEqual(report['assumptions']['policies_evaluated'], 64)
-        winners = report['recommendations']
-        self.assertAlmostEqual(winners[0]['enhancement_cost_mesos'] / min(
-            row.expected_cost - row.expected_replacement_cost for row in expected), 1)
-        self.assertEqual(winners[1]['expected_spares'], min(row.expected_booms for row in expected))
-        self.assertAlmostEqual(winners[2]['total_cost_mesos'] / min(row.expected_cost for row in expected), 1)
-        self.assertEqual(winners[3]['name'], 'Best balanced tradeoff')
+        profiles = [
+            ('Cheapest', (1, 1, 1, 1, 1, 1, 1)),
+            ('Best budget value', (1, 1, 2, 1, 1, 1, 1)),
+            ('Moderate protection', (2, 2, 3, 1, 1, 3, 3)),
+            ('Strong protection', (3, 3, 3, 1, 1, 4, 4)),
+        ]
+        self.assertEqual([row['name'] for row in report['recommendations']],
+                         [name for name, _ in profiles])
+        for row, (_, choices) in zip(report['recommendations'], profiles):
+            expected_policy = _policy(choices)
+            self.assertEqual(row['mode_by_star'], expected_policy['mode_by_star'])
+            self.assertEqual(row['safeguard_by_star'], expected_policy['safeguard_by_star'])
+            expected = estimate_starforce(200, 17, 18, **expected_policy,
+                shining_starforce_sunday=True, mvp_rank='none', replacement_cost_mesos=value)
+            self.assertAlmostEqual(row['total_cost_mesos'] / expected.expected_cost, 1, places=8)
+            self.assertAlmostEqual(row['expected_spares'] / expected.expected_booms, 1, places=8)
+            self.assertAlmostEqual(row['expected_attempts'] / expected.expected_attempts, 1, places=8)
 
     def test_presets_frontier_and_spare_valuation(self):
-        report = analyze_strategies()
+        report = analyze_strategies(200, 15, 22, 1_000_000_000)
+        zero_spare_value = analyze_strategies(200, 15, 22, 0)
+        profiles = [
+            ('Cheapest', (1, 1, 1, 1, 1, 1, 1), 15.60, 3.816),
+            ('Best budget value', (1, 1, 2, 1, 1, 1, 1), 16.20, 3.395),
+            ('Moderate protection', (2, 2, 3, 1, 1, 3, 3), 21.30, 1.977),
+            ('Strong protection', (3, 3, 3, 1, 1, 4, 4), 28.32, 0.979),
+        ]
         self.assertTrue(report['assumptions']['shining_starforce_sunday'])
         self.assertEqual(report['assumptions']['mvp_rank'], 'none')
         self.assertEqual(report['assumptions']['policies_evaluated'], 16384)
-        self.assertEqual(
-            [row['name'] for row in report['recommendations']],
-            ['Lowest enhancement spending', 'Fewest expected spares',
-             'Lowest total cost at your spare value', 'Best balanced tradeoff',
-             'Best value versus baseline'],
-        )
+        self.assertEqual([row['name'] for row in report['recommendations']],
+                         [name for name, *_ in profiles])
         policies = [
             (tuple(sorted(row['mode_by_star'].items())),
              tuple(sorted(row['safeguard_by_star'].items())))
@@ -100,59 +111,37 @@ class StarforceStrategyTests(unittest.TestCase):
         ]
         self.assertEqual(len(policies), len(set(policies)))
         self.assertEqual(len(report['scenarios']), 4)
-        self.assertIn(
-            'Lowest enhancement spending + Lowest total cost at your spare value',
-            report['scenarios'][0]['name'],
-        )
+        self.assertEqual([row['name'] for row in report['scenarios']],
+                         [name for name, *_ in profiles])
         self.assertTrue(all(row['on_efficient_frontier'] for row in report['scenarios']))
-        balanced = report['recommendations'][3]
-        cost_range = (report['efficient_frontier'][-1]['enhancement_cost_mesos']
-                      - report['efficient_frontier'][0]['enhancement_cost_mesos'])
-        spare_range = (report['efficient_frontier'][0]['expected_spares']
-                       - report['efficient_frontier'][-1]['expected_spares'])
-        balanced_score = (
-            (balanced['enhancement_cost_mesos'] - report['efficient_frontier'][0]['enhancement_cost_mesos'])
-            / cost_range
-            + (balanced['expected_spares'] - report['efficient_frontier'][-1]['expected_spares'])
-            / spare_range
-        )
-        for row in report['efficient_frontier']:
-            score = (
-                (row['enhancement_cost_mesos'] - report['efficient_frontier'][0]['enhancement_cost_mesos'])
-                / cost_range
-                + (row['expected_spares'] - report['efficient_frontier'][-1]['expected_spares'])
-                / spare_range
-            )
-            self.assertLessEqual(balanced_score, score + 1e-12)
-        self.assertGreater(report['scenarios'][0]['expected_spares'], 0)
+        for row, expected, zero_expected in zip(
+                report['recommendations'], profiles, zero_spare_value['recommendations']):
+            name, choices, expected_mesos_b, expected_booms = expected
+            expected_policy = _policy(choices)
+            self.assertEqual(row['mode_by_star'], expected_policy['mode_by_star'])
+            self.assertEqual(row['safeguard_by_star'], expected_policy['safeguard_by_star'])
+            self.assertAlmostEqual(row['enhancement_cost_mesos'] / 1e9, expected_mesos_b, places=2)
+            self.assertAlmostEqual(row['expected_spares'], expected_booms, places=3)
+            self.assertAlmostEqual(zero_expected['total_cost_mesos'], zero_expected['enhancement_cost_mesos'])
+            self.assertAlmostEqual(zero_expected['expected_spares'], row['expected_spares'])
+            self.assertEqual(row['name'], name)
         frontier = report['efficient_frontier']
-        baseline = report['baseline']
-        value = report['recommendations'][4]
-        def ratio(row):
-            reduction = 1 - row['expected_spares'] / baseline['expected_spares']
-            extra_cost = row['enhancement_cost_mesos'] / baseline['enhancement_cost_mesos'] - 1
-            return reduction / extra_cost
-        self.assertGreater(value['enhancement_cost_mesos'], baseline['enhancement_cost_mesos'])
-        self.assertLess(value['expected_spares'], baseline['expected_spares'])
-        for row in frontier:
-            if (row['enhancement_cost_mesos'] > baseline['enhancement_cost_mesos'] * (1 + 1e-12)
-                    and row['expected_spares'] < baseline['expected_spares'] * (1 - 1e-12)):
-                self.assertGreaterEqual(ratio(value) + 1e-10, ratio(row))
         self.assertTrue(all(row['on_efficient_frontier'] for row in frontier))
         for previous, current in zip(frontier, frontier[1:]):
             self.assertGreater(current['enhancement_cost_mesos'], previous['enhancement_cost_mesos'])
             self.assertLess(current['expected_spares'], previous['expected_spares'])
         for row in report['scenarios'] + report['recommendations'] + frontier:
             self.assertAlmostEqual(row['total_cost_mesos'], row['enhancement_cost_mesos'] + 1e9 * row['expected_spares'])
-        self.assertLessEqual(report['recommendations'][2]['total_cost_mesos'],
-                             min(row['total_cost_mesos'] for row in report['scenarios']))
 
     def test_short_ranges_and_invalid_inputs(self):
         report = analyze_strategies(150, 0, 10, 0)
         self.assertEqual(report['assumptions']['policies_evaluated'], 1)
         self.assertEqual(len(report['efficient_frontier']), 1)
         self.assertTrue(all(row['expected_spares'] == 0 for row in report['scenarios']))
-        self.assertNotIn('Best value versus baseline', [row['name'] for row in report['recommendations']])
+        self.assertEqual(
+            [row['name'] for row in report['recommendations']],
+            ['Cheapest', 'Best budget value', 'Moderate protection', 'Strong protection'],
+        )
         for args in ((0, 0, 22, 0), (200, 22, 22, 0), (200, 0, 31, 0),
                      (200, 0, 22, -1), (200, 0, 22, float('inf')), (200, 0, 22, True)):
             with self.assertRaises(ValueError):
@@ -160,17 +149,36 @@ class StarforceStrategyTests(unittest.TestCase):
 
     def test_cli_exports_machine_readable_reports(self):
         with tempfile.TemporaryDirectory() as directory:
-            json_path, csv_path = Path(directory) / 'report.json', Path(directory) / 'report.csv'
+            json_path = Path(directory) / 'report.json'
+            all_policies_path = Path(directory) / 'all-policies.json'
+            csv_path = Path(directory) / 'report.csv'
             with contextlib.redirect_stdout(io.StringIO()) as output:
                 main(['--start', '15', '--target', '17', '--spare-value', '0',
-                      '--json', str(json_path), '--csv', str(csv_path)])
+                      '--json', str(json_path), '--all-policies-json', str(all_policies_path),
+                      '--csv', str(csv_path)])
             report = json.loads(json_path.read_text(encoding='utf-8'))
+            full_report = json.loads(all_policies_path.read_text(encoding='utf-8'))
             with csv_path.open(encoding='utf-8', newline='') as stream:
                 rows = list(csv.DictReader(stream))
             self.assertEqual(len(rows), sum(len(report[key]) for key in
                              ('scenarios', 'recommendations', 'efficient_frontier')))
             self.assertIn('Shining Star Force | MVP: none', output.getvalue())
             self.assertEqual(report['assumptions']['spare_value_mesos'], 0)
+            self.assertNotIn('all_policies', report)
+            self.assertEqual(len(full_report['all_policies']), 16)
+            self.assertEqual(full_report['assumptions']['policies_evaluated'], 16)
+            self.assertEqual(
+                [row['policy_id'] for row in full_report['all_policies']],
+                list(range(1, 17)),
+            )
+            self.assertTrue(all(
+                row['expected_booms'] == row['expected_spares']
+                and 'enhancement_cost_mesos' in row
+                and 'total_cost_mesos' in row
+                and isinstance(row['on_efficient_frontier'], bool)
+                for row in full_report['all_policies']
+            ))
+            self.assertEqual(len(analyze_all_policies(200, 15, 17, 0)['all_policies']), 16)
 
 
 if __name__ == '__main__':

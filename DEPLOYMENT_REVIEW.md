@@ -1,4 +1,4 @@
-# Deployment review — 2026-10-08
+# Deployment review — live checks 2026-10-08; capacity review 2026-11-30
 
 Targets: https://maplestory-calculator.onrender.com and
 https://maplestory-calcs-1.onrender.com.
@@ -43,9 +43,11 @@ These changes have not been deployed.
 
 ## Free-service constraints and remaining opportunities
 
-- The two-calculation limit is this application's default **per-process concurrency
-  limit**, not a restriction to two calculator types. Defaults are two running,
-  eight waiting, and a 20-second queue deadline. Upgrade instance for more workers
+- Render documents the Free web plan as **0.1 CPU and 512 MB RAM**, and it does not
+  support scaling beyond one instance. The app now defaults to one running
+  calculation and four waiting requests; the documented Start command pins one
+  Uvicorn worker because queue limits and caches are process-local. Do not add
+  workers to the Free service: that multiplies CPU contention and per-process slots.
 - Render documents free web services sleeping after **15 minutes** without traffic
   and startup taking about a minute: https://render.com/docs/free#spinning-down-on-idle.
   The arrival health request starts waking the service, but cannot eliminate that

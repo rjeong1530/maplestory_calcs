@@ -1,13 +1,12 @@
-import { LoadingPlaceholder } from '../ui/loading'
-import { LoadingButtonContent } from '../ui/loading'
+import { LoadingButtonContent, LoadingPlaceholder } from '../ui/loading'
 import { SecondaryButton } from '../ui/controls'
-
 
 import { SLOT_LABELS } from '../data/flameEquipment'
 import { UPGRADE_CATEGORIES, MVP_RANKS, FLAME_WEIGHT_LABELS, POTENTIAL_WEIGHT_LABELS } from '../data/equipmentUpgrade'
 import { cubeCostLabel } from '../data/cubeCosts'
 import FlameUpgradeOrder from './FlameUpgradeOrder'
 import OverallUpgradeOrder from './OverallUpgradeOrder'
+import { ContentCard } from '../ui/layout'
 
 const CATEGORIES = UPGRADE_CATEGORIES
 const slotName = slot => { const [type, index] = slot.split('-'); return `${SLOT_LABELS[type] || type}${index ? ` ${index}` : ''}` }
@@ -27,95 +26,122 @@ export default function UpgradePlanView({ equipment, equipmentClass, classStats,
   const prior = history.previous[category] || {}
   return (
     <section className="upgrade-plan workshop-upgrade-plan" aria-labelledby="upgrade-heading">
-      <span className="eyebrow font-mono text-[11px] font-bold tracking-[0.08em] text-accent">YOUR NEXT UPGRADE</span>
-      <h2 id="upgrade-heading">Equipment Upgrade Order</h2>
-      <p className="upgrade-subtitle">Get the most efficient upgrade path for your character based on cost and gain.</p>
-      <p className="hint text-[12px] text-subtle mb-4.5">Compare future Star Force steps and the next roll improvement on each equipped item for {equipmentClass}:
-        {' '}{[classStats.main].flat().join(' / ')} primary,
-        {' '}{classStats.secondary.length ? `${classStats.secondary.join(' / ')} secondary` : 'no secondary stat'}, {classStats.offense}.
-        Record current stars, potential and flames above; unrecorded bonuses count as zero.</p>
-      <div className="upgrade-workshop-layout">
-      <form onSubmit={submit} className="upgrade-settings-sidebar upgrade-settings-top">
-        <div className="upgrade-settings-heading"><h3>Settings</h3><p className="mw-help">{equipmentClass} · {payload.laddering_enabled ? 'Laddering' : 'Standard'} mode</p></div>
-        <details className="upgrade-settings-help"><summary>Equipment and laddering settings</summary>
-        <p className="hint text-[12px] text-subtle mb-4.5">Each item's laddering checkbox enforces its starting threshold in the Overall tab. SoS transfer mode shows equipped and spare transfer alternatives.
-          Items without laddering settings use standard upgrades. Record second-copy stats in Current equipment stats; minimum scores are calculated automatically.</p>
-          <p className="hint">Flame results include Black and Abyssal Flames. Star Force uses each item's enhancement modes.</p></details>
-        <fieldset className="upgrade-categories flex-wrap mb-4 [&_label]:flex [&_label]:items-center [&_label]:gap-1.6 [&_input]:w-auto">
-          <legend>Upgrade orders to calculate</legend>
-          {Object.entries(CATEGORIES).map(([key, label]) => <label key={key}>
-            <input type="checkbox" checked={settings.categories.includes(key)}
-              onChange={event => onSettingsChange({ ...settings, categories: event.target.checked
-                ? [...settings.categories, key] : settings.categories.filter(value => value !== key) })} />
-            {label}
-          </label>)}
-        </fieldset>
-        <label className="starforce-safeguard-control flex-row justify-center items-center gap-1.75 [@media(max-width:480px)]:gap-1
-        [&_input]:w-4 [&_input]:h-4 [&_input]:accent-accent [&_input]:m-0">
-          <input type="checkbox" checked={settings.shining_starforce_sunday}
-            onChange={event => onSettingsChange({ ...settings, shining_starforce_sunday: event.target.checked })} />
-          <span>Shining Star Force Sunday</span>
-        </label>
-        <label>MVP rank
-          <select value={settings.mvp_rank}
-            onChange={event => onSettingsChange({ ...settings, mvp_rank: event.target.value })}>
-            {Object.entries(MVP_RANKS).map(([rank, label]) => (
-              <option value={rank} key={rank}>{label}</option>
+      <header className="upgrade-planner-header">
+        <div className="upgrade-planner-title">
+          <span className="eyebrow font-mono text-[11px] font-bold tracking-[0.08em] text-accent">YOUR NEXT UPGRADE</span>
+          <h2 id="upgrade-heading">Upgrade Planner Settings</h2>
+          <p className="upgrade-subtitle">Choose what to improve, set your event assumptions, then calculate a recommended path.</p>
+          <div className="upgrade-planner-context" aria-label="Planner context">
+            <span>{equipmentClass}</span><span>{payload.laddering_enabled ? 'Laddering mode' : 'Standard mode'}</span>
+            <span>{[classStats.main].flat().join(' / ')} primary · {classStats.offense}</span>
+          </div>
+        </div>
+        <details className="upgrade-settings-help">
+          <summary><span>Equipment and laddering settings</span><span aria-hidden="true">→</span></summary>
+          <div className="upgrade-settings-help-content">
+            <p>Each item's laddering checkbox enforces its starting threshold in the Overall tab. SoS transfer mode shows equipped and spare transfer alternatives.
+              Items without laddering settings use standard upgrades. Record second-copy stats in Current equipment stats; minimum scores are calculated automatically.</p>
+            <p>Flame results include Black and Abyssal Flames. Star Force uses each item's enhancement modes.</p>
+            <p>Compare future Star Force steps and the next roll improvement on each equipped item. Unrecorded bonuses count as zero.</p>
+          </div>
+        </details>
+      </header>
+      <form onSubmit={submit} className="upgrade-settings-top">
+        <div className="upgrade-settings-grid">
+          <ContentCard className="upgrade-settings-card upgrade-core-card">
+            <div className="upgrade-section-heading"><span className="upgrade-section-icon" aria-hidden="true">✦</span><div><h3>Upgrade types</h3><p>Select which upgrade paths to include in the plan.</p></div></div>
+            <fieldset className="upgrade-categories">
+              <legend>Upgrade orders to calculate</legend>
+              <div className="upgrade-category-options">
+                {Object.entries(CATEGORIES).map(([key, label]) => <label className="upgrade-category-option" key={key}>
+                  <input type="checkbox" checked={settings.categories.includes(key)}
+                    onChange={event => onSettingsChange({ ...settings, categories: event.target.checked
+                      ? [...settings.categories, key] : settings.categories.filter(value => value !== key) })} />
+                  <span className={`upgrade-category-icon upgrade-category-icon-${key}`} aria-hidden="true">
+                    {key === 'potential' ? <img src="/images/workshop/bright-cube.png" width="32" height="32" alt="" />
+                      : key === 'starforce' ? '★' : '🔥'}
+                  </span>
+                  <span className="upgrade-category-name">{label}</span>
+                  <span className="upgrade-category-check" aria-hidden="true">✓</span>
+                </label>)}
+              </div>
+            </fieldset>
+          </ContentCard>
+          <ContentCard className="upgrade-settings-card upgrade-event-card">
+            <div className="upgrade-section-heading"><span className="upgrade-section-icon" aria-hidden="true">◷</span><div><h3>Event and cube settings</h3><p>Set event bonuses and cube assumptions for the calculation.</p></div></div>
+            <div className="upgrade-event-grid">
+              <label className="upgrade-setting-toggle">
+                <input type="checkbox" checked={settings.shining_starforce_sunday}
+                  onChange={event => onSettingsChange({ ...settings, shining_starforce_sunday: event.target.checked })} />
+                <span>Shining Star Force Sunday</span>
+              </label>
+              <label className="upgrade-setting-field">MVP rank
+                <select value={settings.mvp_rank}
+                  onChange={event => onSettingsChange({ ...settings, mvp_rank: event.target.value })}>
+                  {Object.entries(MVP_RANKS).map(([rank, label]) => <option value={rank} key={rank}>{label}</option>)}
+                </select>
+              </label>
+              <label className="upgrade-setting-toggle">
+                <input type="checkbox" checked={settings.cube_sale}
+                  onChange={event => onSettingsChange({ ...settings, cube_sale: event.target.checked })} />
+                <span>Cube sale <small>25% off black and red cubes</small></span>
+              </label>
+              <label className="upgrade-setting-field">Potential cube
+                <select value={settings.cube_type}
+                  onChange={event => onSettingsChange({ ...settings, cube_type: event.target.value })}>
+                  <option value="black">Black cube</option>
+                  <option value="red">Red cube</option>
+                </select>
+                <span className="cube-price" aria-live="polite">{cubeCostLabel(settings.cube_type, settings.cube_sale)}</span>
+              </label>
+            </div>
+          </ContentCard>
+        </div>
+        <section className="upgrade-advanced-card" aria-labelledby="upgrade-score-weights-heading">
+          <div className="upgrade-advanced-heading">
+            <span className="upgrade-section-icon" aria-hidden="true">⚖</span>
+            <div>
+              <h3 id="upgrade-score-weights-heading" className="upgrade-advanced-title">Advanced Score Weights</h3>
+              <p className="upgrade-advanced-help">These weights define how upgrade value is scored for your class.</p>
+            </div>
+          </div>
+          <div className="upgrade-weight-grid">
+            {Object.entries(POTENTIAL_WEIGHT_LABELS).map(([key, label]) => (
+              <label key={key}>{label}
+                <input type="number" min="0" step="any" required value={settings[key]}
+                  onChange={event => onSettingsChange({ ...settings, [key]: event.target.value })} />
+              </label>
             ))}
-          </select>
-        </label>
-        <label className="cube-sale-control flex-row items-center gap-2.5 my-5 mx-0 leading-[1.5] cursor-pointer [&_input]:shrink-0
-        [&_input]:w-4 [&_input]:h-4 [&_input]:accent-accent [&_input]:m-0">
-          <input type="checkbox" checked={settings.cube_sale}
-            onChange={event => onSettingsChange({ ...settings, cube_sale: event.target.checked })} />
-          <span>Cube sale (25% off black and red cubes)</span>
-        </label>
-        <div className="upgrade-controls flex-wrap items-end my-5 mx-0 [&_label]:[flex:1] [&_label]:min-w-55">
-          <label>Potential cube
-            <select value={settings.cube_type}
-              onChange={event => onSettingsChange({ ...settings, cube_type: event.target.value })}>
-              <option value="black">Black cube</option>
-              <option value="red">Red cube</option>
-            </select>
-            <span className="cube-price text-subtle text-[12px] font-normal leading-[1.5]" aria-live="polite">{cubeCostLabel(settings.cube_type, settings.cube_sale)}</span>
-          </label>
+            {Object.entries(FLAME_WEIGHT_LABELS)
+              .filter(([key]) => key !== 'secondary_stat_value' || classStats.secondary.length > 0)
+              .map(([key, label]) => (
+              <label key={key}>{label}
+                <input type="number" min="0" step="any" required value={flameWeights[key]}
+                  onChange={event => onFlameWeightChange(key, event.target.value)} />
+              </label>
+            ))}
+          </div>
+        </section>
+        <div className="upgrade-submit-area">
+          <button type="submit" className="mw-submit-button" disabled={busy || !payload.equipment.length || !settings.categories.length}>
+            <LoadingButtonContent busy={busy} label="Calculating upgrade order…">Calculate upgrade order</LoadingButtonContent>
+          </button>
         </div>
-        <div className="upgrade-weight-groups">
-        <fieldset className="upgrade-weights grid mb-6 [&_legend]:text-[15px] [&_legend]:mb-3.5">
-          <legend>Potential score weights</legend>
-          {Object.entries(POTENTIAL_WEIGHT_LABELS).map(([key, label]) => (
-            <label key={key}>{label}
-              <input type="number" min="0" step="any" required value={settings[key]}
-                onChange={event => onSettingsChange({ ...settings, [key]: event.target.value })} />
-            </label>
-          ))}
-        </fieldset>
-        <fieldset className="upgrade-weights grid mb-6 [&_legend]:text-[15px] [&_legend]:mb-3.5">
-          <legend>Shared flame and Star Force weights</legend>
-          {Object.entries(FLAME_WEIGHT_LABELS)
-            .filter(([key]) => key !== 'secondary_stat_value' || classStats.secondary.length > 0)
-            .map(([key, label]) => (
-            <label key={key}>{label}
-              <input type="number" min="0"
-                step="any" required value={flameWeights[key]}
-                onChange={event => onFlameWeightChange(key, event.target.value)} />
-            </label>
-          ))}
-        </fieldset>
-        </div>
-        <button type="submit" className="mw-submit-button font-bold p-3.5" disabled={busy || !payload.equipment.length || !settings.categories.length}>
-          <LoadingButtonContent busy={busy} label="Calculating upgrade order…">Calculate upgrade order</LoadingButtonContent>
-        </button>
       </form>
-      <div className="upgrade-recommendations"><h3>Recommended Upgrade Order</h3>
+      <ContentCard className="upgrade-recommendations mw-result">
+      <h3>Recommended Upgrade Order</h3>
       {!settings.categories.length && <p className="hint text-[12px] text-subtle mb-4.5">Select at least one upgrade order.</p>}
       {!payload.equipment.length && <p className="hint text-[12px] text-subtle mb-4.5">Equip an item above to compare upgrades.</p>}
       <div aria-live="polite">
         {busy && <LoadingPlaceholder variant="table" label={<>Calculating expected gains for {payload.equipment.length} items…</>} />}
         {request && !current && <p className="hint text-[12px] text-subtle mb-4.5">Inputs changed. Calculate again to refresh the rankings.</p>}
+        {!result && !busy && !current?.error && <div className="upgrade-empty-state" role="status">
+          <span aria-hidden="true">✦</span><strong>Configure your planner settings and calculate your recommended upgrade path.</strong>
+          <p>Your ordered upgrades, expected gains, and costs will appear here.</p>
+        </div>}
       </div>
       {current?.error && <><p className="error text-[var(--danger-ink)] bg-[var(--danger-bg)] p-3.5 rounded-sm [overflow-wrap:anywhere]" role="alert">{current.error}</p><SecondaryButton onClick={retry}>Retry calculation</SecondaryButton></>}
-      {result && <>
+      {result && <div className="upgrade-result-content">
         <div className="upgrade-result-summary" role="note" aria-label="Recommendation settings and ranking criteria">
           <p><strong>Ranking:</strong> <Tooltip content="Only returned calculator estimates are used. No new scores or probabilities are generated in this view."><span className="underline decoration-dotted">category-specific expected efficiency ⓘ</span></Tooltip>
             {category === 'flames' ? ' — flame improvements are shown by highest chance of improvement first.'
@@ -184,7 +210,7 @@ export default function UpgradePlanView({ equipment, equipmentClass, classStats,
           Excluded Superior equipment: {result.excluded_superior_equipment
             .map(entry => `${entry.name} (${slotName(entry.slot)})`).join(', ')}.
         </p>}
-      </>}
+      </div>}
       <details className="upgrade-notes mt-5 text-[13px] leading-[1.7] [&_summary]:cursor-pointer [&_li]:mb-2">
         <summary>How these estimates work</summary>
         <p>Potential assumes Legendary equipment and uses bundled KMS probabilities, without tier-ups.
@@ -202,7 +228,7 @@ export default function UpgradePlanView({ equipment, equipmentClass, classStats,
         <p>Unsupported estimates are listed with reasons. HP-based Star Force scoring and some weapon
           Star Force tables are unavailable. Superior Gollux items remain eligible.</p>
       </details>
-      </div></div>
+      </ContentCard>
     </section>
   )
 }

@@ -29,7 +29,7 @@ Run these commands from the repository root:
 | Setting | Value |
 | --- | --- |
 | Build | `pip install -r requirements.txt` |
-| Start | `uvicorn backend.api.main:app --host 0.0.0.0 --port $PORT` |
+| Start | `uvicorn backend.api.main:app --host 0.0.0.0 --port $PORT --access-log --log-level info --workers 1` |
 | Health check | `/api/health` |
 | API documentation | `/docs` |
 
@@ -76,7 +76,7 @@ examples, or `/openapi.json` for the schema. The backend root `/` has no page.
 | POST | `/api/bug-reports` | Store a private bug report when MongoDB is configured. |
 | GET | `/api/health` | Availability check. |
 | GET | `/api/options` | Potential equipment, levels, cube types, and effect keys. |
-| GET | `/api/item-options` | Obtainable potential and flame values for an item. |
+| GET | `/api/item-options` | Obtainable potential values with per-line odds and flame options for an item. |
 | GET | `/api/starforce-costs` | Per-star costs and transition rates. |
 | POST | `/api/probability` | Probability of meeting all potential targets on one roll. |
 | POST | `/api/flame-probability` | Probability of reaching a weighted flame score. |
@@ -136,20 +136,26 @@ passed on 2026-10-09; an initial connection timeout succeeded on retry.
 
 | Environment variable | Default |
 | --- | --- |
-| `CALCULATION_CONCURRENCY` | 2 running calculations |
-| `CALCULATION_QUEUE_SIZE` | 8 waiting requests |
+| `CALCULATION_CONCURRENCY` | 1 running calculation |
+| `CALCULATION_QUEUE_SIZE` | 4 waiting requests |
 | `CALCULATION_QUEUE_TIMEOUT_SECONDS` | 20 seconds |
 | `CALCULATIONS_PER_MINUTE` | 300 per client |
 
-Concurrency is configured explicitly for the deployment's CPU and memory
-budget; the code does not automatically detect CPU capacity. The default allows
-two active calculations and queues up to eight additional requests in FIFO order
-instead of rejecting every request while both slots are busy. Admission uses an
+On Render, set the first two variables to `1` and `4`, respectively, or leave
+them unset to use these defaults. Existing dashboard values override the code.
+
+The defaults target Render's Free web-service budget (0.1 CPU, 512 MB): one
+CPU-heavy calculation runs at a time, with up to four additional requests queued
+in FIFO order for at most 20 seconds. This keeps simultaneous CPU work and queued
+memory bounded; a larger queue does not add compute capacity. Admission uses an
 active counter protected by a lock, with asynchronous waiting.
 
-These limits apply **per worker process**. Use one worker to retain a service-wide
-limit of two running calculations. Waiting is asynchronous; option and health
-endpoints do not require a calculation slot. The queue and caches reset on restart.
+The limits and caches are **per worker process**. Keep one Uvicorn worker on the
+Free instance so the configured capacity is service-wide; additional workers
+multiply the active slots and duplicate process-local caches. On a larger paid
+instance, raise `CALCULATION_CONCURRENCY` only after measuring concurrent CPU and
+memory use. Waiting is asynchronous; option and health endpoints do not require
+a calculation slot. Queues and caches reset on restart.
 
 - HTTP 413: request body exceeds 256 KiB.
 - HTTP 422: invalid inputs, unsupported combinations, or unsupported numeric range.
@@ -207,8 +213,16 @@ Run examples with `python -m backend.examples.potential` or
 python -m backend.examples.starforce_strategies --level 200 --start 15 --target 22 --spare-value 1000000000
 ```
 
-Use that command's `--help` for JSON and CSV export options. Importable class builds
-and usage instructions are in [examples/equipment](../examples/equipment/README.md).
+Add `--all-policies-json all-policies.json` to write the report plus an
+`all_policies` array containing every evaluated mode/safeguard combination,
+including expected attempts, booms/spares, enhancement cost, replacement cost,
+total cost, and efficient-frontier membership. This can produce a large file.
+The existing `--json` and `/api/starforce-strategies` outputs remain summary-only.
+The summary recommends four fixed profiles: Cheapest, Best budget value,
+Moderate protection, and Strong protection. Their estimates are recalculated
+for the requested level, star range, and spare value. Use `--help` for all export
+options. Importable class builds and usage instructions are in
+[examples/equipment](../examples/equipment/README.md).
 
 ## SoS transfer planner
 

@@ -18,9 +18,10 @@ class StrategyApiTests(unittest.TestCase):
                 for row in report['scenarios']
             ]
             self.assertEqual(len(policies), len(set(policies)))
-            self.assertTrue(all(row['on_efficient_frontier'] for row in report['scenarios']))
-            self.assertEqual(len(report['recommendations']), 5)
-            self.assertEqual(report['recommendations'][-1]['name'], 'Best value versus baseline')
+            self.assertTrue(all(isinstance(row['on_efficient_frontier'], bool)
+                                for row in report['scenarios']))
+            self.assertEqual([row['name'] for row in report['recommendations']],
+                ['Cheapest', 'Best budget value', 'Moderate protection', 'Strong protection'])
             self.assertTrue(report['assumptions']['shining_starforce_sunday'])
             self.assertEqual(report['assumptions']['mvp_rank'], 'none')
             self.assertEqual(report['assumptions']['policies_evaluated'], 64)

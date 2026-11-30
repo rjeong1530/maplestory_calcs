@@ -215,6 +215,36 @@
     font-family: inherit;
     font-size: 10px;
   }
+  .sf-chart-hit-area {
+    cursor: crosshair;
+    outline: none;
+  }
+  .sf-chart-hit-area:focus-visible {
+    stroke: var(--primary);
+    stroke-dasharray: 3 3;
+    stroke-width: 1;
+  }
+  .sf-chart-active-point line {
+    stroke: var(--purple);
+    stroke-dasharray: 3 3;
+    opacity: .7;
+  }
+  .sf-chart-active-point circle {
+    fill: var(--surface);
+    stroke: var(--purple);
+    stroke-width: 2;
+  }
+  .sf-chart-readout {
+    min-height: 1.5em;
+    margin: .25rem 0 0;
+    padding: .5rem .75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-secondary);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
   .sf-error {
     color: var(--danger-ink);
     background: var(--danger-bg);
@@ -422,7 +452,128 @@
   .strategy-view .strategy-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.strategy-chart circle[role="button"]:focus-visible {
+.strategy-view .strategy-chart-panel {
+  padding: clamp(12px, 2.4vw, 22px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface-secondary);
+  box-shadow: var(--shadow-card);
+}
+.strategy-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  margin: 0 0 10px 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.strategy-chart-legend > span { display: inline-flex; gap: 8px; align-items: center; }
+.strategy-chart-legend i { display: inline-block; flex: 0 0 auto; }
+.strategy-chart-legend-line {
+  width: 18px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--success-ink);
+}
+.strategy-chart-legend-selected {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--warning-ink);
+  box-shadow: 0 0 0 1px var(--warning-ink);
+}
+.strategy-chart-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-color: var(--border) transparent;
+}
+.strategy-chart-scroll:focus-visible {
   outline: 2px solid var(--primary-ink);
-  outline-offset: 4px;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.strategy-chart {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  overflow: visible;
+}
+.strategy-chart-plot { fill: var(--surface); }
+.strategy-chart-grid-line {
+  stroke: var(--border-soft);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  vector-effect: non-scaling-stroke;
+}
+.strategy-chart-axis {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.strategy-chart-tick {
+  fill: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.strategy-chart-x-tick { text-anchor: middle; }
+.strategy-chart-y-tick { text-anchor: end; }
+.strategy-chart-axis-title {
+  fill: var(--text-primary);
+  font-size: 13px;
+  font-weight: 650;
+}
+.strategy-chart-x-title { text-anchor: middle; }
+.strategy-chart-y-title { text-anchor: middle; }
+.strategy-chart-frontier-line {
+  fill: none;
+  stroke: var(--success-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.strategy-chart-frontier-point {
+  fill: var(--success-ink);
+  stroke: var(--surface);
+  stroke-width: 2;
+  cursor: pointer;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 120ms ease-out, fill 120ms ease-out;
+}
+.strategy-chart-frontier-point:hover,
+.strategy-chart-frontier-point:focus-visible {
+  transform: scale(1.45);
+  stroke: var(--surface);
+}
+.strategy-chart-frontier-point.is-selected {
+  fill: var(--warning-ink);
+  stroke: var(--surface);
+  stroke-width: 2.5;
+}
+.strategy-chart-frontier-point:focus-visible,
+.strategy-chart-custom:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 3px var(--primary-ink));
+}
+.strategy-chart-custom { cursor: pointer; }
+.strategy-chart-custom-point {
+  stroke: var(--surface);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.strategy-chart-custom:hover .strategy-chart-custom-point,
+.strategy-chart-custom:focus-visible .strategy-chart-custom-point {
+  stroke: var(--text-primary);
+  stroke-width: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .strategy-chart-frontier-point { transition: none; }
 }

@@ -7,6 +7,12 @@ from backend.api.limits import CalculationLimiter, calculation_slot, require_fin
 
 
 class CalculationLimitTests(unittest.IsolatedAsyncioTestCase):
+    def test_default_capacity_is_conservative_for_free_render(self):
+        limiter = CalculationLimiter()
+        self.assertEqual(limiter.concurrent, 1)
+        self.assertEqual(limiter.max_waiting, 4)
+        self.assertEqual(limiter.wait_seconds, 20)
+
     async def test_http_calculation_waits_while_health_remains_available(self):
         from unittest.mock import patch
         limiter = CalculationLimiter(concurrent=1)

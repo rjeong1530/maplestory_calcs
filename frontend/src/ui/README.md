@@ -185,7 +185,7 @@ The API supports one weighted score threshold and returns probability and averag
 
 ## Potential page integration
 
-PotentialFormView separates presentation from the unchanged form state, item-option effects and submit handlers. It uses supported cube choices, the existing All Stat target conversion, and unchanged RollBudget pricing. Legendary main potential is fixed; no tier selector, tier distribution or generated successful example is fabricated. The right panel shows actual values_by_line data from the existing item-options response. Results animate only their displayed numbers and respect reduced motion. Budget inputs remain outside the calculation form.
+PotentialFormView separates presentation from the unchanged form state, item-option effects and submit handlers. It uses supported cube choices, the existing All Stat target conversion, and unchanged RollBudget pricing. Legendary main potential is fixed; no tier selector, tier distribution or generated successful example is fabricated. Available values show their marginal chance at each line from the same restriction-aware roll model. Results animate only their displayed numbers and respect reduced motion. Budget inputs remain outside the calculation form.
 
 ## Equipment window integration
 

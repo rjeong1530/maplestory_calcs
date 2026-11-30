@@ -3,21 +3,22 @@ import { PAGE_PATHS } from './routes.js'
 export const SITE_URL = 'https://maplestory-calculator.onrender.com'
 export const PAGE_CONTENT = {
   home: {
-    title: 'Maple Workshop | MapleStory Upgrade Calculators',
+    title: 'MapleStory Calculators | Maple Workshop',
     heading: 'MapleStory upgrade calculators',
-    description: 'Compare MapleStory Star Force costs, flame scores, potential probabilities, and equipment upgrade order with configurable stat weights.',
+    description: 'Compare MapleStory Star Force costs, flame probabilities, potential cube odds, and recommended equipment upgrades with class-based stat weights.',
     guideHeading: 'Understand your next upgrade',
     guideSubtitle: 'Practical examples, scoring assumptions, and how to read your results.',
     sections: [
       ['Choose your next upgrade', 'Use Star Force to estimate enhancement costs and booms, Flames to find the odds of a target score, or Potential to estimate how many cubes you need. The equipment planner compares upgrades across your saved gear.', null, 'compass'],
       ['Compare costs, not just bigger numbers', 'An upgrade with a larger expected stat gain can still be less efficient if it costs much more. The equipment planner compares weighted score gain per meso; changing your stat weights can change the order.', null, 'compare'],
       ['Keep your equipment setup', 'Equipment and recorded stats are saved in this browser. Export JSON to keep a backup or move your setup to another device. Calculator results are estimates, not guaranteed outcomes.', null, 'book'],
+      ['What can I calculate with MapleStory upgrade tools?', 'Plan Star Force enhancement costs, flame-score probabilities, potential cube odds, and a recommended equipment upgrade order. Each calculator estimates outcomes from the settings you choose; the equipment planner compares expected score gains against meso costs.', null, 'calculator'],
     ],
   },
   starforce: {
-    title: 'Maple Workshop | Star Force Calculator, Costs & Strategies',
+    title: 'MapleStory Star Force Calculator | Maple Workshop',
     heading: 'MapleStory Star Force calculator',
-    description: 'Estimate Star Force mesos, attempts, and booms. Compare enhancement strategies, safeguards, replacement costs, and Shining Star Force settings.',
+    description: 'Estimate MapleStory Star Force costs, mesos, attempts, and booms. Compare event settings, MVP rank, safeguards, and enhancement strategies.',
     guideHeading: 'Understanding Star Force',
     guideSubtitle: 'Explore enhancement modes, safeguards, expected booms, and cost estimates.',
     sections: [
@@ -25,12 +26,13 @@ export const PAGE_CONTENT = {
       ['Example: compare 17 to 22 stars', 'Choose a level-200 item, set its current stars to 17 and target to 22, then calculate. Compare strategies with the same replacement cost and event settings so that cost and destruction-risk differences are meaningful.', null, 'compare'],
       ['What do expected booms and safeguards mean?', 'Expected booms is an average number of destructions across many attempts to reach your target. Recovery and retries contribute to the estimated cost. Applicable safeguards trade additional spending for protection at eligible stars; a fractional boom estimate is an average, not a possible single-run outcome.', null, 'shield'],
       ['Expected cost is not a guaranteed budget', 'A result of 10B mesos would mean an average cost of 10B, not certainty of finishing with that budget. Use the budget probability tools to compare chances of success with different spending limits.', null, 'coin'],
+      ['What changes a Star Force cost estimate?', 'The estimate depends on equipment level, starting and target stars, selected enhancement modes, and applicable safeguards. MVP rank and Star Force events such as Shining Star Force Sunday can change modeled costs; replacement cost matters when destruction and recovery are part of the selected scenario.', null, 'info'],
     ],
   },
   flame: {
-    title: 'Maple Workshop | Flame Calculator, Scores & Probabilities',
+    title: 'MapleStory Flame Calculator | Maple Workshop',
     heading: 'MapleStory flame calculator',
-    description: 'Calculate MapleStory flame-score probabilities for armor and weapons using class stats, flame type, boss status, and custom score weights.',
+    description: 'Calculate MapleStory flame scores and the probability of reaching a target with your class, equipment, flame type, and stat weights.',
     guideHeading: 'Understanding Flame Probability',
     guideSubtitle: 'Learn how weighted flame scores and independent roll probabilities are interpreted.',
     sections: [
@@ -38,12 +40,13 @@ export const PAGE_CONTENT = {
       ['Example: a 120-point armor flame', 'Select your class, level-150 armor, boss-equipment status, and Black Flames. Set the target score to 120 and review the weights before calculating. Changing the item type, level, or weights changes the probability.', null, 'target'],
       ['How many flames will I need?', 'For independent rolls with success probability p, the average number of rolls until success is 1/p. A hypothetical 1% chance means 100 rolls on average, but only about a 63.4% chance of at least one success in 100 rolls.', null, 'chart'],
       ['Armor and weapon flames', 'Weapons use weapon-specific inputs such as base attack or magic attack. Boss-equipment status and flame type also affect the modeled outcomes. Enter the actual item settings before comparing targets.', null, 'sword'],
+      ['How do I calculate a MapleStory flame score?', 'Choose your class and equipment, set the relevant flame type and stat weights, then enter a target score. The calculator estimates the chance that a flame meets the target; the probability depends on the selected item and flame assumptions.', null, 'calculator'],
     ],
   },
   potential: {
-    title: 'Maple Workshop | Potential Calculator, Cube Odds & Costs',
+    title: 'MapleStory Potential Calculator | Maple Workshop',
     heading: 'MapleStory potential and cube calculator',
-    description: 'Estimate Legendary potential probabilities, cube counts, and meso budgets for MapleStory equipment with multiple desired stat targets.',
+    description: 'Estimate MapleStory potential and cube odds, expected cube counts, and meso costs for Legendary stat targets on your equipment.',
     guideHeading: 'Understanding Potential',
     guideSubtitle: 'See how target requirements, cube probabilities, and budget estimates work.',
     sections: [
@@ -51,12 +54,13 @@ export const PAGE_CONTENT = {
       ['Example: a Legendary STR accessory', 'Choose an accessory and enter a total STR-percent target appropriate to your equipment. Compare the cube-count or budget results while keeping the equipment level and target fixed. These calculations start at Legendary and exclude tier-up costs.', null, 'target'],
       ['Probability versus certainty', 'For a hypothetical 1% success chance per independent cube, 100 cubes gives about a 63.4% chance of at least one success: 1 − (1 − 0.01)^100. The average number required and the number needed for a chosen confidence level are different measures.', null, 'chart'],
       ['KMS probabilities and GMS values', 'The potential model uses bundled KMS Legendary main-potential probabilities with GMS line-value adjustments. Results are estimates, not independently verified GMS probabilities. Bonus potential and tier-ups are not modeled.', null, 'globe'],
+      ['How many cubes does a potential target need?', 'Select the equipment and cube, then enter all the stat requirements that must appear on one roll. The calculator estimates the target probability, expected cube count, and meso budget using the selected cube assumptions. Potential calculations start at Legendary and do not include tier-up costs.', null, 'calculator'],
     ],
   },
   equipment: {
-    title: 'Maple Workshop | Equipment Upgrade Planner',
+    title: 'MapleStory Upgrade Order Planner | Maple Workshop',
     heading: 'MapleStory equipment upgrade planner',
-    description: 'Save MapleStory gear and compare Star Force, flame, and potential upgrades by expected score gain per meso to plan your next equipment upgrade.',
+    description: 'Find a MapleStory equipment upgrade order by comparing Star Force, flame, and potential upgrades using expected score gain per meso.',
     guideHeading: 'Understanding Your Upgrade Plan',
     guideSubtitle: 'Explore the scoring, assumptions, and equipment mechanics behind the recommended order.',
     sections: [
@@ -68,6 +72,7 @@ export const PAGE_CONTENT = {
       ['Transfer cost assumptions', 'The first donor and initial spare are assumed owned; missing spare stats count as zero. Replacement copies are assumed available at the entered costs, and replacement donors start at zero stars. Enable Potential and enter a Legendary tier-up estimate; zero means free. Preparation happens after Star Force and starts from zero potential score. Recalculate after each SoS sequence using actual results.', null, 'coin'],
       ['Example: compare a ring with an armor upgrade', 'Record a ring at 17 stars and an armor piece with its current flame lines. Enable Star Force and Flames, then calculate. The Overall tab compares the available star upgrades with flame improvements under the same score weights. Rings do not receive flames.', null, 'compare'],
       ['Why a larger upgrade may rank lower', 'Efficiency divides expected score gain by expected meso cost. For example, a hypothetical 20-point gain costing 1B is more efficient than a 30-point gain costing 2B. Replacement costs and event settings can change Star Force rankings.', null, 'chart'],
+      ['How does a MapleStory upgrade order get ranked?', 'The planner compares enabled Star Force, flame, and potential upgrades by expected score gain per meso using your equipment, event assumptions, and score weights. The recommended path is a greedy projection, not a guaranteed or globally optimal spending plan; recalculate after recording your actual upgrade results.', null, 'calculator'],
     ],
   },
   bugs: {

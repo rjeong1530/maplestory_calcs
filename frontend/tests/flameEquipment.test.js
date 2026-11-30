@@ -37,6 +37,14 @@ test('picker results stay sorted and independent across repeated lookups', () =>
   assert.deepEqual(equipmentChoices('ring-1', 'Hero'), equipmentChoices('ring-3', 'Hero'))
 })
 
+test('Eternal and non-Eternal equipment use the same mint accent', () => {
+  const hats = equipmentChoices('hat', 'Hero')
+  const eternal = hats.find(item => item.name === 'Eternal Knight Helm')
+  const standard = hats.find(item => item.name === 'AbsoLab Knight Helm')
+  assert.equal(eternal.color, '#a0e4b3')
+  assert.equal(standard.color, '#a0e4b3')
+})
+
 test('every catalog secondary has explicit job restrictions', () => {
   for (const item of catalog.filter(item => item.slot === 'secondary')) {
     assert.ok(SECONDARY_JOBS[item.itemid]?.length, item.name)

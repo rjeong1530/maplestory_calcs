@@ -36,6 +36,11 @@ export async function verifyStrategies() {
     await settle()
     const point = host.querySelectorAll('circle[role="button"]')[1]
     if (!point) throw new Error('Strategy chart did not render')
+    const chartAppearance = {
+      chartPanel: !!host.querySelector('.strategy-chart-panel'),
+      chartGridLines: host.querySelectorAll('.strategy-chart-grid-line').length,
+      chartScrollRegion: host.querySelector('.strategy-chart-scroll')?.tabIndex === 0,
+    }
     flushSync(() => point.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
     const keyboardSelects = point.getAttribute('aria-pressed') === 'true'
     // Prop-only rerenders should not map the frontier into SVG coordinates again.
@@ -52,7 +57,7 @@ export async function verifyStrategies() {
     lateResponse()
     await settle()
     return { keyboardSelects, stableReads, aborted: abortedSignal.aborted, canResubmit,
-      staleChart: !!host.querySelector('.strategy-chart') }
+      staleChart: !!host.querySelector('.strategy-chart'), ...chartAppearance }
   } finally {
     flushSync(() => root.unmount())
     host.remove()

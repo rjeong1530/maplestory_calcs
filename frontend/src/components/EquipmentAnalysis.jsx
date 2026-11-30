@@ -56,15 +56,20 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
       params.set('base_weapon_offense', String(item.config.base_weapon_offense))
     }
 
-    apiRequest(`/api/item-options?${params}`, { signal: controller.signal })
-      .then(options => {
-        setItemOptions({ key: optionsKey, data: options })
-        setOptionsError('')
-      })
-      .catch(error => {
-        if (!controller.signal.aborted) setOptionsError(error.message)
-      })
-    return () => controller.abort()
+    const timer = setTimeout(() => {
+      apiRequest(`/api/item-options?${params}`, { signal: controller.signal })
+        .then(options => {
+          setItemOptions({ key: optionsKey, data: options })
+          setOptionsError('')
+        })
+        .catch(error => {
+          if (!controller.signal.aborted) setOptionsError(error.message)
+        })
+    }, 250)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
   }, [item.config.equipment_level, item.config.equipment_type, potentialType,
     supportsFlames, bossEquipment, item.config.base_weapon_offense, offenseStat, optionsKey])
 

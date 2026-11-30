@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { equipmentChoices } from '../src/data/flameEquipment.js'
 import { serializeEquipment } from '../src/data/equipmentSave.js'
 import { PAGE_CONTENT, SITE_URL } from '../src/data/pageContent.js'
-import { PAGE_PATHS } from '../src/data/routes.js'
+import { PAGE_PATHS, pageForPath } from '../src/data/routes.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -67,7 +67,13 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
   } } })).sessionId
   const execute = (script, ...args) => command(`/session/${session}/execute/sync`, { script, args })
   const visibleButton = text => execute(`const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === arguments[0] && b.getClientRects().length); if (!b) return false; b.click(); return true`, text)
-  const navigate = path => execute(`document.querySelector('.main-navigation a[href="' + arguments[0] + '"]').click()`, path)
+  const navigate = async path => {
+    const clicked = await execute(`const link = document.querySelector('.main-navigation a[href="' + arguments[0] + '"]'); if (!link) return false; link.click(); return true`, path)
+    assert.equal(clicked, true, `navigation link exists for ${path}`)
+    const page = pageForPath(path)
+    await until(() => execute(`return document.querySelector('.mw-page-transition')?.dataset.page === ${JSON.stringify(page)}`),
+      `navigation to ${path}`)
+  }
   await command(`/session/${session}/url`, { url: `http://127.0.0.1:${webPort}/equipment` })
   await until(() => execute("return !!document.querySelector('.equipment-window')"), 'equipment load')
   const hat = { ...equipmentChoices('hat', 'Hero')[0], currentStarForce: 17, minimumCooldownSeconds: 2 }
@@ -110,7 +116,10 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
     window.fetch = (path, init) => {
       const response = body => ({ ok: true, json: async () => body });
       if (String(path).startsWith('/api/starforce-costs')) return Promise.resolve(response({ costs_by_star: [] }));
-      if (path === '/api/starforce-strategies') return Promise.resolve(response(window.__report));
+      if (path === '/api/starforce-strategies') {
+        window.__strategyRequests = (window.__strategyRequests || 0) + 1;
+        return Promise.resolve(response(window.__report));
+      }
       if (path === '/api/starforce-estimate') {
         window.__estimatePayload = JSON.parse(init.body);
         return new Promise(resolve => window.__pending.push(body => resolve(response(body))));
@@ -130,6 +139,8 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
   await visibleButton('Custom estimate')
   await visibleButton('Calculate expected cost')
   await until(() => execute('return window.__pending.length === 1'), 'pending estimate')
+  await execute("document.querySelector('.starforce-form').requestSubmit()")
+  assert.equal(await execute('return window.__pending.length'), 1, 'repeated Star Force submits share one pending request')
   await visibleButton('Compare strategies')
   await execute(`const input = document.querySelector('.strategy-view input[name="item_level"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'210'); input.dispatchEvent(new Event('input',{bubbles:true}));`)
   await delay(100)
@@ -161,7 +172,8 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
   assert.equal(await execute("return document.querySelector('.starforce-form input[name=\"item_level\"]').value"), '210')
   assert.ok(await execute("return document.querySelector('.starforce-metrics').textContent.includes('123,456')"), 'results survive navigation')
   await visibleButton('Compare strategies')
-  await execute("document.querySelector('.strategy-view > form').requestSubmit()")
+  await execute("document.querySelector('.strategy-view > form').requestSubmit(); document.querySelector('.strategy-view > form').requestSubmit()")
+  assert.equal(await execute('return window.__strategyRequests'), 1, 'repeated strategy submits share one pending request')
   await until(() => execute("return !!document.querySelector('.strategy-comparison-table')"), 'comparison results')
   await execute("document.querySelector('button[aria-label=\"Sort total mesos, highest first\"]').click()")
   const top = report.scenarios.toSorted((a, b) => b.total_cost_mesos - a.total_cost_mesos)[0]
@@ -190,10 +202,14 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
   await execute(`
     const prior = window.fetch;
     window.__rollRequests = 0;
+    window.__itemOptionsRequests = [];
     window.fetch = (path, init) => {
       const response = data => Promise.resolve({ok:true,json:async()=>data});
       if (path === '/api/options') return response({equipment_types:['hat'], levels:[250], cube_types:['black','red'], effects:['STR_PCT','COOLDOWN_SEC']});
-      if (String(path).startsWith('/api/item-options')) return response({potential:{available:true,effects:['STR_PCT','COOLDOWN_SEC']}});
+      if (String(path).startsWith('/api/item-options')) {
+        window.__itemOptionsRequests.push(String(path));
+        return response({potential:{available:true,effects:['STR_PCT','COOLDOWN_SEC']}});
+      }
       if (path === '/api/flame-probability' || path === '/api/probability') {
         window.__rollRequests++;
         return response({probability:.5, percentage:50, one_in:2, cube_estimates:[]});
@@ -201,7 +217,8 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
       return prior(path,init);
     };
   `)
-  await visibleButton('Calculate odds')
+  await execute("document.querySelector('.flame-form').requestSubmit(); document.querySelector('.flame-form').requestSubmit()")
+  assert.equal(await execute('return window.__rollRequests'), 1, 'repeated flame submits share one pending request')
   await until(() => execute("return !!document.querySelector('[aria-label=\"Flame success chance and roll count\"]')"), 'flame count editor')
   const editRoll = (label, index, value) => execute(`const section=document.querySelector('[aria-label="'+arguments[0]+'"]'); const input=section.querySelectorAll('.budget-inputs input')[arguments[1]]; input.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,arguments[2]); input.dispatchEvent(new Event('input',{bubbles:true}));`, label,index,value)
   assert.equal(await execute("return document.querySelector('[aria-label=\"Flame success chance and roll count\"]').textContent.includes('mesos')"), false)
@@ -213,7 +230,15 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
   assert.notEqual(await execute("return getComputedStyle(document.activeElement.parentElement).boxShadow"), 'none')
   await navigate('/calculators/potential')
   await until(() => execute("return !![...document.querySelectorAll('button')].find(b => b.textContent.startsWith('Calculate probability') && !b.disabled)"), 'potential form ready')
-  await execute("[...document.querySelectorAll('button')].find(b => b.textContent.startsWith('Calculate probability')).click()")
+  const optionRequestCount = await execute('return window.__itemOptionsRequests.length')
+  await visibleButton('Red Cube')
+  await delay(60)
+  await visibleButton('Black Cube')
+  await delay(350)
+  assert.equal(await execute('return window.__itemOptionsRequests.length'), optionRequestCount + 1,
+    'rapid Potential selector changes fetch only the final option table')
+  await execute("document.querySelector('.potential-form').requestSubmit(); document.querySelector('.potential-form').requestSubmit()")
+  assert.equal(await execute('return window.__rollRequests'), 2, 'repeated Potential submits share one pending request')
   await until(() => execute("return !!document.querySelector('[aria-label=\"Cube success chance and meso budget\"]')"), 'cube budget editor')
   await editRoll('Cube success chance and meso budget', 0, '87.5')
   await until(() => execute("return document.querySelector('[aria-label=\"Cube success chance and meso budget\"] .budget-inputs label:last-child input').value === '66000000'"), 'chance to cube budget')
@@ -242,8 +267,10 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
   await execute(`
     const prior = window.fetch;
     window.__upgradeSteps = arguments[0];
+    window.__upgradeRequests = 0;
     window.fetch = (path, init) => {
       if (path !== '/api/equipment-upgrade-plan') return prior(path, init);
+      window.__upgradeRequests++;
       window.__upgradePayload = JSON.parse(init.body);
       const ranks = {gain_per_meso_first:[], largest_gain_first:[], unavailable:[]};
       return Promise.resolve({ok:true, json:async()=>({
@@ -255,7 +282,8 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
       })});
     };
   `, overallSteps)
-  await visibleButton('Calculate upgrade order')
+  await execute("document.querySelector('.upgrade-plan form').requestSubmit(); document.querySelector('.upgrade-plan form').requestSubmit()")
+  assert.equal(await execute('return window.__upgradeRequests'), 1, 'repeated upgrade-plan submits share one request')
   await until(() => execute("return !!document.querySelector('[aria-label=\"Upgrade category\"]')"), 'upgrade tabs')
   assert.deepEqual(await execute("return [...document.querySelectorAll('[aria-label=\"Upgrade category\"] button')].map(b=>b.textContent)"),
     ['Star Force', 'Flames', 'Potential', 'Overall'])
@@ -281,7 +309,7 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
   for (const text of ['173.5', '185', '17 \u2192 19 stars', 'Black Flames', 'Black cubes', 'Score gain / 100M']) {
     assert.ok(recommendationText.includes(text), text)
   }
-  await execute("document.querySelector('.upgrade-plan .cube-sale-control input').click()")
+  await execute("document.querySelectorAll('.upgrade-event-card .upgrade-setting-toggle input')[1].click()")
   await until(() => execute("return !document.querySelector('.overall-upgrade-table')"), 'changed pricing clears stale recommendations')
   await visibleButton('Calculate upgrade order')
   await until(() => execute("return !!document.querySelector('.overall-upgrade-table')"), 'overall selection retained after recalculation')
@@ -313,7 +341,7 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
   await navigate('/equipment')
   const originalEquipmentWeight = await execute("return JSON.parse(localStorage.getItem('maplestory-flame-equipment')).equipment_score_weights.attack_value")
   assert.notEqual(originalEquipmentWeight, '17', 'flame edits must not change equipment weights')
-  await execute(`const input=[...document.querySelectorAll('.upgrade-weights label')].find(label=>label.textContent.trim()==='Points per ATT / MATT').querySelector('input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'23'); input.dispatchEvent(new Event('input',{bubbles:true}));`)
+  await execute(`const input=[...document.querySelectorAll('.upgrade-weight-grid label')].find(label=>label.textContent.trim()==='Points per ATT / MATT').querySelector('input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'23'); input.dispatchEvent(new Event('input',{bubbles:true}));`)
   await until(() => execute("return JSON.parse(localStorage.getItem('maplestory-flame-equipment')).equipment_score_weights.attack_value === '23'"), 'equipment weights saved')
   assert.equal(await execute("return document.querySelector('input[name=\"attack_value\"]').value"), '17')
   await visibleButton('Equipment setup')
@@ -359,11 +387,14 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
     await editField(`.flame-form input[name="${name}"]`, valid)
   }
   assert.equal(await execute("return window.__reviewRequests.filter(r => r.method === 'POST').length"), 0)
-  await execute("window.__rejectFlame = true; document.querySelector('.flame-form').requestSubmit()")
-  await until(() => execute("return [...document.querySelectorAll('.error')].some(e => e.textContent.includes('starting up or busy'))"), 'overload message')
+  const flameRequestsBeforeOverload = await execute("return window.__reviewRequests.filter(r => r.path === '/api/flame-probability').length")
+  await execute("window.__rejectFlame = true; document.querySelector('.flame-form').requestSubmit(); document.querySelector('.flame-form').requestSubmit()")
+  assert.equal(await execute("return window.__reviewRequests.filter(r => r.path === '/api/flame-probability').length"),
+    flameRequestsBeforeOverload + 1, 'repeated error-state submits do not duplicate a pending calculation')
+  await until(() => execute("return [...document.querySelectorAll('[role=\"alert\"]')].some(e => e.textContent.includes('starting up or busy'))"), 'overload message')
   assert.equal(await execute("return document.querySelector('.flame-form fieldset').disabled"), false)
   await execute("window.__rejectFlame = false; document.querySelector('.flame-form').requestSubmit()")
-  await until(() => execute("return !!document.querySelector('.flame-form + .results .probability')"), 'manual retry succeeds')
+  await until(() => execute("return !!document.querySelector('.flame-result-content .flame-metrics')"), 'manual retry succeeds')
 
   await navigate('/calculators/starforce')
   await until(() => execute("return !!document.querySelector('.starforce-form')"), 'Star Force validation form')
@@ -423,7 +454,17 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
     await until(() => execute('return document.title === arguments[0]', PAGE_CONTENT[page].title), 'route metadata updated')
     assert.equal(await execute('return document.querySelector("link[rel=canonical]").href'), SITE_URL + path)
     assert.equal(await execute('return document.querySelector("meta[name=description]").content'), PAGE_CONTENT[page].description)
-    assert.equal(await execute('return document.querySelector(".page-header h1").textContent'), PAGE_CONTENT[page].heading)
+    const heading = page === 'home' ? '.home-hero h1' : '.mw-page-title'
+    const headingText = await execute('return document.querySelector(arguments[0])?.innerText.replace(/\\s+/g, " ").trim()', heading)
+    const expectedHeading = ({
+      home: 'Plan Smarter. Upgrade Further.',
+      starforce: 'Star Force Calculator',
+      flame: 'Flame Calculator',
+      potential: 'Potential Calculator',
+      equipment: 'Equipment Workshop',
+      bugs: PAGE_CONTENT.bugs.heading,
+    })[page]
+    assert.equal(headingText, expectedHeading)
   }
   await command(`/session/${session}/back`, {})
   await until(() => execute('return document.title === arguments[0]', PAGE_CONTENT.equipment.title), 'back restores metadata')

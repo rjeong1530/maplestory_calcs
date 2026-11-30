@@ -66,10 +66,14 @@ export default function FlameCalculatorView({ form, classStats, isWeapon, weapon
           </div>
           <div className="flame-section">
             <SectionHeader title="Stat Priority" description="Set the points contributed by each stat." />
-            <div className="flame-tags flame-priorities"><span>{mainStats}</span><span>All Stat %</span><span>{offense}</span><span>Boss Damage %</span></div>
+            <div className="flame-tags flame-priorities">
+              <span>{mainStats}</span>
+              {classStats.secondary.length > 0 && <span>{classStats.secondary.join(' / ')} secondary stat</span>}
+              <span>All Stat %</span><span>{offense}</span><span>Boss Damage %</span>
+            </div>
             <div className="flame-weights">
               <InputField label="All-stat % value" {...weight('all_stat_pct_value')} />
-              {classStats.secondary.length > 0 && <InputField label="Points per secondary stat" {...weight('secondary_stat_value')} />}
+              {classStats.secondary.length > 0 && <InputField label={`Points per ${classStats.secondary.join(' / ')} secondary stat`} {...weight('secondary_stat_value')} />}
               <InputField label={`${offense} value`} {...weight('attack_value')} />
               <InputField label="Boss damage % value" {...weight('boss_damage_pct_value')} aria-describedby="boss-damage-weight-hint" />
             </div>

@@ -7,16 +7,25 @@ import { PAGE_PATHS } from '../src/data/routes.js'
 test('built public pages expose unique metadata, guides and navigation without JavaScript', async () => {
   assert.deepEqual(Object.keys(PAGE_CONTENT).sort(), Object.keys(PAGE_PATHS).sort())
   assert.deepEqual(Object.fromEntries(Object.entries(PAGE_CONTENT).map(([page, content]) => [page, content.sections.length])),
-    { home: 3, starforce: 4, flame: 4, potential: 4, equipment: 8, bugs: 0 })
+    { home: 4, starforce: 5, flame: 5, potential: 5, equipment: 9, bugs: 0 })
   const titles = new Set()
   const descriptions = new Set()
   for (const [page, content] of Object.entries(PAGE_CONTENT)) {
     const html = await readFile(new URL(`../dist${PAGE_PATHS[page] === '/' ? '' : PAGE_PATHS[page]}/index.html`, import.meta.url), 'utf8')
     const titlesOnPage = [...html.matchAll(/<title>(.*?)<\/title>/g)]
     assert.equal(titlesOnPage.length, 1)
+    assert.equal(titlesOnPage[0][1], content.title)
     titles.add(titlesOnPage[0][1])
     assert.equal((html.match(/name="description"/g) || []).length, 1)
-    descriptions.add(html.match(/name="description" content="([^"]+)"/)[1])
+    const description = html.match(/name="description" content="([^"]+)"/)[1]
+    const escapedDescription = content.description
+      .replaceAll('&', '&amp;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#x27;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+    assert.equal(description, escapedDescription)
+    descriptions.add(content.description)
     assert.match(html, /name="robots" content="index,follow"/)
     assert.equal((html.match(/rel="canonical"/g) || []).length, 1)
     assert.ok(html.includes(`href="${SITE_URL}${PAGE_PATHS[page]}"`))

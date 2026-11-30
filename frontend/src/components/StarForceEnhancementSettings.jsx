@@ -20,8 +20,9 @@ export default function StarForceEnhancementSettings({
     <div className="starforce-mode-table">
       {stars.map(star => <div className="sf-mode-row" key={star}>
         <div className="sf-mode-label"><span>{star}★ → {star + 1}★</span>
-          {star <= 17 ? <label className="sf-safeguard">
-            <input type="checkbox" aria-label={`Safeguard attempt from ${star} stars`} checked={safeguardByStar[star] === true}
+          {star <= 17 ? <label className="sf-safeguard flex-row items-center gap-1.5 whitespace-nowrap text-[var(--text-secondary)] text-[11px] font-normal">
+            <input className="m-0 h-[15px] w-[15px] shrink-0 p-0 accent-[var(--primary-hover)]" type="checkbox"
+              aria-label={`Safeguard attempt from ${star} stars`} checked={safeguardByStar[star] === true}
               disabled={disabled} onChange={event => onSafeguardChange(star, event.target.checked)} />
             Safeguard <Tooltip content="Safeguard uses the existing protected-attempt rates for eligible 15★–17★ transitions and removes booms for that attempt."><span aria-label="Safeguard help" className="mw-muted">ⓘ</span></Tooltip>
           </label> : <span className="mw-muted">Safeguard N/A</span>}

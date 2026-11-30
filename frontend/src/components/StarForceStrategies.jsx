@@ -1,6 +1,6 @@
 import { LoadingPlaceholder } from '../ui/loading'
 import { LoadingButtonContent } from '../ui/loading'
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { apiRequest } from '../api'
 import { frontierPoints, nameCustomStrategies, strategySteps, percentDifference } from '../data/starforceStrategies'
 import EquipmentStrategyApply from './EquipmentStrategyApply'
@@ -51,6 +51,7 @@ export default function StarForceStrategies({ form, onChange, planner }) {
   const activeRef = useRef(null)
   const customSequenceRef = useRef(0)
   const sequenceRef = useRef(0)
+  const chartGradientId = useId().replace(/:/g, '')
   const key = JSON.stringify({ item_level: Number(form.item_level), start_star: Number(form.start_star),
     target_star: Number(form.target_star), replacement_cost_mesos: Number(form.replacement_cost_mesos) })
   const current = request?.key === key ? request : null
@@ -201,39 +202,62 @@ export default function StarForceStrategies({ form, onChange, planner }) {
         </form>
       </details>
       <h3>Choose your cost and spare tradeoff</h3>
-      <p className="hint text-[12px] text-subtle mb-4.5">Each point is an efficient strategy: reducing spare usage costs more enhancement mesos. Select a point or use the list below. Chart costs exclude replacement spending.</p>
-      <svg className="strategy-chart w-full max-h-107.5 text-[var(--text-secondary)] overflow-visible my-4 mx-0 [&_text]:fill-current
-        [&_text]:text-[12px] [&_circle]:cursor-pointer [&_circle:hover]:stroke-white
-        [&_circle:hover]:[stroke-width:3px]" viewBox="0 0 720 335" role="group" aria-label="Expected spares versus enhancement mesos">
-        <path d="M75 35V280H675" className="fill-none stroke-current" />
-        {[0, 0.25, 0.5, 0.75, 1].map(fraction => <g key={fraction}>
-          <text x={75 + fraction * 590} y="301" className="[text-anchor:middle]">{number(fraction * chart.maxSpares)}</text>
-          <text x="67" y={284 - fraction * 240} className="[text-anchor:end]">{mesos(fraction * chart.maxCost)}</text>
-        </g>)}
-        <text x="370" y="328" className="[text-anchor:middle]">Expected spares consumed</text>
-        <text x="75" y="20">Enhancement mesos</text>
-        <polyline points={chart.points.map(point => `${point.x},${point.y}`).join(' ')} className="fill-none stroke-[var(--success-ink)]" />
-        {chart.points.map((point, index) => <circle key={index} role="button" tabIndex="0"
-          aria-label={`Inspect strategy: ${mesos(report.efficient_frontier[index].enhancement_cost_mesos)} mesos; ${number(report.efficient_frontier[index].expected_spares)} spares`}
-          aria-pressed={selection.section === 'efficient_frontier' && selection.index === index}
-          onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelection({ section: 'efficient_frontier', index }) } }}
-          cx={point.x} cy={point.y}
-          r={selection.section === 'efficient_frontier' && selection.index === index ? 7 : 4}
-          className={selection.section === 'efficient_frontier' && selection.index === index ? 'fill-[var(--warning-ink)]' : 'fill-[var(--success-ink)]'}
-          onClick={() => setSelection({ section: 'efficient_frontier', index })}>
-          <title>{mesos(report.efficient_frontier[index].enhancement_cost_mesos)} mesos; {number(report.efficient_frontier[index].expected_spares)} spares</title>
-        </circle>)}
-        {chart.extraPoints.map((point, index) => {
-          const custom = customs[index]
-          return <g key={custom.id} role="button" tabIndex="0" aria-label={`View ${custom.name}`}
-            onClick={() => setSelection({ section: 'custom', id: custom.id })}
-            onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelection({ section: 'custom', id: custom.id }) } }}>
-            <circle cx={point.x} cy={point.y} r={selection.section === 'custom' && selection.id === custom.id ? 10 : 7}
-              className={`fill-current stroke-white stroke-2 ${strategyColor(custom.id)}`} />
-            <title>{custom.name}: {mesos(custom.enhancement_cost_mesos)} mesos; {number(custom.expected_spares)} spares</title>
-          </g>
-        })}
-      </svg>
+      <p className="hint text-[12px] text-subtle mb-4.5" id={`${chartGradientId}-description`}>Each point is an efficient strategy: reducing spare usage costs more enhancement mesos. Select a point or use the list below. Chart costs exclude replacement spending.</p>
+      <div className="strategy-chart-panel">
+        <div className="strategy-chart-legend" aria-hidden="true">
+          <span><i className="strategy-chart-legend-line" /> Efficient frontier</span>
+          <span><i className="strategy-chart-legend-selected" /> Selected tradeoff</span>
+        </div>
+        <div className="strategy-chart-scroll" role="region" tabIndex="0" aria-label="Scrollable strategy tradeoff chart">
+          <svg className="strategy-chart" viewBox="0 0 720 335" role="group"
+            aria-label="Expected spares versus enhancement mesos" aria-describedby={`${chartGradientId}-description`}>
+            <defs>
+              <linearGradient id={chartGradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--success-ink)" stopOpacity=".24" />
+                <stop offset="100%" stopColor="var(--success-ink)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <rect x="75" y="40" width="590" height="240" rx="8" className="strategy-chart-plot" />
+            {[0, 0.25, 0.5, 0.75, 1].map(fraction => {
+              const x = 75 + fraction * 590
+              const y = 280 - fraction * 240
+              return <g key={fraction}>
+                <line x1="75" y1={y} x2="665" y2={y} className="strategy-chart-grid-line" />
+                <line x1={x} y1="40" x2={x} y2="280" className="strategy-chart-grid-line" />
+                <text x={x} y="301" className="strategy-chart-tick strategy-chart-x-tick">{number(fraction * chart.maxSpares)}</text>
+                <text x="67" y={y + 4} className="strategy-chart-tick strategy-chart-y-tick">{mesos(fraction * chart.maxCost)}</text>
+              </g>
+            })}
+            <path d="M75 40V280H665" className="strategy-chart-axis" />
+            {chart.points.length > 1 && <path
+              d={`M ${chart.points[0].x} 280 L ${chart.points.map(point => `${point.x} ${point.y}`).join(' L ')} L ${chart.points[chart.points.length - 1].x} 280 Z`}
+              fill={`url(#${chartGradientId})`} />}
+            <polyline points={chart.points.map(point => `${point.x},${point.y}`).join(' ')} className="strategy-chart-frontier-line" />
+            <text x="370" y="328" className="strategy-chart-axis-title strategy-chart-x-title">Expected spares consumed</text>
+            <text x="18" y="160" transform="rotate(-90 18 160)" className="strategy-chart-axis-title strategy-chart-y-title">Enhancement mesos</text>
+            {chart.points.map((point, index) => <circle key={index} role="button" tabIndex="0"
+              aria-label={`Inspect strategy: ${mesos(report.efficient_frontier[index].enhancement_cost_mesos)} mesos; ${number(report.efficient_frontier[index].expected_spares)} spares`}
+              aria-pressed={selection.section === 'efficient_frontier' && selection.index === index}
+              onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelection({ section: 'efficient_frontier', index }) } }}
+              cx={point.x} cy={point.y}
+              r={selection.section === 'efficient_frontier' && selection.index === index ? 7 : 4}
+              className={`strategy-chart-frontier-point${selection.section === 'efficient_frontier' && selection.index === index ? ' is-selected' : ''}`}
+              onClick={() => setSelection({ section: 'efficient_frontier', index })}>
+              <title>{mesos(report.efficient_frontier[index].enhancement_cost_mesos)} mesos; {number(report.efficient_frontier[index].expected_spares)} spares</title>
+            </circle>)}
+            {chart.extraPoints.map((point, index) => {
+              const custom = customs[index]
+              return <g key={custom.id} className="strategy-chart-custom" role="button" tabIndex="0" aria-label={`View ${custom.name}`}
+                onClick={() => setSelection({ section: 'custom', id: custom.id })}
+                onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelection({ section: 'custom', id: custom.id }) } }}>
+                <circle cx={point.x} cy={point.y} r={selection.section === 'custom' && selection.id === custom.id ? 9 : 7}
+                  className={`strategy-chart-custom-point ${strategyColor(custom.id)}`} />
+                <title>{custom.name}: {mesos(custom.enhancement_cost_mesos)} mesos; {number(custom.expected_spares)} spares</title>
+              </g>
+            })}
+          </svg>
+        </div>
+      </div>
       <div aria-label="Your plotted strategies" aria-live="polite">
         {customs.map(custom => <div className="flex items-center flex-wrap gap-2.5 my-3 mx-0" key={custom.id}>
           <span className={strategyColor(custom.id)} aria-hidden="true">&#9679;</span>
@@ -350,8 +374,7 @@ export default function StarForceStrategies({ form, onChange, planner }) {
           </table>
         </div>
       </details>
-      <p className="hint text-[12px] text-subtle mb-4.5">The balanced tradeoff gives equal weight to enhancement mesos and expected spares after normalizing each between the efficient frontier's extremes.</p>
-      <p className="hint text-[12px] text-subtle mb-4.5">Best value versus baseline gives the most percentage reduction in expected booms per percentage increase in enhancement spending compared with Full Mode 1. It can favor a small, efficient improvement. It is only shown when a boom reduction is available.</p>
+      <p className="hint text-[12px] text-subtle mb-4.5">The four recommended presets use fixed mode choices: Cheapest, Best budget value, Moderate protection, and Strong protection. Their cost and boom estimates are recalculated for your selected level, star range, and spare value.</p>
       <p className="hint text-[12px] text-subtle mb-4.5">Expected spares count booms and exclude the original item. Averages assume replacement availability; they are not guarantees or success chances for a fixed spare budget. Above 22 stars, no strategy here removes all boom risk.</p>
     </>}
   </section>

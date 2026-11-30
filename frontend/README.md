@@ -132,6 +132,14 @@ backend at `http://127.0.0.1:8000`. Production and preview default to
 `https://maplestory-calcs-1.onrender.com`. An explicit `VITE_API_BASE_URL`
 overrides API routing; see [deployment](#deployment).
 
+## Potential line odds
+
+The Potential form displays each obtainable value's marginal chance for lines 1–3,
+using the restriction-aware `probabilities` field returned by `/api/item-options`.
+These odds describe one cube roll and do not change calculator results or request
+payloads. Older responses without the field show “Odds unavailable.” See the
+[backend endpoint documentation](../backend/README.md#api).
+
 ## Code map
 
 - [App.jsx](src/App.jsx), [preloadPage.js](src/preloadPage.js), and

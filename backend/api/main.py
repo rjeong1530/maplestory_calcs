@@ -159,6 +159,7 @@ def item_options(
             if 'ALL_STAT_PCT' in effects:
                 ordered_effects.insert(4, 'ALL_STAT_PCT')
             values_by_line = []
+            probabilities_by_line = calculator.line_value_probabilities_by_line(table)
             for line, rows in table.items():
                 line_values = {}
                 for option in rows:
@@ -175,6 +176,7 @@ def item_options(
                         effect: sorted(values)
                         for effect, values in line_values.items()
                     },
+                    'probabilities': probabilities_by_line[line],
                 })
             potential = {
                 'available': True,

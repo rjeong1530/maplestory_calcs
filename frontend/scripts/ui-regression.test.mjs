@@ -96,7 +96,8 @@ test('Workshop controls, retained tabs, dialog focus, responsive layout and syst
   await until(() => evaluate(`[...document.images].every(image => image.complete)`), 'images')
   await t.test('Strategies: keyboard selection, memoized preparation and cancelled request recovery', async () => {
     const result = await evaluate(`import('/scripts/fixtures/strategies-probe.jsx').then(module => module.verifyStrategies())`)
-    assert.deepEqual(result, { keyboardSelects: true, stableReads: 0, aborted: true, canResubmit: true, staleChart: false })
+    assert.deepEqual(result, { keyboardSelects: true, stableReads: 0, aborted: true, canResubmit: true, staleChart: false,
+      chartPanel: true, chartGridLines: 10, chartScrollRegion: true })
   })
 
   assert.equal(await evaluate(`getComputedStyle(document.querySelector('.mw-theme')).colorScheme`), 'light')
@@ -243,7 +244,7 @@ test('Workshop controls, retained tabs, dialog focus, responsive layout and syst
         });
       }
       const data = path.includes('/api/options') ? { equipment_types: ['hat'], levels: [250], cube_types: ['black', 'red'], effects: ['STR_PCT', 'COOLDOWN_SEC'] }
-        : path.includes('/api/item-options') ? { potential: { available: true, effects: ['STR_PCT', 'COOLDOWN_SEC', 'ALL_STAT_PCT'], values_by_line: [{line:1, values:{STR_PCT:[13], COOLDOWN_SEC:[1,2], ALL_STAT_PCT:[10]}}] }, flame_values: [], flame_tier_ranges: {}, flame_stages: [], flame_options: [] }
+        : path.includes('/api/item-options') ? { potential: { available: true, effects: ['STR_PCT', 'COOLDOWN_SEC', 'ALL_STAT_PCT'], values_by_line: [{line:1, values:{STR_PCT:[13], COOLDOWN_SEC:[1,2], ALL_STAT_PCT:[10]}, probabilities:{STR_PCT:[{value:13,probability:.12345}], COOLDOWN_SEC:[{value:1,probability:.1},{value:2,probability:.05}], ALL_STAT_PCT:[{value:10,probability:.02}]}}] }, flame_values: [], flame_tier_ranges: {}, flame_stages: [], flame_options: [] }
         : path.includes('/api/starforce-costs') ? { costs_by_star: [0,15,18,22].map(star => ({star, base_cost: 100000,
           mode_costs: {1:100000,2:200000,3:300000,4:400000},
           mode_rates: Object.fromEntries([1,2,3,4].map(mode => [mode, star < 18 && mode === 4 ? null : {success:.3,maintain:.5,downgrade:.1,boom:.1}])),
@@ -291,6 +292,13 @@ test('Workshop controls, retained tabs, dialog focus, responsive layout and syst
   assert.equal(await evaluate(`!!document.querySelector('.starforce-result .mw-result-skeleton')`), true)
   await evaluate(`window.finishStarforce()`)
   await until(() => evaluate(`document.querySelector('.starforce-metrics')?.textContent.includes('300,000')`), 'Star Force result metrics')
+  await evaluate(`(() => { const chart = document.querySelector('.sf-chart-hit-area'); const rect = chart.getBoundingClientRect();
+    chart.dispatchEvent(new PointerEvent('pointermove', { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2, bubbles: true })); })()`)
+  await until(() => evaluate(`document.querySelector('.sf-chart-readout').textContent.includes('Budget: 300,000 mesos')`), 'hovered chart point')
+  assert.equal(await evaluate(`document.querySelector('.sf-chart-readout').textContent.includes('Success probability: 75.000%')`), true, 'hover readout matches the sampled cumulative chance')
+  await evaluate(`(() => { const chart = document.querySelector('.sf-chart-hit-area'); chart.focus(); chart.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); })()`)
+  await until(() => evaluate(`document.querySelector('.sf-chart-readout').textContent.includes('Budget: 200,000 mesos')`), 'keyboard chart point')
+  assert.equal(await evaluate(`document.querySelector('.sf-chart-readout').textContent.includes('Success probability: 50.000%')`), true, 'keyboard navigation inspects adjacent samples')
   assert.ok(await evaluate(`document.querySelector('.starforce-metrics').textContent.includes('96.5') && document.querySelector('.starforce-metrics').textContent.includes('75.000%')`))
   assert.ok(await evaluate(`document.querySelector('.sf-chart desc').textContent.includes('500,000 mesos') && document.querySelector('.sf-chart desc').textContent.includes('99.000 percent')`), 'chart exposes the returned CDF range and endpoint')
   assert.equal(await evaluate(`(document.querySelector('.sf-chart path').getAttribute('d').match(/H/g) || []).length`), 5, 'chart draws each sampled CDF step without fitting a curve')
@@ -349,7 +357,7 @@ test('Workshop controls, retained tabs, dialog focus, responsive layout and syst
   await until(() => evaluate(`document.querySelector('.mw-page-transition').dataset.page === 'bugs'`), 'rapid navigation')
   await until(() => evaluate(`Number(getComputedStyle(document.querySelector('.mw-page-transition')).opacity) === 1`), 'transition completion')
   await go('/', 'home')
-  assert.equal(await evaluate(`document.querySelectorAll('.page-guide-card-toggle').length`), 3, 'homepage guide keeps its three page-specific sections')
+  assert.equal(await evaluate(`document.querySelectorAll('.page-guide-card-toggle').length`), 4, 'homepage guide includes its page-specific sections')
   await evaluate(`document.querySelector('.page-guide-card-toggle').click()`)
   await until(() => evaluate(`document.querySelector('.page-guide-card-toggle').getAttribute('aria-expanded') === 'true'`), 'guide click expansion')
   assert.equal(await evaluate(`document.querySelector('.page-guide-detail').getAttribute('aria-hidden')`), 'false')
@@ -418,6 +426,8 @@ test('Workshop controls, retained tabs, dialog focus, responsive layout and syst
   assert.equal(await evaluate(`document.querySelector('.flame-form').checkValidity()`), false)
   await changeFlame('equipment_level', '150')
   await changeFlame('maple_class', 'Bishop')
+  assert.equal(await evaluate(`Array.from(document.querySelectorAll('.flame-priorities span')).some(tag => tag.textContent === 'LUK secondary stat')`), true, 'flame priorities name the selected class secondary stat')
+  assert.equal(await evaluate(`document.querySelector('.flame-weights').textContent.includes('Points per LUK secondary stat')`), true, 'secondary weight label identifies the class stat')
   await changeFlame('equipment_type', 'weapon')
   await changeFlame('weapon_series', 'arcane')
   await changeFlame('target_score', '-1.5')
@@ -447,6 +457,21 @@ test('Workshop controls, retained tabs, dialog focus, responsive layout and syst
   // Hold an actual code request to observe startup and lazy equipment fallbacks.
   await go('/calculators/potential', 'potential')
   await until(() => evaluate(`document.querySelectorAll('.potential-form .target-row').length === 2`), 'potential targets')
+  assert.equal(await evaluate(`document.querySelector('.potential-values').textContent.includes('12.345% chance')`), true, 'available potential values show the per-line roll odds')
+  await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false })
+  const potentialLayout = await evaluate(`(() => {
+    const bounds = selector => {
+      const { left, right, top, bottom } = document.querySelector(selector).getBoundingClientRect();
+      return { left, right, top, bottom };
+    };
+    return { selection: bounds('.potential-selection'), targets: bounds('.potential-targets'),
+      lines: bounds('.potential-values'), roll: bounds('.potential-results-column') };
+  })()`)
+  assert.ok(potentialLayout.lines.left < potentialLayout.selection.right &&
+    potentialLayout.lines.top >= potentialLayout.selection.bottom &&
+    potentialLayout.roll.left >= potentialLayout.targets.right &&
+    Math.abs(potentialLayout.roll.top - potentialLayout.selection.top) < 2,
+  'Potential lines sit under Item Selection on the left and Roll outcome sits on the right')
   await evaluate(`Array.from(document.querySelectorAll('.potential-form button')).find(b => b.textContent === '+ Add Stat').click()`)
   await until(() => evaluate(`document.querySelectorAll('.potential-form .target-row').length === 3`), 'added All Stat')
   await evaluate(`document.querySelector('.potential-form [role="switch"]').click(); document.querySelector('.potential-form').requestSubmit()`)
@@ -563,6 +588,12 @@ test('Workshop controls, retained tabs, dialog focus, responsive layout and syst
   await until(() => evaluate(`!document.querySelector('#equipment-stats-view').hidden`), 'successful save opens stats automatically')
   await until(() => evaluate(`!!document.querySelector('#equipment-stats-view .equipment-editor-panel')`), 'existing enhancement editor')
   assert.equal(await evaluate(`document.querySelector('#equipment-stats-view .equipment-editor-panel').textContent.includes('Eternal Knight Helm')`), true)
+  await evaluate(`document.querySelector('.equipment-advanced-strategy').open = true`)
+  assert.deepEqual(await evaluate(`(() => {
+    const label = document.querySelector('.equipment-advanced-strategy .sf-safeguard')
+    return { direction: getComputedStyle(label).flexDirection, checkboxWidth: getComputedStyle(label.querySelector('input')).width }
+  })()`), {direction:'row',checkboxWidth:'15px'}, 'safeguard checkbox aligns inline with its label in Equipment')
+  await evaluate(`document.querySelector('.equipment-advanced-strategy').open = false`)
   await t.test('Equipment: editing saved stars persists without changing item identity or other fields', async () => {
     const beforeEdit = await evaluate(`JSON.parse(localStorage.getItem('maplestory-flame-equipment')).equipment.hat`)
     for (const stars of [18,17]) {
@@ -625,6 +656,34 @@ test('Workshop controls, retained tabs, dialog focus, responsive layout and syst
     assert.equal(await evaluate(`!!document.querySelector('.upgrade-recommendations .mw-skeleton-table')`), false, 'cancelled request cannot leave loading stuck')
     assert.equal(await evaluate(`!!document.querySelector('.workshop-rank-table')`), false, 'late cancelled response cannot restore stale recommendations')
 
+  })
+  await t.test('Upgrade Planner: event, cube and score-weight controls preserve their behavior', async () => {
+    assert.equal(await evaluate(`document.querySelectorAll('.upgrade-event-card .upgrade-setting-toggle input')[0].checked`), true, 'Shining Sunday starts enabled')
+    await evaluate(`document.querySelectorAll('.upgrade-event-card .upgrade-setting-toggle input')[0].click()`)
+    assert.equal(await evaluate(`document.querySelectorAll('.upgrade-event-card .upgrade-setting-toggle input')[0].checked`), false, 'Shining Sunday can be disabled')
+    await evaluate(`document.querySelectorAll('.upgrade-event-card .upgrade-setting-toggle input')[0].click(); document.querySelectorAll('.upgrade-event-card .upgrade-setting-toggle input')[1].click()`)
+    assert.equal(await evaluate(`document.querySelector('.cube-price').textContent`), '16.5M mesos per cube', 'black cube sale price updates')
+    await evaluate(`(() => {const select=document.querySelectorAll('.upgrade-event-card .upgrade-setting-field select')[1];select.value='red';select.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+    assert.equal(await evaluate(`document.querySelector('.cube-price').textContent`), '9M mesos per cube', 'red cube sale price updates')
+    await evaluate(`(() => {const select=document.querySelectorAll('.upgrade-event-card .upgrade-setting-field select')[0];select.value='gold';select.dispatchEvent(new Event('change',{bubbles:true}))})()`)
+    assert.equal(await evaluate(`document.querySelectorAll('.upgrade-event-card .upgrade-setting-field select')[0].value`), 'gold', 'MVP rank remains selectable')
+
+    assert.equal(await evaluate(`document.querySelector('.upgrade-advanced-card').textContent.includes('Advanced Score Weights')`), true, 'score weights stay visible in their own section')
+    assert.equal(await evaluate(`document.querySelectorAll('.upgrade-weight-grid input[type="number"]').length`), 7, 'all class score weights remain in one grid')
+    await evaluate(`(() => {const input=document.querySelector('.upgrade-weight-grid input[type="number"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'');input.dispatchEvent(new Event('input',{bubbles:true}))})()`)
+    assert.equal(await evaluate(`document.querySelector('.upgrade-plan form').checkValidity()`), false, 'score weights retain required-field validation')
+    await evaluate(`(() => {const input=document.querySelector('.upgrade-weight-grid input[type="number"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'10');input.dispatchEvent(new Event('input',{bubbles:true}))})()`)
+    assert.equal(await evaluate(`document.querySelector('.upgrade-plan form').checkValidity()`), true, 'restored weight values keep the form valid')
+
+    await evaluate(`(() => {document.querySelectorAll('.upgrade-event-card .upgrade-setting-toggle input')[1].click();const selects=document.querySelectorAll('.upgrade-event-card .upgrade-setting-field select');selects[1].value='black';selects[1].dispatchEvent(new Event('change',{bubbles:true}));selects[0].value='none';selects[0].dispatchEvent(new Event('change',{bubbles:true}))})()`)
+    assert.equal(await evaluate(`document.querySelector('.cube-price').textContent`), '22M mesos per cube', 'default cube price restores')
+    assert.equal(await evaluate(`document.querySelector('.upgrade-settings-help summary').textContent.includes('Equipment and laddering settings')`), true)
+
+    await evaluate(`window.finishUpgradePlan=undefined; document.querySelector('.upgrade-plan form').requestSubmit()`)
+    await until(() => evaluate(`typeof window.finishUpgradePlan === 'function'`), 'restored planner request')
+    assert.deepEqual(await evaluate(`window.workshopRequests.filter(r=>r.path.endsWith('/api/equipment-upgrade-plan')).at(-1).payload`), upgradeRequest, 'event/cube/weight UI leaves the request unchanged')
+    await evaluate(`window.finishUpgradePlan()`)
+    await until(() => evaluate(`!!document.querySelector('.upgrade-category-tabs')`), 'restored planner recommendations')
   })
   await go('/bug-report', 'bugs')
   await until(() => evaluate(`!!document.querySelector('.bug-form')`), 'workshop bug form')

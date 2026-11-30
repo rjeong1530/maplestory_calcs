@@ -132,8 +132,7 @@ export function equipmentChoices(slot, mapleClass) {
           boss_equipment: item.boss_reward === true }
       }
       return [{ id: item.itemid, name: item.name, slot: type, overall: item.slot === 'overall',
-        icon: equipmentIconUrl(item.itemid),
-        color: item.name.startsWith('Eternal') ? '#f1cd78' : '#a0e4b3', config,
+        icon: equipmentIconUrl(item.itemid), color: '#a0e4b3', config,
         needsFlameType: false }]
     })
 }

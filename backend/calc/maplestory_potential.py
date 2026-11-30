@@ -131,14 +131,58 @@ def get_effect(potential, effect):
     return potential.effects.get(effect, 0.0)
 
 
+def _available_options(options, counts):
+    return [potential for potential in options
+        if not potential.restriction or counts.get(potential.restriction, 0) < LIMITS[potential.restriction]]
+
+
+def line_value_probabilities_by_line(table):
+    """Return each visible value's marginal chance at its line in one cube roll."""
+    restrictions = tuple(LIMITS)
+    states = {(0,) * len(restrictions): 1.0}
+    result = {}
+
+    for line, options in table.items():
+        probabilities = {}
+        next_states = {}
+        for counts, prefix_probability in states.items():
+            counts_by_restriction = dict(zip(restrictions, counts))
+            available = _available_options(options, counts_by_restriction)
+            mass = math.fsum(option.probability for option in available)
+            for option in available:
+                probability = prefix_probability * option.probability / mass
+                if '올스탯' in option.name:
+                    value = next(iter(option.effects.values()), None)
+                    effects = [('ALL_STAT_PCT', value)] if value is not None else []
+                else:
+                    effects = option.effects.items()
+                for effect, value in effects:
+                    by_value = probabilities.setdefault(effect, {})
+                    by_value[value] = by_value.get(value, 0.0) + probability
+
+                next_counts = list(counts)
+                if option.restriction:
+                    next_counts[restrictions.index(option.restriction)] += 1
+                key = tuple(next_counts)
+                next_states[key] = next_states.get(key, 0.0) + probability
+        result[line] = {
+            effect: [
+                {'value': value, 'probability': probability}
+                for value, probability in sorted(by_value.items())
+            ]
+            for effect, by_value in probabilities.items()
+        }
+        states = next_states
+    return result
+
+
 def _rolls(table):
     """Exclude capped categories, then renormalize the remaining line pool."""
     def visit(combo, probability, counts):
         if len(combo) == 3:
             yield combo, probability
             return
-        available = [p for p in table[len(combo) + 1]
-            if not p.restriction or counts.get(p.restriction, 0) < LIMITS[p.restriction]]
+        available = _available_options(table[len(combo) + 1], counts)
         mass = math.fsum(p.probability for p in available)
         for p in available:
             next_counts = counts.copy()

@@ -1,6 +1,6 @@
 PERFORMANCE AND MAINTENANCE HISTORY
 ===================================
-Documentation reviewed: 2026-10-14
+Documentation reviewed: 2026-11-30
 
 Entries are ordered newest first. Measurements and validation counts describe
 the revision tested on the recorded date, not the current working tree.
@@ -8,6 +8,24 @@ Keep local calculation timings separate from browser readiness, API latency,
 production throughput, and memory usage. Do not multiply speedups from separate
 baselines. Current test inventories are in BACKEND_TESTS.txt and FRONTEND_TESTS.txt.
 Current architecture and setup are in backend/README.md and frontend/README.md.
+
+========================================================================================
+Free Render process and queue defaults
+Recorded: 2026-11-30
+
+- Lowered the default active calculation count from two to one and the default FIFO
+  wait queue from eight to four. The 20-second deadline and environment overrides
+  remain. Defaults target Render Free's documented 0.1 CPU / 512 MB instance.
+- Documented one explicit Uvicorn worker so per-process calculation limits and
+  caches remain service-wide on a single Free instance. Additional workers or
+  instances do not add Free-plan capacity and would multiply process-local state.
+- These values are conservative defaults, not measured concurrent-throughput
+  optima. The prior deployment timings were individual warm requests; no production
+  load test was run. Use the existing environment overrides for larger instances
+  only after measuring concurrent CPU, memory, queue wait and failure rates.
+- Backend limiter tests, frontend unit tests, Firefox browser regressions, lint,
+  production build, and Python syntax validation passed. Deployment settings in
+  the Render dashboard were not inspected, and these changes have not been deployed.
 
 ========================================================================================
 Tailwind styling migration and documentation audit
@@ -115,7 +133,7 @@ Flames                     55           55
 These short local runs include WebDriver scheduling and animation frames.
 Images/browser cache were disabled; API responses and deployed Render latency
 were not benchmarked. Variation is too large to claim a frontend speedup.
-Raw latest runs: frontend/rendering-benchmark.json
+Raw latest runs: frontend/rendering-benchmark.json (generated locally; gitignored).
 Reproduce: npm --prefix frontend run benchmark:render (Firefox/geckodriver).
 
 Validation: 169 backend tests, including randomized exhaustive-search parity for minimum
@@ -154,8 +172,8 @@ Method and limits:
   than evaluating averages for a full equipment set.
 - Measurements are local sequential calculator timings, not deployed Render latency.
   Startup, network, queueing, and concurrent load were not measured.
-- This is a separate optimization from the 2026-10-06 reachability benchmark; its measurements
-  do not replace backend/starforce_benchmark_results.json.
+- This is a separate optimization from the 2026-10-06 reachability benchmark; their local
+  measurements are separate and benchmark output files are not tracked.
 
 Validation:
 - All 144 backend tests passed after the optimization.
@@ -209,9 +227,11 @@ Validation and limits:
   free-service wake-up, and Render CPU contention remain outside this benchmark.
 - No production deployment was performed.
 
-Artifacts:
+Generated benchmark reports (local-only and gitignored):
 - backend/starforce_native_benchmark.json (five-run timings and source hashes)
 - backend/starforce_native_memory.json (separate traced-allocation pass)
+
+Source artifact:
 - backend/native/_starforce_budget.pyx (compiled recurrence)
 
 Reproduce after installing the native package:
@@ -251,7 +271,7 @@ Validation:
 - Backend redeploy required; network, queueing, and service wake-up remain outside these
   local measurements. Memory usage was not benchmarked here.
 
-Artifact: backend/strategies_benchmark.json
+Generated local report (gitignored): backend/strategies_benchmark.json
 Reproduce:
   python -m backend.benchmark_strategies --baseline 47f3ec1e51b123b2bd3406aa81380c621bd02ffd --output backend/strategies_benchmark.json
 
@@ -282,7 +302,8 @@ Method:
   describe local form rendering, not production network or API latency.
 - Baseline is the working tree before this frontend optimization, including the existing
   five-equipped-item default-view behavior, not the Git HEAD version.
-- Raw samples: frontend/rendering-before.json and frontend/rendering-after.json.
+- Raw samples (generated locally; gitignored): frontend/rendering-before.json and
+  frontend/rendering-after.json.
 
 Route                  Median ready before -> after     DOM nodes before -> after
 Home                     53 ms -> 56 ms                    55 -> 55
@@ -406,7 +427,8 @@ Method and reproducibility:
 - Baseline: commit dbc3c58ad9466efc83eeb2150d7651969a44f923; compare its
   backend/calc/starforce_calculator.py with the current working-tree version.
 - Script: backend/benchmark_starforce.py. Raw timings, source hash, input settings, and
-  memory samples: backend/starforce_benchmark_results.json.
+  memory samples are in the generated local report (gitignored):
+  backend/starforce_benchmark_results.json.
 - Windows 10 build 19045, Python 3.11.9 AMD64. One untimed warmup per version per case,
   then five measured calls per version with alternating execution order. Table reports
   medians; module loading and garbage collection before each call are excluded. No

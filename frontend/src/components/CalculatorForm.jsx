@@ -28,22 +28,27 @@ export default function CalculatorForm({ options, busy, onCalculate, onChange, r
 
   useEffect(() => {
     const controller = new AbortController()
-    apiRequest(`/api/item-options?${optionsKey}`, {
-      signal: controller.signal,
-    }).then(data => {
-      if (controller.signal.aborted) return
-      const allowedEffects = data.potential.effects
-        .filter(effect => effect === 'ALL_STAT_PCT' || options.effects.includes(effect))
-      setTargets(rows => {
-        const validRows = rows.filter(row => allowedEffects.includes(row.effect))
-        return validRows.length || !allowedEffects.length
-          ? validRows : [{ id: 0, effect: allowedEffects[0], target: '1' }]
+    const timer = setTimeout(() => {
+      apiRequest(`/api/item-options?${optionsKey}`, {
+        signal: controller.signal,
+      }).then(data => {
+        if (controller.signal.aborted) return
+        const allowedEffects = data.potential.effects
+          .filter(effect => effect === 'ALL_STAT_PCT' || options.effects.includes(effect))
+        setTargets(rows => {
+          const validRows = rows.filter(row => allowedEffects.includes(row.effect))
+          return validRows.length || !allowedEffects.length
+            ? validRows : [{ id: 0, effect: allowedEffects[0], target: '1' }]
+        })
+        setItemOptions({ key: optionsKey, potential: data.potential })
+      }).catch(error => {
+        if (!controller.signal.aborted) setItemOptions({ key: optionsKey, error: error.message })
       })
-      setItemOptions({ key: optionsKey, potential: data.potential })
-    }).catch(error => {
-      if (!controller.signal.aborted) setItemOptions({ key: optionsKey, error: error.message })
-    })
-    return () => controller.abort()
+    }, 250)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
   }, [optionsKey, options.effects, retry])
 
   function updateTarget(id, patch) {

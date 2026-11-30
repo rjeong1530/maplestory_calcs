@@ -95,6 +95,25 @@ class PotentialTests(unittest.TestCase):
             self.assertEqual(m.probability_at_least(
                 'CRIT_DAMAGE_PCT', 8, 'STR_PCT', 6, 'DEX_PCT', 6), .25)
 
+    def test_line_value_probabilities_include_prior_line_restrictions(self):
+        p = m.Potential
+        table = {
+            1: [p(1, 'Legendary', 'skill', .5, {}, 'decent_skill'),
+                p(1, 'Legendary', 'str 13', .5, {'STR_PCT': 13})],
+            2: [p(2, 'Unique', 'skill', .5, {}, 'decent_skill'),
+                p(2, 'Unique', 'str 10', .5, {'STR_PCT': 10})],
+            3: [p(3, 'Unique', 'skill', .5, {}, 'decent_skill'),
+                p(3, 'Unique', 'str 7', .5, {'STR_PCT': 7})],
+        }
+        probabilities = m.line_value_probabilities_by_line(table)
+        def odds(line, value):
+            return next(row['probability'] for row in probabilities[line]['STR_PCT']
+                        if row['value'] == value)
+
+        self.assertAlmostEqual(odds(1, 13), .5)
+        self.assertAlmostEqual(odds(2, 10), .75)
+        self.assertAlmostEqual(odds(3, 7), .875)
+
     def test_multiple_target_validation(self):
         for extra in [('ATT_PCT',), ('typo', 1), ('STR_PCT', float('nan')),
                       ('STR_PCT', float('inf')), ('COOLDOWN_SEC', -4)]:
