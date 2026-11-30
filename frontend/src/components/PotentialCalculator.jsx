@@ -1,5 +1,5 @@
 import { LoadingPlaceholder } from '../ui/loading'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { apiRequest } from '../api'
 import CalculatorForm from './CalculatorForm'
 import Results from './Results'
@@ -10,10 +10,18 @@ import { SecondaryButton } from '../ui/controls'
 export default function PotentialCalculator() {
   const [options, setOptions] = useState(null)
   const [optionsError, setOptionsError] = useState('')
-  const [retry, setRetry] = useState(0)
+  const [optionsRetry, setOptionsRetry] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
+  const activeRef = useRef(null)
+  const sequenceRef = useRef(0)
+  const lastPayloadRef = useRef(null)
+  useEffect(() => () => {
+    sequenceRef.current += 1
+    activeRef.current?.controller.abort()
+    activeRef.current = null
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -23,24 +31,44 @@ export default function PotentialCalculator() {
         if (!controller.signal.aborted) setOptionsError(error.message)
       })
     return () => controller.abort()
-  }, [retry])
+  }, [optionsRetry])
 
   async function calculate({ cube_sale, ...payload }) {
+    const requestKey = JSON.stringify({ ...payload, cube_sale })
+    if (activeRef.current?.key === requestKey && !activeRef.current.controller.signal.aborted) {
+      return activeRef.current.promise
+    }
+    sequenceRef.current += 1
+    const sequence = sequenceRef.current
+    activeRef.current?.controller.abort()
+    const controller = new AbortController()
+    activeRef.current = { key: requestKey, controller }
+    lastPayloadRef.current = { ...payload, cube_sale }
     setBusy(true)
     setError('')
-    setResult(null)
-    try {
-      const calculated = await apiRequest('/api/probability', {
+    const promise = apiRequest('/api/probability', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
+        signal: controller.signal,
+      }).then(calculated => {
+        if (sequence === sequenceRef.current && !controller.signal.aborted) {
+          setResult({ ...calculated, cube_type: payload.cube_type, cube_sale })
+        }
+        return calculated
+      }).catch(error => {
+        if (sequence === sequenceRef.current && !controller.signal.aborted) setError(error.message)
+        return null
+      }).finally(() => {
+        if (sequence === sequenceRef.current && !controller.signal.aborted) setBusy(false)
+        if (activeRef.current?.promise === promise) activeRef.current = null
       })
-      setResult({ ...calculated, cube_type: payload.cube_type, cube_sale })
-    } catch (error) {
-      setError(error.message)
-    } finally {
-      setBusy(false)
-    }
+    activeRef.current.promise = promise
+    return promise
+  }
+
+  function retry() {
+    return lastPayloadRef.current ? calculate(lastPayloadRef.current) : Promise.resolve(null)
   }
 
   return (
@@ -50,7 +78,7 @@ export default function PotentialCalculator() {
           <p className="potential-error">{optionsError}</p>
           <SecondaryButton onClick={() => {
             setOptionsError('')
-            setRetry(value => value + 1)
+            setOptionsRetry(value => value + 1)
           }}>
             Retry connection
           </SecondaryButton>
@@ -65,7 +93,7 @@ export default function PotentialCalculator() {
               busy={busy}
               onCalculate={calculate}
               onChange={() => { setResult(null); setError('') }}
-              results={<Results result={result} busy={busy} error={error} />}
+              results={<Results result={result} busy={busy} error={error} onRetry={retry} />}
             />
           </div>
           <footer>

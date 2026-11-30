@@ -6,15 +6,15 @@ import { useWorkshopMotion } from '../ui/motion'
 
 const areas = ['Star Force', 'Star Force strategies', 'Potential', 'Flames', 'Equipment upgrade', 'Navigation / display', 'Other']
 
-export default function BugReportView({ fields, report, copyStatus, submission, change, prepare, submitReport, copyReport, downloadReport }) {
+export default function BugReportView({ fields, report, copyStatus, submission, validationErrors, change, invalid, prepare, submitReport, copyReport, downloadReport }) {
   const { entrance, transition, reduced } = useWorkshopMotion()
   return <div className="bug-workshop">
     <ContentCard className="bug-main" aria-labelledby="bug-report-heading">
       <SectionHeader id="bug-report-heading" title="Report a Bug" description="Help make Maple Workshop better. Prepare your report, review the details, then submit it to the developer." />
-      <form onSubmit={prepare} className="bug-form">
+      <form onSubmit={prepare} onInvalid={invalid} className="bug-form">
         <fieldset disabled={submission.loading} className="bug-fields">
           <legend className="sr-only">Bug report details</legend>
-          <InputField label="Title" name="summary" value={fields.summary} onChange={change} required maxLength={120} pattern={'.*\\S.*'} placeholder="Example: Strategy comparison never finishes" />
+          <InputField id="bug-summary" label="Title" name="summary" value={fields.summary} onChange={change} required pattern={'.*\\S.*'} error={validationErrors.summary} maxLength={120} placeholder="Example: Strategy comparison never finishes" />
           <fieldset className="bug-category-field"><legend>Category</legend>
             <div className="bug-category-chips">{areas.map(area => <label key={area} className="bug-category-chip">
               <input type="radio" name="area" value={area} checked={fields.area === area} onChange={change} />
@@ -26,10 +26,10 @@ export default function BugReportView({ fields, report, copyStatus, submission, 
               ['steps', 'Steps to reproduce', '1. Open Star Force strategies\n2. Set level 200, 0–25 stars\n3. Click Compare strategies'],
               ['expected', 'What did you expect?', 'Describe what should happen.'],
               ['actual', 'What happened instead?', 'Include the result or exact error message.'],
-            ].map(([name, label, placeholder]) => <InputField key={name} multiline label={label} name={name} value={fields[name]} onChange={change} required maxLength={2000} rows={4} placeholder={placeholder} />)}
+            ].map(([name, label, placeholder]) => <InputField key={name} id={`bug-${name}`} multiline label={label} name={name} value={fields[name]} onChange={change} required error={validationErrors[name]} maxLength={2000} rows={4} placeholder={placeholder} />)}
           </div>
-          <InputField label="Browser and device (optional)" name="environment" value={fields.environment} onChange={change} maxLength={200} placeholder="Example: Firefox on Windows 11, or Safari on iPhone" />
-          <InputField label="Contact information (optional)" name="contact" value={fields.contact} onChange={change} maxLength={200} aria-describedby="bug-report-contact-hint" placeholder="Discord: username, Reddit: u/username, or X: @handle" />
+          <InputField id="bug-environment" label="Browser and device (optional)" name="environment" value={fields.environment} onChange={change} error={validationErrors.environment} maxLength={200} placeholder="Example: Firefox on Windows 11, or Safari on iPhone" />
+          <InputField id="bug-contact" label="Contact information (optional)" name="contact" value={fields.contact} onChange={change} error={validationErrors.contact} maxLength={200} aria-describedby="bug-report-contact-hint" placeholder="Discord: username, Reddit: u/username, or X: @handle" />
           <p id="bug-report-contact-hint" className="mw-help">Leave a Discord username, Reddit username, or X handle if you would like to be contacted about your report. Include the platform so we know where to reach you.</p>
           <p className="mw-help">Only the details you enter are included. Do not include passwords, account credentials, or other private information.</p>
           <PrimaryButton type="submit" className="w-full">Prepare report</PrimaryButton>

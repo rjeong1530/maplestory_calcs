@@ -126,4 +126,7 @@
     right: 0;
     transform: none;
   }
+  .mw-theme.mw-shell .equipment-slot-tooltip {
+    max-width: calc(100vw - 24px);
+  }
 }

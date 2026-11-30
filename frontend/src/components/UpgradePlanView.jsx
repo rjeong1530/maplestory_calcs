@@ -1,5 +1,6 @@
 import { LoadingPlaceholder } from '../ui/loading'
 import { LoadingButtonContent } from '../ui/loading'
+import { SecondaryButton } from '../ui/controls'
 
 
 import { SLOT_LABELS } from '../data/flameEquipment'
@@ -13,8 +14,9 @@ const slotName = slot => { const [type, index] = slot.split('-'); return `${SLOT
 import UpgradeRankTable from './UpgradeRankTable'
 import { useState } from 'react'
 import './upgrade-workshop.css'
+import { Tooltip } from '../ui/feedback'
 
-export default function UpgradePlanView({ equipment, equipmentClass, classStats, flameWeights, settings, onSettingsChange, onFlameWeightChange, category, setCategory, flameType, setFlameType, payload, current, busy, result, request, rankings, flameRankings, rows, groupedRows, submit }) {
+export default function UpgradePlanView({ equipment, equipmentClass, classStats, flameWeights, settings, onSettingsChange, onFlameWeightChange, category, setCategory, flameType, setFlameType, payload, current, busy, result, request, rankings, flameRankings, rows, groupedRows, submit, retry }) {
   // Presentation history only; never changes ranking order or calculation state.
   const [history, setHistory] = useState({ result: null, category: null, ranks: {}, previous: {} })
   if (result && (history.result !== result || history.category !== category)) {
@@ -112,8 +114,20 @@ export default function UpgradePlanView({ equipment, equipmentClass, classStats,
         {busy && <LoadingPlaceholder variant="table" label={<>Calculating expected gains for {payload.equipment.length} items…</>} />}
         {request && !current && <p className="hint text-[12px] text-subtle mb-4.5">Inputs changed. Calculate again to refresh the rankings.</p>}
       </div>
-      {current?.error && <p className="error text-[var(--danger-ink)] bg-[var(--danger-bg)] p-3.5 rounded-sm [overflow-wrap:anywhere]" role="alert">{current.error}</p>}
+      {current?.error && <><p className="error text-[var(--danger-ink)] bg-[var(--danger-bg)] p-3.5 rounded-sm [overflow-wrap:anywhere]" role="alert">{current.error}</p><SecondaryButton onClick={retry}>Retry calculation</SecondaryButton></>}
       {result && <>
+        <div className="upgrade-result-summary" role="note" aria-label="Recommendation settings and ranking criteria">
+          <p><strong>Ranking:</strong> <Tooltip content="Only returned calculator estimates are used. No new scores or probabilities are generated in this view."><span className="underline decoration-dotted">category-specific expected efficiency ⓘ</span></Tooltip>
+            {category === 'flames' ? ' — flame improvements are shown by highest chance of improvement first.'
+              : category === 'overall' ? ' — projected steps are ordered by the calculator’s overall efficiency.'
+              : ' — expected weighted score gain per 100M mesos, highest first.'}</p>
+          <p><strong>Active settings:</strong> {settings.categories.map(value => CATEGORIES[value]).join(', ') || 'none'} ·
+            {` ${settings.cube_type === 'black' ? 'Black' : 'Red'} cubes${settings.cube_sale ? ' on sale' : ''}`} ·
+            {` Shining Star Force Sunday ${settings.shining_starforce_sunday ? 'on' : 'off'}`} ·
+            {` MVP ${MVP_RANKS[settings.mvp_rank] ?? 'None'}`} ·
+            {` ${payload.laddering_enabled ? 'laddering enabled' : 'standard upgrades'}`}</p>
+          <p className="mw-help">All costs, gains, booms, and efficiencies below are expected estimates. They are not guaranteed outcomes or spending caps.</p>
+        </div>
         <div className="upgrade-results-controls flex flex-wrap items-end gap-4.5 my-5 mx-0">
           <div className="upgrade-category-tabs [&_button]:min-h-11 [&_button]:font-semibold [&_button]:[transition:background-color_150ms,_color_150ms,_border-color_150ms]" role="group" aria-label="Upgrade category">
             {Object.entries(CATEGORIES).filter(([key]) => settings.categories.includes(key)).map(([key, label]) => (
@@ -125,9 +139,10 @@ export default function UpgradePlanView({ equipment, equipmentClass, classStats,
           </div>
         </div>
 
-        <details className="upgrade-ranking-context" hidden={category === 'flames' || category === 'overall'}><summary>Ranking assumptions and prerequisites</summary>
-        {category !== 'flames' && category !== 'overall' && <p className="hint text-[12px] text-subtle mb-4.5">Scores are weighted stat points. Gain is measured for each star range or first better roll.
-          Efficiency is displayed as flame score gain per 100M mesos.</p>}
+        <details className="upgrade-ranking-context"><summary>Ranking assumptions and prerequisites</summary>
+        <p className="hint text-[12px] text-subtle mb-4.5">Scores are weighted stat points. Gain is measured for each star range or first better roll. Efficiency is expected weighted score gain per 100M mesos.</p>
+        {category === 'flames' && <p className="hint text-[12px] text-subtle mb-4.5">Flame recommendations are ordered by the existing improvement-probability display criterion. Black flame costs use the configured price; unavailable flame costs are listed separately.</p>}
+        {category === 'potential' && <p className="hint text-[12px] text-subtle mb-4.5">Potential recommendations use the selected cube type and sale setting. Tier-ups are excluded; costs estimate rolling until the next qualifying improvement.</p>}
         {category === 'starforce' && <p className="hint text-[12px] text-subtle mb-4.5">
           Showing the top {rows.length} of {groupedRows.length} upgrade ranges in the selected order.{' '}
           Consecutive steps for the same item are combined, with total costs and gains for the range.

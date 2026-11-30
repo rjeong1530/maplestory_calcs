@@ -11,6 +11,8 @@
   outline: 3px solid var(--primary-ink);
   outline-offset: 3px;
 }
+/* Budget fields expose their focus state on the containing control. */
+.mw-theme .budget-input-field input:focus-visible { outline: none; }
 .mw-theme .equipment-slot-tooltip-wrap[data-tooltip-dismissed='true'] .equipment-slot-tooltip { visibility: hidden; opacity: 0; }
 .mw-theme :is(.mw-tooltip, .equipment-slot-tooltip) { pointer-events: auto; }
 /* Bridge the small visual gap so hover text remains reachable with a pointer. */

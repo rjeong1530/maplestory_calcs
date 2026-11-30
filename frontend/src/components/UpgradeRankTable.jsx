@@ -3,10 +3,13 @@ import EquipmentIcon from './EquipmentIcon'
 import { SLOT_LABELS } from '../data/flameEquipment'
 import { UPGRADE_CATEGORIES } from '../data/equipmentUpgrade'
 import { useWorkshopMotion } from '../ui/motion'
+import { Tooltip } from '../ui/feedback'
+import { mesoBreakdown } from '../data/numberFormat'
 
 const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 })
 const number = value => value == null ? 'Unavailable' : formatter.format(value)
 const signed = value => value == null ? 'Unavailable' : `${value > 0 ? '+' : ''}${number(value)}`
+const mesos = value => value == null ? 'Unavailable' : `${number(value)} (${mesoBreakdown(value)})`
 const recommendationKey = entry => `${entry.slot}-${entry.start_star ?? 'roll'}`
 
 export default function UpgradeRankTable({ rows, category, equipment, previousRanks = {}, orderLabel = 'Best gain per meso' }) {
@@ -31,14 +34,18 @@ export default function UpgradeRankTable({ rows, category, equipment, previousRa
               {entry.start_star > entry.current_star_force && <p>Currently {entry.current_star_force}★ · Requires {entry.start_star}★ first.</p>}
               {entry.note && <p>{entry.note}</p>}
               {entry.improvement_probability != null && <p>Chance of improvement: {number(entry.improvement_probability * 100)}%</p>}
-              <p>Efficiency: weighted score gain per 100M mesos.</p>
+              <p>Expected cost is the average spending for this improvement, not a guaranteed budget.</p>
+              <p>Expected gain is the average weighted score increase from the qualifying improvement.</p>
+              <p>Efficiency is expected gain divided by expected cost, shown per 100M mesos.</p>
             </details>
           </th>
-          <td data-label="Current → Target">{category === 'starforce' ? `${entry.start_star ?? entry.current_star_force} → ${entry.next_star} ★` : `${number(entry.current_score)} → Better roll`}</td>
+          <td data-label="Current → Target">{category === 'starforce'
+            ? `${entry.start_star ?? entry.current_star_force} → ${entry.next_star} ★`
+            : `${number(entry.current_score)} → ${entry.expected_final_score != null ? `≥${number(entry.expected_final_score)}` : 'Better roll'}`}</td>
           <td data-label="Upgrade Type"><span className={`upgrade-kind upgrade-kind-${category}`}><span aria-hidden="true">{category === 'starforce' ? '★' : category === 'flames' ? '🔥' : '◇'}</span> {UPGRADE_CATEGORIES[category]}</span></td>
-          <td data-label="Expected Cost"><motion.span key={entry.action_cost_mesos} initial={reduced ? false : {opacity:0}} animate={{opacity:1}} transition={transition}>{number(entry.action_cost_mesos)}</motion.span><small>mesos{category === 'potential' ? ' to improve' : ''}</small></td>
+          <td data-label="Expected Cost"><motion.span key={entry.action_cost_mesos} initial={reduced ? false : {opacity:0}} animate={{opacity:1}} transition={transition}>{mesos(entry.action_cost_mesos)}</motion.span><small>mesos{category === 'potential' ? ' to improve' : ''}</small></td>
           <td data-label="Expected Gain" className={entry.expected_score_gain < 0 ? 'upgrade-loss' : 'upgrade-gain'}><motion.span key={entry.expected_score_gain} initial={reduced ? false : {opacity:0}} animate={{opacity:1}} transition={transition}>{signed(entry.expected_score_gain)}</motion.span></td>
-          <td data-label="Efficiency">{signed(entry.gain_per_meso == null ? null : entry.gain_per_meso * 100_000_000)}<small>score / 100M</small></td>
+          <td data-label="Efficiency"><Tooltip content="Efficiency = expected weighted score gain ÷ expected cost, normalized to score gained per 100M mesos. It is an estimate, not a guarantee."><span>{signed(entry.gain_per_meso == null ? null : entry.gain_per_meso * 100_000_000)}</span></Tooltip><small>score / 100M</small></td>
         </motion.tr>
       })}</tbody>
     </table>

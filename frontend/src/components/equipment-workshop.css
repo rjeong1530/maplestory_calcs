@@ -219,6 +219,13 @@
   border-color: var(--item-accent);
   background: var(--surface-input);
 }
+.mw-theme .workshop-equipment-slots .equipment-slot[data-slot-state="empty"] {
+  border-style: dashed;
+}
+.mw-theme .workshop-equipment-slots .equipment-slot[data-slot-state="disabled"] {
+  cursor: not-allowed;
+  border-style: dashed;
+}
 .mw-theme .workshop-equipment-slots .equipment-slot[aria-pressed="true"] {
   border-color: var(--primary);
   box-shadow:
@@ -264,7 +271,9 @@
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
-  max-width: 180px;
+  max-width: min(180px, calc(100vw - 24px));
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   z-index: 5;
   background: var(--text-primary);
   color: white;
@@ -321,6 +330,12 @@
   .mw-theme .equipment-avatar-window {
     padding: 8px;
   }
+  .mw-theme .workshop-equipment-stats :is(.equipment-summary-section, .current-starforce-section) {
+    padding: 10px 0;
+  }
+  .mw-theme .workshop-equipment-stats .starforce-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .mw-theme .equipment-slot-item {
@@ -337,9 +352,174 @@
   grid-template-columns: minmax(260px, 0.7fr) minmax(0, 1.6fr);
 }
 .mw-theme .workshop-equipment-stats .equipment-editor-panel {
-  border-color: var(--border);
-  background: var(--surface-secondary);
-  border-radius: 12px;
+  background: transparent;
+}
+.mw-theme .workshop-equipment-stats .equipment-summary-section,
+.mw-theme .workshop-equipment-stats .current-starforce-section {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.mw-theme .workshop-equipment-stats .current-starforce-section {
+  border-top: 1px solid var(--border);
+}
+.mw-theme .workshop-equipment-stats .equipment-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.mw-theme .workshop-equipment-stats .equipment-section-heading h4 {
+  margin: 0;
+  font-size: 15px;
+}
+.mw-theme .workshop-equipment-stats .equipment-section-heading > span {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.mw-theme .workshop-equipment-stats .current-potential-lines {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.mw-theme .workshop-equipment-stats .current-potential-lines .current-stat-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 92px;
+  align-items: center;
+  column-gap: 8px;
+  margin: 0;
+  padding: 7px 0;
+}
+.mw-theme .workshop-equipment-stats .current-potential-lines .current-stat-row + .current-stat-row {
+  border-top: 1px solid var(--border);
+}
+.mw-theme .workshop-equipment-stats .current-potential-lines .current-stat-row label {
+  display: block;
+  min-width: 0;
+  line-height: normal;
+}
+.mw-theme .workshop-equipment-stats .current-potential-lines .potential-line-number {
+  display: block;
+  align-self: center;
+  margin: 0;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.mw-theme .workshop-equipment-stats .current-potential-lines .current-stat-row select {
+  box-sizing: border-box;
+  display: block;
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  align-self: center;
+}
+.mw-theme .workshop-equipment-stats .current-potential-lines .current-stat-row select:disabled {
+  opacity: 0.62;
+}
+.mw-theme .workshop-equipment-stats .current-potential-lines .potential-effect-control,
+.mw-theme .workshop-equipment-stats .current-potential-lines .potential-value-control {
+  min-width: 0;
+  margin: 0;
+  color: var(--text-primary);
+}
+.mw-theme .workshop-equipment-stats .current-potential-lines .potential-value-control {
+  display: block;
+}
+.mw-theme .workshop-equipment-stats .current-potential-lines .potential-line-number {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.mw-theme .workshop-equipment-stats .starforce-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+}
+.mw-theme .workshop-equipment-stats .starforce-summary-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 12px 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--primary-ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+.mw-theme .workshop-equipment-stats .starforce-summary-card + .starforce-summary-card {
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+}
+.mw-theme .workshop-equipment-stats .starforce-summary-card input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 700;
+}
+.mw-theme .workshop-equipment-stats .starforce-summary-card input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.mw-theme .workshop-equipment-stats .starforce-summary-card .current-starforce-input {
+  gap: 4px;
+}
+.mw-theme .workshop-equipment-stats .starforce-summary-card .current-starforce-input > span {
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 700;
+}
+.mw-theme .workshop-equipment-stats .equipment-advanced-strategy {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+.mw-theme .workshop-equipment-stats .equipment-advanced-strategy > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--primary-ink);
+}
+.mw-theme .workshop-equipment-stats .equipment-advanced-strategy > summary::after {
+  content: "⌄";
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-size: 16px;
+}
+.mw-theme .workshop-equipment-stats .equipment-advanced-strategy[open] > summary::after {
+  content: "⌃";
+}
+.mw-theme .workshop-equipment-stats .equipment-advanced-strategy > summary::marker {
+  color: var(--primary-ink);
+}
+.mw-theme .workshop-equipment-stats .equipment-strategy-content {
+  display: grid;
+  gap: 20px;
+}
+.mw-theme .workshop-equipment-stats .equipment-strategy-content > section {
+  min-width: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--border);
+}
+.mw-theme .workshop-equipment-stats .equipment-strategy-costs > label {
+  max-width: 360px;
 }
 .mw-theme .workshop-equipment-stats :is(h2, h3, h4, label, legend) {
   color: var(--text-primary);

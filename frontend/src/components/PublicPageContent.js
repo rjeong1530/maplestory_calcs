@@ -1,6 +1,7 @@
 import { createElement as h } from 'react'
 import { PAGE_CONTENT, pageMetadata } from '../data/pageContent.js'
 import { PAGE_PATHS } from '../data/routes.js'
+import CalculatorGuide from './CalculatorGuide.js'
 
 const RELATED_LABELS = {
   home: 'All Calculators',
@@ -14,10 +15,10 @@ const RELATED_LABELS = {
 export function PageHeader({ page }) {
   const content = pageMetadata(page)
   return h('header', { className: "page-header mw-page-header" },
-    h('span', { className: "eyebrow font-mono text-[11px] font-bold tracking-[0.08em] text-accent" }, 'MAPLE WORKSHOP ? UPGRADE PLANNING'),
+    h('span', { className: "eyebrow font-mono text-[11px] font-bold tracking-[0.08em] text-accent" }, 'MAPLE WORKSHOP · UPGRADE PLANNING'),
     h('div', { className: "page-title mw-page-title" },
       h('img', { className: "size-12 shrink-0", src: '/maplecalculator48.png',
-        alt: 'MapleStory Calculator logo', width: 48, height: 48 }),
+        alt: 'Maple Workshop logo', width: 48, height: 48 }),
       h('h1', null, content.heading)),
     h('p', null, content.description))
 }
@@ -26,13 +27,8 @@ export function PageGuide({ page, onNavigate }) {
   const content = PAGE_CONTENT[page]
   if (!content?.sections.length) return null
   return h('section', { className: 'page-guide', 'aria-label': 'Calculator guide' },
-    h('header', { className: 'page-guide-heading' },
-      h('span', { className: "eyebrow font-mono text-[11px] font-bold tracking-[0.08em] text-accent" }, 'CALCULATOR GUIDE'),
-      h('h2', null, 'Understand your next upgrade'),
-      h('p', null, 'Practical examples, scoring assumptions, and how to read your results.')),
-    h('div', { className: 'page-guide-sections' },
-      ...content.sections.map(([heading, text, id]) => h('section', { key: heading, id, className: 'page-guide-section' },
-        h('h2', null, heading), h('p', null, text)))),
+    h(CalculatorGuide, { title: content.guideHeading, subtitle: content.guideSubtitle,
+      sections: content.sections, disclaimer: content.disclaimer }),
     h('aside', { className: 'page-guide-sources', 'aria-label': 'Model scope and data sources' },
     h('h2', null, 'Model scope and data sources'),
     h('p', null, 'These calculators use the app’s bundled rules and tables, not live game data. ',

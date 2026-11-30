@@ -30,11 +30,11 @@ export default memo(function WorkshopEquipmentGrid({ equipment, activeSlot, onAc
         const label = `${SLOT_LABELS[kind]}${slot.includes('-') ? ` ${slot.split('-')[1]}` : ''}`
         const item = equipment[slot]
         const SlotControl = href ? 'a' : 'button'
-        if (slot === 'android') return <span className="equipment-slot equipment-slot-unavailable" key={slot} aria-label={`${label}: not selectable`}><span className="equipment-slot-name">{label}</span></span>
+        if (slot === 'android') return <span className="equipment-slot equipment-slot-unavailable" key={slot} data-slot-state="disabled" aria-label={`${label}: not selectable`}><span className="equipment-slot-name">{label}<small>Unavailable</small></span></span>
         return <div key={slot} className="equipment-slot-tooltip-wrap" data-tooltip-dismissed={dismissedTooltip === slot}
           onMouseEnter={() => setDismissedTooltip(null)} onFocus={() => setDismissedTooltip(null)}
           onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setDismissedTooltip(slot) } }}>
-          <SlotControl type={href ? undefined : 'button'} href={href} className={`equipment-slot${item ? ' equipped' : ''}`} disabled={href ? undefined : busy}
+          <SlotControl type={href ? undefined : 'button'} href={href} className={`equipment-slot${item ? ' equipped' : ''}`} data-slot-state={item ? 'occupied' : 'empty'} disabled={href ? undefined : busy}
             aria-pressed={href ? undefined : activeSlot === slot} aria-label={`${label}: ${item?.name || 'empty'}${href ? ', open Equipment Setup' : ''}`}
             aria-describedby={`${tooltipPrefix}-${slot}`}
             onClick={event => onActivate(slot, event)}

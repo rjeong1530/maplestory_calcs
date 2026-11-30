@@ -25,6 +25,7 @@ export default function useEquipmentPlanner() {
   const [saveError, setSaveError] = useState('')
   const [saveConfirmed, setSaveConfirmed] = useState(false)
   const setupSavePending = useRef(false)
+  const lastSavedFingerprint = useRef(null)
   const savedClass = Object.hasOwn(CLASS_STATS, savedSelection.maple_class) ? savedSelection.maple_class : initialForm.maple_class
   const savedEquipmentClass = Object.hasOwn(CLASS_STATS, savedSelection.equipment_class)
     ? savedSelection.equipment_class : savedClass
@@ -49,14 +50,18 @@ export default function useEquipmentPlanner() {
 
   useEffect(() => {
     const savedEquipment = serializeEquipment(equipment)
-    const saved = saveEquipmentSelection({
+    const selection = {
       maple_class: savedClassName,
       equipment_class: equipmentClass,
       equipment: savedEquipment,
       score_weights: JSON.parse(scoreWeightsKey),
       equipment_score_weights: equipmentWeights,
       upgrade_settings: upgradeSettings,
-    })
+    }
+    const fingerprint = JSON.stringify(selection)
+    if (fingerprint === lastSavedFingerprint.current && !setupSavePending.current) return
+    const saved = saveEquipmentSelection(selection)
+    lastSavedFingerprint.current = saved ? fingerprint : null
     // Report the external storage write outcome; it cannot be derived during render.
     // oxlint-disable-next-line react/set-state-in-effect
     setSaveError(saved ? '' : 'Equipment could not be saved in this browser. Export your equipment JSON before closing or refreshing this page.')

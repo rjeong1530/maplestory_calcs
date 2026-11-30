@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { CalculatorPanel, SectionHeader, ResultCard } from '../ui/layout'
-import { InputField, SelectField, NumberStepper, Toggle, SegmentedControl, PrimaryButton } from '../ui/controls'
+import { InputField, SelectField, NumberStepper, Toggle, PrimaryButton, SecondaryButton } from '../ui/controls'
 import { EmptyState } from '../ui/feedback'
 import { LoadingButtonContent } from '../ui/loading'
 import AnimatedNumber from '../ui/AnimatedNumber'
@@ -9,13 +9,15 @@ import StarForceBudget from './StarForceBudget'
 import StarForceProbabilityChart from './StarForceProbabilityChart'
 import { MVP_RANKS } from '../data/equipmentUpgrade'
 import { count as formatMesos } from '../data/numberFormat'
+import { Tooltip } from '../ui/feedback'
+import StarForceEnhancementSettings from './StarForceEnhancementSettings'
 
 const rateFormat = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 4 })
 const formatRate = value => rateFormat.format(value)
 const formatCount = value => value.toLocaleString('en-US', { maximumFractionDigits: 3 })
 const formatProbability = value => `${(value * 100).toFixed(3)}%`
 
-export default function StarForceEstimateView({ form, update, updateStarSetting, submit, busy, error, result, costRows, costsBusy, costsError }) {
+export default function StarForceEstimateView({ form, update, updateStarSetting, submit, busy, error, retry, result, costRows, costsBusy, costsError, retryCosts }) {
   const reduced = useReducedMotion()
   // Adapt the stepper's string value to the existing event handler. Do not parse
   // or clamp here: native constraints and the unchanged handler own that behavior.
@@ -31,21 +33,10 @@ export default function StarForceEstimateView({ form, update, updateStarSetting,
               <InputField label="Replacement cost per boom (mesos)" name="replacement_cost_mesos" type="number" min="0" max="1000000000000000" step="any"
                 value={form.replacement_cost_mesos} onChange={update} required />
             </div>
-            <div className="sf-mode-heading"><h3>Enhancement mode</h3><span>Per-star settings</span></div>
-            <div className="starforce-mode-table">
-              {Array.from({ length: 7 }, (_, index) => index + 15).map(star => <div className="sf-mode-row" key={star}>
-                <div className="sf-mode-label"><span>{star}★ → {star + 1}★</span>
-                  {star <= 17 ? <label className="sf-safeguard">
-                    <input type="checkbox" aria-label={`Safeguard attempt from ${star} stars`} checked={form.safeguard_by_star[star]}
-                      onChange={event => updateStarSetting('safeguard_by_star', star, event.target.checked)} />Safeguard
-                  </label> : <span className="mw-muted">Safeguard N/A</span>}
-                </div>
-                <SegmentedControl label={`Enhancement mode from ${star} stars`} className="sf-mode-choices" disabled={busy} value={form.mode_by_star[star]}
-                  onChange={value => updateStarSetting('mode_by_star', star, value)}
-                  options={(star <= 17 ? [1, 2, 3] : [1, 2, 3, 4]).map(mode => ({ value: String(mode), label: `Mode ${mode}` }))} />
-              </div>)}
-            </div>
-            <p className="mw-help mt-4">Safeguarding applies only to selected 15★–17★ attempts. Boom recovery follows the star-specific rules.</p>
+            <StarForceEnhancementSettings maximumStarForce={22} disabled={busy}
+              modeByStar={form.mode_by_star} safeguardByStar={form.safeguard_by_star}
+              onModeChange={(star, value) => updateStarSetting('mode_by_star', star, value)}
+              onSafeguardChange={(star, value) => updateStarSetting('safeguard_by_star', star, value)} />
           </CalculatorPanel>
 
           <CalculatorPanel title="Enhancement target" className="sf-target-panel">
@@ -54,21 +45,24 @@ export default function StarForceEstimateView({ form, update, updateStarSetting,
               <div><h3>Custom equipment</h3><div className="sf-item-tags"><span>Lv. {form.item_level || '—'}</span><span>{form.superior_item ? 'Superior' : 'Standard'} item</span></div></div>
             </div>
             <p className="mw-help mt-3">Set the item level and enhancement settings for this estimate.</p>
-            <div className="sf-star-controls">
-              <NumberStepper label="Current Star" name="start_star" value={form.start_star} min="0" max="29" step="1" required disabled={busy} onValueChange={updateNumber('start_star')} />
+            <div className="sf-star-controls" aria-label="Star Force range">
+              <NumberStepper label="Current Star" hint="Starting level before this estimate." name="start_star" value={form.start_star} min="0" max="29" step="1" required disabled={busy} onValueChange={updateNumber('start_star')} />
               <span className="sf-star-arrow" aria-hidden="true">→</span>
-              <NumberStepper label="Target Star" name="target_star" value={form.target_star} min={Number(form.start_star) + 1} max="30" step="1" required disabled={busy} onValueChange={updateNumber('target_star')} />
+              <NumberStepper label="Target Star" hint="Must be higher than the current star." name="target_star" value={form.target_star} min={Number(form.start_star) + 1} max="30" step="1" required disabled={busy} onValueChange={updateNumber('target_star')} />
             </div>
+            <p className="mw-help mt-3">Estimate the cost to advance from <strong>{form.start_star || '—'}★</strong> (current) to <strong>{form.target_star || '—'}★</strong> (target). The target must be at least one star higher.</p>
             <motion.div className="sf-star-trail" aria-hidden="true" key={form.target_star}
               initial={reduced ? false : { textShadow: '0 0 0px #ffb54700' }} animate={reduced ? { textShadow: 'none' } : { textShadow: ['0 0 0px #ffb54700', '0 0 12px #ffb547aa', '0 0 0px #ffb54700'] }} transition={{ duration: reduced ? 0 : .45 }}>
               ★ ★ ★ <span>✦</span> ★ ★ ★
             </motion.div>
             <div className="sf-event-settings">
-              <SectionHeader title="Events & settings" />
+              <SectionHeader title={<><span>Events & settings</span> <Tooltip content="These options change eligible enhancement costs or item rules. Success and boom rates come from the selected enhancement mode."><span aria-label="Events and settings help" className="mw-muted">ⓘ</span></Tooltip></>} />
               <Toggle name="shining_starforce_sunday" label="Shining Star Force Sunday" checked={form.shining_starforce_sunday} onChange={update} />
+              <p className="mw-help">Applies the selected Sunday event discount and boom reduction where supported.</p>
               <SelectField label="MVP rank" name="mvp_rank" value={form.mvp_rank} onChange={update}>
                 {Object.entries(MVP_RANKS).map(([rank, label]) => <option key={rank} value={rank}>{label}</option>)}
               </SelectField>
+              <p className="mw-help">MVP changes eligible enhancement costs, not success or boom rates.</p>
               <Toggle name="superior_item" label="Superior item (MVP discount excluded)" checked={form.superior_item} onChange={update} />
             </div>
             <PrimaryButton type="submit" className="w-full mt-6" disabled={busy}><LoadingButtonContent busy={busy}>Calculate expected cost</LoadingButtonContent></PrimaryButton>
@@ -79,13 +73,13 @@ export default function StarForceEstimateView({ form, update, updateStarSetting,
 
       <ResultCard title="Results" busy={busy} className="starforce-result">
         {busy ? <LoadingPlaceholder variant="result" label={<>Calculating expected costs…</>} />
-          : error ? <p className="error sf-error" role="alert">{error}</p>
+          : error ? <><p className="error sf-error" role="alert">{error}</p><SecondaryButton onClick={retry}>Retry calculation</SecondaryButton></>
             : !result ? <EmptyState title="Set your target" description="Choose an item level and star range to estimate the cost and booms." icon="☆" /> : null}
         <motion.dl className={result ? 'starforce-metrics sf-metrics' : undefined} hidden={!result}
           animate={{ opacity: result ? 1 : 0, scale: reduced || !result ? 1 : [ .98, 1 ] }} transition={{ duration: reduced ? 0 : .2 }}>
           {[
-            ['Expected total mesos', result?.expected_cost, formatMesos],
-            ['Expected replacement mesos', result?.expected_replacement_cost, formatMesos],
+            ['Expected total cost', result?.expected_cost, formatMesos],
+            ['Expected replacement cost', result?.expected_replacement_cost, formatMesos],
             ['Expected attempts', result?.expected_attempts, formatCount],
             ['Expected booms', result?.expected_booms, formatCount],
             ['Success chance at average cost', result?.budget_distribution?.mean_success_probability, formatProbability],
@@ -98,7 +92,7 @@ export default function StarForceEstimateView({ form, update, updateStarSetting,
             <StarForceProbabilityChart distribution={result.budget_distribution} />
             <StarForceBudget result={result} />
           </>}
-          <p className="mw-help mt-5">Total mesos include enhancement costs and expected booms multiplied by your replacement cost. The selected Shining Star Force Sunday and MVP discounts are applied to eligible enhancement costs.</p>
+          <p className="mw-help mt-5"><strong>Assumptions:</strong> Expected total mesos include enhancement costs and expected booms multiplied by your replacement cost. The selected Shining Star Force Sunday and MVP discounts are applied to eligible enhancement costs. Attempts and booms are expected values, not guarantees.</p>
         </>}
       </ResultCard>
     </div>
@@ -108,7 +102,7 @@ export default function StarForceEstimateView({ form, update, updateStarSetting,
         <p className="mw-help mb-4">Shining Star Force Sunday discounts costs at every star. The selected MVP rank discounts non-Superior equipment on attempts up to 17★. Discounts combine multiplicatively; on safeguarded attempts, they apply to the base-cost portion while the safeguard surcharge remains unchanged.
           {form.superior_item ? ' MVP is excluded for this Superior item.' : ''} The Mode 4 cost column shows safeguard costs from 15★ to 17★; Mode 4 rates are unavailable there.</p>
         {costsBusy ? <LoadingPlaceholder variant="table" label={<>Loading tap costs…</>} />
-          : costsError ? <p className="error sf-error" role="alert">{costsError}</p>
+          : costsError ? <><p className="error sf-error" role="alert">{costsError}</p><SecondaryButton onClick={retryCosts}>Retry loading costs</SecondaryButton></>
             : costRows && <div className="sf-table-wrap starforce-table-wrap" tabIndex="0" role="region" aria-label="Star Force costs by star">
               <table className="sf-table starforce-table">
                 <caption>Mesos per tap for level {form.item_level}; mode costs include the selected event and eligible MVP discount</caption>

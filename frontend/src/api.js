@@ -1,6 +1,15 @@
 const apiBase = (import.meta.env?.VITE_API_BASE_URL
   ?? (import.meta.env?.PROD ? 'https://maplestory-calcs-1.onrender.com' : '')).replace(/\/+$/, '')
 
+export class ApiError extends Error {
+  constructor(message, kind, options = {}) {
+    super(message, options)
+    this.name = 'ApiError'
+    this.kind = kind
+    this.recoverable = options.recoverable ?? kind !== 'invalid-response'
+  }
+}
+
 export async function apiRequest(path, init = {}) {
   // Even option reads can wake the free backend. Allow startup plus queue time.
   const timeout = AbortSignal.timeout(90000)
@@ -19,7 +28,7 @@ export async function apiRequest(path, init = {}) {
     response = await fetch(`${apiBase}${path}`, { ...init, signal })
   } catch (error) {
     checkCancellation(error)
-    throw new Error('Could not reach the calculator service. Please try again shortly.')
+    throw new ApiError('Network unavailable. Check your connection and try again.', 'network-unavailable')
   }
   let data
   try {
@@ -27,19 +36,27 @@ export async function apiRequest(path, init = {}) {
   } catch (error) {
     checkCancellation(error)
     if (response.status === 429) {
-      throw new Error('Too many calculations. Please wait a minute and try again.')
+      throw new ApiError('Too many calculations. Please wait a minute and try again.', 'unexpected-server-error')
     }
     if (response.status >= 500) {
-      throw new Error('The calculator service is starting up or busy. Please try again shortly.')
+      throw new ApiError('The backend is unavailable, starting up or busy. Please try again shortly.', 'backend-unavailable')
     }
-    throw new Error('The server returned an unexpected response. Check the API address and deployment routing.')
+    throw new ApiError('The server returned an invalid response. Please try again.', 'invalid-response', { recoverable: false })
   }
   if (!response.ok) {
     const detail = data?.detail
-    const message = Array.isArray(detail)
+    const detailMessage = Array.isArray(detail)
       ? detail.map(item => item.msg).join('; ')
       : typeof detail === 'string' ? detail : 'Calculation failed. Please try again.'
-    throw new Error(message)
+    const message = response.status >= 500
+      ? /queue is full/i.test(detailMessage)
+        ? detailMessage
+        : 'The backend is unavailable, starting up or busy. Please try again shortly.'
+      : detailMessage
+    throw new ApiError(message, response.status >= 500 ? 'backend-unavailable' : 'unexpected-server-error')
+  }
+  if (data == null || typeof data !== 'object') {
+    throw new ApiError('The server returned an invalid response. Please try again.', 'invalid-response', { recoverable: false })
   }
   return data
 }

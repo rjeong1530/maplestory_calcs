@@ -5,6 +5,7 @@ import { POTENTIAL_LABELS, FLAME_LABELS } from '../data/equipmentLines'
 import { FLAME_SLOTS, potentialEquipmentType } from '../data/flameEquipment'
 import { maxStarForceForEquipment, supportsStarForce, replacementCostForEquipment } from '../data/starforce'
 import EquipmentLaddering from './EquipmentLaddering'
+import StarForceEnhancementSettings from './StarForceEnhancementSettings'
 import { isAstraSecondary } from '../data/laddering'
 
 const emptyPotentialLine = () => ({ effect: '', value: '' })
@@ -19,7 +20,8 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
   const supportsFlames = FLAME_SLOTS.has(item.slot)
   const maximumStarForce = maxStarForceForEquipment(item)
   const canStarForce = supportsStarForce(item, slot)
-  const currentStarForce = Math.min(item.currentStarForce ?? 0, maximumStarForce)
+  const currentStarForce = item.currentStarForce === ''
+    ? '' : Math.min(item.currentStarForce ?? 0, maximumStarForce)
   const optionsKey = JSON.stringify([
     item.config.equipment_level, item.config.equipment_type, potentialType, supportsFlames,
     bossEquipment, item.config.base_weapon_offense,
@@ -79,7 +81,10 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
   }
 
   function updateStarForce(value) {
-    if (value === '') return
+    if (value === '') {
+      onChange({ currentStarForce: '' })
+      return
+    }
     const starForce = Number(value)
     if (Number.isInteger(starForce)) {
       onChange({ currentStarForce: Math.min(maximumStarForce, Math.max(0, starForce)) })
@@ -125,20 +130,15 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
         [&_.equipment-approach-link]:text-left
         [&_.equipment-approach-link]:[transition:background-color_150ms_ease,_border-color_150ms_ease]
         [&_.equipment-approach-link:hover:not(:disabled)]:bg-[var(--surface-selected)]
-        [&_.equipment-approach-link:hover:not(:disabled)]:border-[var(--success-ink)] [&_.equipment-mode-table]:min-w-0
-        [&_.equipment-mode-table]:table-fixed [&_.equipment-mode-table]:text-[12px]
-        [&_.equipment-mode-table_th]:w-[50%] [&_.equipment-mode-table_th]:py-1.5 [&_.equipment-mode-table_th]:px-1
-        [&_.equipment-mode-table_td]:w-[50%] [&_.equipment-mode-table_td]:py-1.5 [&_.equipment-mode-table_td]:px-1
-        [&_.equipment-mode-table_td_select]:max-w-22.5 [&_.equipment-mode-table_td_select]:py-1.25
-        [&_.equipment-mode-table_td_select]:px-1 [&_.equipment-mode-table_td_select]:text-[12px]
-        [&_.equipment-safeguard-control]:flex-row [&_.equipment-safeguard-control]:items-center
-        [&_.equipment-safeguard-control]:justify-center [&_.equipment-safeguard-control]:gap-1
-        [&_.equipment-safeguard-control]:mt-1.25 [&_.equipment-safeguard-control]:mx-0
-        [&_.equipment-safeguard-control]:mb-0 [&_.equipment-safeguard-control]:text-[11px] [&_label]:my-1.5
+        [&_.equipment-approach-link:hover:not(:disabled)]:border-[var(--success-ink)]
+        [&_label]:my-1.5
         [&_label]:mx-0">
       <div className="equipment-analysis-sections grid grid-cols-1 gap-3.5 [&_>_section]:min-w-0 [&_h4]:mt-0 [&_h4]:mx-0 [&_h4]:mb-3 [&_h4]:text-[14px]">
-        <section className="current-potential-section [&_>_label]:gap-1.25 [&_>_label]:text-[11px] [&_select]:py-1.75 [&_select]:px-2">
-          <h4>Current potential</h4>
+        <section className="current-potential-section equipment-summary-section [&_>_label]:gap-1.25 [&_>_label]:text-[11px] [&_select]:py-1.75 [&_select]:px-2">
+          <div className="equipment-section-heading">
+            <h4>Current Potential</h4>
+            <span>{potentialLines.filter(line => line.effect && line.value !== '').length} lines configured</span>
+          </div>
           {slot === 'hat' && !secondCopy && <>
             <label>Minimum cooldown reduction for upgrades
               <select value={item.minimumCooldownSeconds ?? 0}
@@ -160,9 +160,7 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
               : !availableOptions.potential.available ? (
                 <p className="hint text-[12px] text-subtle mb-4.5">No potential chart is available for this equipment and level.</p>
               ) : (
-                <div className="current-potential-lines [&_.current-stat-row]:grid-cols-[minmax(0,_1fr)_68px] [&_.current-stat-row]:gap-1.5
-        [&_.current-stat-row]:my-1.75 [&_.current-stat-row]:mx-0 [&_.current-stat-row_label]:gap-1.25
-        [&_.current-stat-row_label]:text-[10px]">
+                <div className="current-potential-lines">
                   {Array.from({ length: 3 }, (_, index) => {
                     const line = potentialLines[index] || emptyPotentialLine()
                     const lineOptions = potentialValuesByLine[index]?.values || {}
@@ -171,8 +169,10 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
                     const lineValue = values.some(value => String(value) === String(line.value))
                       ? String(line.value) : ''
                     return (
-                      <div className="current-stat-row grid grid-cols-[minmax(0,_1fr)_92px] items-end gap-2.5 my-3 mx-0" key={index}>
-                        <label>Line {index + 1}
+                      <div className="current-stat-row" key={index}>
+                        <span className="potential-line-number">Line {index + 1}</span>
+                        <label className="potential-effect-control">
+                          <span className="sr-only">Potential effect for line {index + 1}</span>
                           <select value={line.effect} onChange={event => updatePotential(index, {
                             effect: event.target.value, value: '',
                           })}>
@@ -184,7 +184,8 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
                             ))}
                           </select>
                         </label>
-                        <label>Value
+                        <label className="potential-value-control">
+                          <span className="sr-only">Potential value for line {index + 1}</span>
                           <select value={lineValue} disabled={!line.effect}
                             onChange={event => updatePotential(index, { value: event.target.value })}>
                             <option value="">Select</option>
@@ -198,98 +199,81 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
                   })}
                 </div>
               )}
-          {canStarForce && !secondCopy && <details className="equipment-mode-details mt-4 border border-solid border-outline rounded-sm py-2.5 px-3 [&_>_summary]:cursor-pointer
-        [&_>_summary]:text-[var(--text-secondary)] [&_>_summary]:text-[13px] [&_>_summary]:font-semibold [&[open]_>_summary]:mb-3
-        [&_>_summary:focus-visible]:outline-offset-[4px]">
-          <summary>Star Force modes & safeguards</summary>
-          <button type="button" className="equipment-approach-link [&_svg]:shrink-0" onClick={onOpenApproaches}>
-            Compare Star Force approaches
-            <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" className="fill-none">
-              <path d="M4 10h12m-5-5 5 5-5 5" className="stroke-current stroke-[1.6] [stroke-linecap:round] [stroke-linejoin:round]" />
-            </svg>
-          </button>
-          <p className="hint text-[12px] text-subtle mb-4.5">Choose the mode for each star upgrade. These choices apply to upgrade order costs,
-            including recovery. Safeguard at 15–17 stars uses Mode 1 and prevents booms.</p>
-          <div className="overflow-x-auto">
-            <table className="starforce-mode-table min-w-110 m-0 [@media(max-width:480px)]:w-full [@media(max-width:480px)]:min-w-0
-        [@media(max-width:480px)]:table-fixed [&_th]:py-2 [&_th]:px-2.5 [&_th]:[vertical-align:middle] [&_td]:py-2
-        [&_td]:px-2.5 [&_td]:[vertical-align:middle] [&_th:last-child]:text-center [&_td:last-child]:text-center
-        [&_td_select]:p-2 [@media(max-width:480px)]:[&_th]:py-2 [@media(max-width:480px)]:[&_th]:px-1
-        [@media(max-width:480px)]:[&_td]:py-2 [@media(max-width:480px)]:[&_td]:px-1
-        [@media(max-width:480px)]:[&_th:first-child]:w-[31.5%] [@media(max-width:480px)]:[&_td:first-child]:w-[31.5%]
-        [@media(max-width:480px)]:[&_th:nth-child(2)]:w-[38.5%] [@media(max-width:480px)]:[&_td:nth-child(2)]:w-[38.5%]
-        [@media(max-width:480px)]:[&_th:last-child]:w-[30%] [@media(max-width:480px)]:[&_td:last-child]:w-[30%]
-        [@media(max-width:480px)]:[&_td_select]:py-2 [@media(max-width:480px)]:[&_td_select]:px-1
-        [@media(max-width:480px)]:[&_td_select]:text-[12px] equipment-mode-table">
-              <thead><tr><th scope="col">Stars</th><th scope="col">Enhancement mode</th></tr></thead>
-              <tbody>{Array.from({ length: Math.max(0, Math.min(maximumStarForce, 22) - 15) }, (_, index) => index + 15).map(star => (
-                <tr key={star}>
-                  <th scope="row">{star}★ to {star + 1}★</th>
-                  <td>
-                    <select aria-label={`Equipment enhancement mode from ${star} stars`}
-                      disabled={item.starForceSafeguards?.[star] === true}
-                      value={item.starForceSafeguards?.[star] ? 1 : item.starForceModes?.[star] ?? 1}
-                      onChange={event => onChange({ starForceModes: {
-                        ...item.starForceModes, [star]: Number(event.target.value),
-                      } })}>
-                      {(star <= 17 ? [1, 2, 3] : [1, 2, 3, 4]).map(mode => (
-                        <option key={mode} value={mode}>Mode {mode}</option>
-                      ))}
-                    </select>
-                    {star <= 17 && <label className="equipment-safeguard-control [&_input]:w-auto [&_input]:m-0">
-                      <input type="checkbox" checked={item.starForceSafeguards?.[star] ?? false}
-                        aria-label={`Safeguard equipment from ${star} stars`}
-                        onChange={event => onChange({ starForceSafeguards: {
-                          ...item.starForceSafeguards, [star]: event.target.checked,
-                        } })} />
-                      Safeguard
-                    </label>}
-                  </td>
-                </tr>
-              ))}</tbody>
-            </table>
-          </div>
-          </details>}
         </section>
 
       {canStarForce ? <section className="current-starforce-section flex flex-wrap items-start justify-between gap-y-3 gap-x-5 content-start
         [&_>_div:first-child]:basis-[100%] [&_.hint]:m-0 [&_.hint]:text-[11px]" aria-label="Current Star Force">
-        <div>
+        <div className="equipment-section-heading">
           <h4>Current Star Force</h4>
-          <p className="hint text-[12px] text-subtle mb-4.5">Maximum for level {item.config.equipment_level}: {maximumStarForce}★</p>
+          <span>{currentStarForce}★ / {maximumStarForce}★</span>
         </div>
-        <label className="current-starforce-control min-w-32.5 m-0">Current stars
-          <span className="current-starforce-input flex items-center gap-2 [&_input]:w-20 [&_input]:py-1.75 [&_input]:px-2
+        <div className="starforce-summary-grid">
+          <label className="current-starforce-control starforce-summary-card min-w-32.5 m-0">Current Stars
+            <span className="current-starforce-input flex items-center gap-2 [&_input]:w-20 [&_input]:py-1.75 [&_input]:px-2
         [&_>_span]:text-subtle [&_>_span]:text-[12px] [&_>_span]:whitespace-nowrap">
-            <input type="number" min="0" max={maximumStarForce} step="1"
-              aria-label="Current Star Force"
-              value={currentStarForce} onChange={event => updateStarForce(event.target.value)} />
-            <span>/ {maximumStarForce}★</span>
-          </span>
-        </label>
-        {!secondCopy && <><label className="current-starforce-control min-w-32.5 m-0">Max Star Force for upgrades
-          <input type="number" min="0" max={maximumStarForce} step="1"
-            value={item.maxStarForce ?? maximumStarForce}
-            onChange={event => {
-              const value = Number(event.target.value)
-              if (event.target.value !== '' && Number.isInteger(value)) {
-                onChange({ maxStarForce: Math.min(maximumStarForce, Math.max(0, value)) })
-              }
-            }} />
-          <small>Upgrade recommendations stop here.</small>
-        </label>
-        <label className="current-starforce-control min-w-32.5 m-0">Replacement cost per boom (mesos)
-          <input type="number" min="0" step="any"
-            value={replacementCostForEquipment(item, slot)}
-            onChange={event => {
-              const value = Number(event.target.value)
-              if (Number.isFinite(value) && value >= 0) onChange({ replacementCostMesos: value })
-            }} />
-          <small>Astra secondaries default to 1 billion mesos. You can override this.</small>
-        </label>
-        {isAstraSecondary(item, slot)
-          ? <p className="hint text-[12px] text-subtle mb-4.5">Astra secondaries cannot be laddered.</p>
-          : <EquipmentLaddering item={item} cap={maximumStarForce} onChange={onChange} />}
+              <input type="number" min="0" max={maximumStarForce} step="1"
+                aria-label="Current Star Force"
+                value={currentStarForce} onChange={event => updateStarForce(event.target.value)}
+                onBlur={event => {
+                  if (event.target.value === '') updateStarForce('0')
+                }} />
+              <span>★</span>
+            </span>
+          </label>
+          {!secondCopy && <label className="current-starforce-control starforce-summary-card min-w-32.5 m-0">Upgrade Limit
+            <span className="current-starforce-input flex items-center gap-2 [&_input]:w-20 [&_input]:py-1.75 [&_input]:px-2
+        [&_>_span]:text-subtle [&_>_span]:text-[12px] [&_>_span]:whitespace-nowrap">
+              <input type="number" min="0" max={maximumStarForce} step="1"
+                aria-label="Maximum Star Force for upgrades"
+                value={item.maxStarForce ?? maximumStarForce}
+                onChange={event => {
+                  const value = Number(event.target.value)
+                  if (event.target.value !== '' && Number.isInteger(value)) {
+                    onChange({ maxStarForce: Math.min(maximumStarForce, Math.max(0, value)) })
+                  }
+                }} />
+              <span>★</span>
+            </span>
+            <small>Upgrade recommendations stop here.</small>
+          </label>}
+        </div>
+        {!secondCopy && <>
+        {canStarForce && <details className="equipment-mode-details equipment-advanced-strategy basis-full
+        [&_>_summary]:cursor-pointer [&_>_summary]:text-[var(--text-secondary)] [&_>_summary]:text-[13px] [&_>_summary]:font-semibold [&[open]_>_summary]:mb-3
+        [&_>_summary:focus-visible]:outline-offset-[4px]">
+          <summary><span aria-hidden="true">⚯</span> Advanced upgrade strategy</summary>
+          <p className="hint text-[12px] text-subtle mb-4.5">Star Force modes, safeguards, replacement costs, and second-copy laddering.</p>
+          <div className="equipment-strategy-content">
+            <section aria-labelledby={`enhancement-settings-${slot}`}>
+              <h4 id={`enhancement-settings-${slot}`}>Enhancement modes & safeguards</h4>
+              <StarForceEnhancementSettings maximumStarForce={maximumStarForce}
+                modeByStar={item.starForceModes} safeguardByStar={item.starForceSafeguards}
+                onModeChange={(star, value) => onChange({ starForceModes: { ...item.starForceModes, [star]: Number(value) } })}
+                onSafeguardChange={(star, value) => onChange({ starForceSafeguards: { ...item.starForceSafeguards, [star]: value } })} />
+              <button type="button" className="equipment-approach-link [&_svg]:shrink-0" onClick={onOpenApproaches}>
+                Compare Star Force approaches
+                <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" className="fill-none">
+                  <path d="M4 10h12m-5-5 5 5-5 5" className="stroke-current stroke-[1.6] [stroke-linecap:round] [stroke-linejoin:round]" />
+                </svg>
+              </button>
+            </section>
+            <section className="equipment-strategy-costs" aria-labelledby={`equipment-costs-${slot}`}>
+              <h4 id={`equipment-costs-${slot}`}>Replacement costs, laddering & transfers</h4>
+              <label className="current-starforce-control min-w-32.5 m-0">Replacement cost per boom (mesos)
+                <input type="number" min="0" step="any"
+                  value={replacementCostForEquipment(item, slot)}
+                  onChange={event => {
+                    const value = Number(event.target.value)
+                    if (Number.isFinite(value) && value >= 0) onChange({ replacementCostMesos: value })
+                  }} />
+                <small>Astra secondaries default to 1 billion mesos. You can override this.</small>
+              </label>
+              {isAstraSecondary(item, slot)
+                ? <p className="hint text-[12px] text-subtle mb-4.5">Astra secondaries cannot be laddered.</p>
+                : <EquipmentLaddering item={item} cap={maximumStarForce} onChange={onChange} />}
+            </section>
+          </div>
+        </details>}
         </>}
       </section> : <p className="hint text-[12px] text-subtle mb-4.5">Starforce is not supported for this equipment.</p>}
 

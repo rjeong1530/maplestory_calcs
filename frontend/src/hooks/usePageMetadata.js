@@ -17,6 +17,8 @@ export default function usePageMetadata(page) {
     meta('name', 'description', description)
     meta('property', 'og:title', title)
     meta('property', 'og:description', description)
+    meta('name', 'twitter:title', title)
+    meta('name', 'twitter:description', description)
     meta('name', 'robots', canonical ? 'index,follow' : 'noindex,follow')
     let link = document.head.querySelector('link[rel="canonical"]')
     if (canonical) {

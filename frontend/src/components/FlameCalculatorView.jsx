@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { CalculatorPanel, ResultCard, StatCard, SectionHeader } from '../ui/layout'
-import { InputField, SelectField, Toggle, PrimaryButton } from '../ui/controls'
-import { EmptyState } from '../ui/feedback'
+import { InputField, SelectField, Toggle, PrimaryButton, SecondaryButton } from '../ui/controls'
+import { EmptyState, Tooltip } from '../ui/feedback'
 import { CalculatorLoadingOverlay, LoadingButtonContent } from '../ui/loading'
 import TargetRequirementRow from '../ui/TargetRequirementRow'
 import { useWorkshopMotion } from '../ui/motion'
@@ -12,7 +12,7 @@ import RollBudget from './RollBudget'
 import FlameDistributionChart from './FlameDistributionChart'
 import AnimatedNumber from '../ui/AnimatedNumber'
 
-export default function FlameCalculatorView({ form, classStats, isWeapon, weaponChoices, weaponKind, weaponConfig, update, busy, error, result, submit }) {
+export default function FlameCalculatorView({ form, classStats, isWeapon, weaponChoices, weaponKind, weaponConfig, update, busy, error, result, submit, retry }) {
   const { reduced, transition } = useWorkshopMotion()
   const mainStats = [classStats.main].flat().join(' / ')
   const offense = classStats.offense === 'MATT' ? 'Magic attack' : 'Attack'
@@ -29,7 +29,7 @@ export default function FlameCalculatorView({ form, classStats, isWeapon, weapon
               <div className="flame-tags"><span>Lv. {isWeapon ? weaponConfig.equipment_level : form.equipment_level}</span><span>{isWeapon ? 'Weapon' : 'Armor'}</span>{(isWeapon || form.boss_equipment) && <span>Boss equipment</span>}</div>
             </div>
           </div>
-          <p className="flame-type-summary">{form.flame_type !== 'powerful' && <img src={`/images/flames/${form.flame_type}.png`} alt="" width="28" height="28" />}<span>{form.flame_type} flame · {form.maple_class}</span></p>
+          <p className="flame-type-summary">{form.flame_type !== 'powerful' && <img src={`/images/flames/${form.flame_type}.png`} alt="" width="28" height="28" />}<span>Selected flame: <strong>{form.flame_type} flame</strong> · {form.maple_class}</span></p>
 
         <div className="flame-selection">
           <h3 className="flame-subheading">Item Selection</h3>
@@ -62,7 +62,7 @@ export default function FlameCalculatorView({ form, classStats, isWeapon, weapon
         <div className="flame-targets">
           <div className="flame-section">
             <SectionHeader title="Target Flame Options" description="Reach at least this weighted flame score." />
-            <TargetRequirementRow label="Target flame score" {...field('target_score')} step="any" required />
+            <TargetRequirementRow label="Target flame score" hint="This is the weighted score threshold, not a raw stat total." {...field('target_score')} step="any" required />
           </div>
           <div className="flame-section">
             <SectionHeader title="Stat Priority" description="Set the points contributed by each stat." />
@@ -73,7 +73,7 @@ export default function FlameCalculatorView({ form, classStats, isWeapon, weapon
               <InputField label={`${offense} value`} {...weight('attack_value')} />
               <InputField label="Boss damage % value" {...weight('boss_damage_pct_value')} aria-describedby="boss-damage-weight-hint" />
             </div>
-            <p id="boss-damage-weight-hint" className="mw-help">Weights apply to the flame score used by the calculator.</p>
+            <p id="boss-damage-weight-hint" className="mw-help"><Tooltip content="Raw flame lines are converted into one weighted score using these values. The target is compared with that converted score; it is not a direct stat total."><span className="mw-muted underline decoration-dotted">How scoring works ⓘ</span></Tooltip> Weights apply to the flame score used by the calculator.</p>
           </div>
           <PrimaryButton type="submit" disabled={busy} className="w-full"><LoadingButtonContent busy={busy}>Calculate odds</LoadingButtonContent></PrimaryButton>
         </div>
@@ -83,17 +83,17 @@ export default function FlameCalculatorView({ form, classStats, isWeapon, weapon
     <ResultCard title="Flame odds" busy={busy} className="flame-result mw-budget-surface">
       <CalculatorLoadingOverlay loading={busy} label="Calculating your flame score…">
         <div className="flame-result-content">
-          {!busy && (error ? <p className="flame-error" role="alert">{error}</p> : !result ?
+          {!busy && (error ? <><p className="flame-error" role="alert">{error}</p><SecondaryButton onClick={retry}>Retry calculation</SecondaryButton></> : !result ?
             <EmptyState title="What are you flaming for?" description="Choose your flame setup and target score, then calculate to see your probability." /> :
             <motion.div initial={reduced ? false : { opacity: 0, scale: .98 }} animate={{ opacity: 1, scale: 1 }} transition={transition}>
               <div className="flame-metrics">
-                <StatCard label="Probability" value={<AnimatedNumber value={result.percentage} format={percentage} initialValue={0} />} unit="%" />
+                <StatCard label="Success probability" value={<AnimatedNumber value={result.percentage} format={percentage} initialValue={0} />} unit="%" />
                 <StatCard label="Expected Attempts" value={result.probability === 0 ? 'No finite average' : <AnimatedNumber value={result.one_in} format={count} initialValue={0} />} unit={result.probability === 0 ? undefined : 'flames'} />
               </div>
               <p className="mw-help">{result.probability === 0 ? 'This flame score cannot occur.' : result.probability === 1 ? 'Guaranteed on every roll.' : `Approximately 1 in ${count(result.one_in)} rolls`}</p>
               {result.probability === 0 && <p className="mw-help">Try lowering your target score or changing the equipment.</p>}
               <FlameDistributionChart bins={result.score_distribution} target={result.target_score} />
-              <div className="flame-outcome"><h3>Target outcome</h3><strong>Flame score ≥ {result.target_score}</strong><p className="mw-help">The chance per roll of reaching at least your target flame score.</p></div>
+              <div className="flame-outcome"><h3>Target outcome</h3><strong>Weighted flame score ≥ {result.target_score}</strong><p className="mw-help">The success probability is the chance per roll of reaching at least this converted score.</p></div>
               <RollBudget probability={result.probability} defaultCost={1} itemLabel="Flame" countOnly />
             </motion.div>)}
         </div>

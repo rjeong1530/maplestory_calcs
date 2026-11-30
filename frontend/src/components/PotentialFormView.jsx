@@ -8,6 +8,7 @@ import { LoadingPlaceholder } from '../ui/loading'
 import TargetRow from './TargetRow'
 import { effectLabels } from '../ui/potentialLabels'
 import { cubeCostLabel } from '../data/cubeCosts'
+import { Tooltip } from '../ui/feedback'
 
 const title = value => value.replaceAll('_', ' ').replace(/\b\w/g, letter => letter.toUpperCase())
 
@@ -24,17 +25,17 @@ export default function PotentialFormView({ options, busy, onChange, equipment, 
           <SelectField label="Item Level" value={level} onChange={event => { setLevel(event.target.value); onChange() }}>
             {options.levels.map(value => <option key={value} value={value}>{value}</option>)}
           </SelectField>
-          <p className="mw-label">Cube Type</p>
+          <p className="mw-label">Cube Type <Tooltip content="The selected cube type determines the existing line odds and cost table used by the calculator."><span aria-label="Cube type help" className="mw-muted">ⓘ</span></Tooltip></p>
           <SegmentedControl label="Cube Type" options={options.cube_types.map(value => ({ value, label: `${title(value)} Cube` }))}
             value={cube} disabled={busy} onChange={value => { setCube(value); onChange() }} />
           <p className="mw-help" aria-live="polite">{cubeCostLabel(cube, cubeSale)}</p>
           <Toggle label="Cube sale (25% off black and red cubes)" checked={cubeSale} onChange={event => { setCubeSale(event.target.checked); onChange() }} />
-          <div className="potential-tier"><RarityBadge rarity="Legendary" /><p className="mw-help">Legendary main potential. Tier-ups and keep/replace decisions are not included.</p></div>
+          <div className="potential-tier"><RarityBadge rarity="Legendary" /><p className="mw-help"><strong>Current tier: Legendary · Target tier: Legendary.</strong> Tier-ups and keep/replace decisions are not included.</p></div>
         </CalculatorPanel>
         <CalculatorPanel title="Equipment & Target Stats" className="potential-targets">
           <div className="potential-item"><span aria-hidden="true" className="potential-item-icon">◇</span><div><h3>Custom {title(equipment)}</h3><p className="mw-help">Lv. {level} · {title(cube)} Cube</p><RarityBadge rarity="Legendary" /></div></div>
           <h3>Target Stats</h3>
-          <p className="mw-help">Minimum totals across three lines. All targets must match. All Stat counts toward each main stat.</p>
+          <p className="mw-help"><strong>AND logic:</strong> every listed requirement must be met across the three potential lines. All Stat counts toward each main stat.</p>
           {availableTargets.some(row => row.effect === 'ALL_STAT_PCT') && <p className="mw-help">All Stat adds its percentage to STR, DEX, INT, and LUK targets, including your main and secondary stats. These are combined stat totals; matching rolls do not need a specific All Stat line.</p>}
           {loadingOptions ? <LoadingPlaceholder label={<>Loading obtainable potential lines…</>} /> : currentOptions.error ? <div role="alert"><p className="potential-error">{currentOptions.error}</p><SecondaryButton onClick={() => { setItemOptions(null); setRetry(value => value + 1) }}>Retry loading lines</SecondaryButton></div>
             : !currentOptions.potential.available && <p className="mw-help">No potential table is available for this equipment, level, and cube.</p>}
@@ -53,14 +54,14 @@ export default function PotentialFormView({ options, busy, onChange, equipment, 
       </fieldset>
     </form>
       <div className="potential-results-column">{results}
-        <CalculatorPanel title="Potential Preview" className="potential-preview">
-          <p className="mw-help">Target requirements · combined totals across three lines</p>
+        <CalculatorPanel title="Current target configuration" className="potential-preview">
+          <p className="mw-help">All listed requirements are combined with AND logic across three lines.</p>
           {availableTargets.map(row => <p key={row.id}>{effectLabels[row.effect] ?? row.effect} ≥ {row.target}{row.effect === 'COOLDOWN_SEC' ? ' seconds' : '%'}</p>)}
-          <p className="mw-help">This describes your target, not a generated roll.</p>
+          <p className="mw-help">This describes your target, not a generated roll. Probability is for the current Legendary tier; tier-up probability is not included.</p>
         </CalculatorPanel>
       </div>
     <CalculatorPanel title="Available Potential Values" className="potential-values">
-      <p className="mw-help">Obtainable values from the current equipment and cube table, grouped by line.</p>
+      <p className="mw-help">Obtainable values from the current equipment, level, cube type, and Legendary table, grouped by line.</p>
       {loadingOptions ? <LoadingPlaceholder label={<>Loading potential values…</>} /> : !currentOptions?.potential?.values_by_line?.length ? <p className="mw-help">No line values are available for this selection.</p> :
         currentOptions.potential.values_by_line.map(line => <div className="potential-line-values" key={line.line}><h3>Line {line.line}</h3><dl>{Object.entries(line.values).map(([effect, values]) => <div key={effect}><dt>{effectLabels[effect] ?? effect}</dt><dd>{values.join(' / ')}{effect === 'COOLDOWN_SEC' ? ' sec' : '%'}</dd></div>)}</dl></div>)}
     </CalculatorPanel>

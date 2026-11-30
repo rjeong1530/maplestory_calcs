@@ -21,10 +21,11 @@ const initialForm = {
 
 export default function StarForceCalculator({ planner, view, setView }) {
   const [form, setForm] = useState(initialForm)
-  const { busy, error, result, run, clear } = useCalculationRequest(JSON.stringify(form))
+  const { busy, error, result, retry, run, clear } = useCalculationRequest(JSON.stringify(form))
   const [costRows, setCostRows] = useState(null)
   const [costsBusy, setCostsBusy] = useState(true)
   const [costsError, setCostsError] = useState('')
+  const [costRetry, setCostRetry] = useState(0)
 
   useEffect(() => {
     const level = Number(form.item_level)
@@ -57,7 +58,7 @@ export default function StarForceCalculator({ planner, view, setView }) {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [form.item_level, form.shining_starforce_sunday, form.mvp_rank, form.superior_item])
+  }, [form.item_level, form.shining_starforce_sunday, form.mvp_rank, form.superior_item, costRetry])
 
   function update(event) {
     const { name, value, type, checked } = event.target
@@ -67,6 +68,7 @@ export default function StarForceCalculator({ planner, view, setView }) {
       if (Number.isInteger(level) && level > 0 && level <= 300) {
         setCostsBusy(true)
         setCostsError('')
+        setCostRetry(0)
       } else {
         setCostRows(null)
         setCostsBusy(false)
@@ -113,7 +115,8 @@ export default function StarForceCalculator({ planner, view, setView }) {
       <div hidden={view !== 'strategies'}><StarForceStrategies form={form} onChange={update} planner={planner} /></div>
       <div hidden={view !== 'estimate'}>
         <StarForceEstimateView form={form} update={update} updateStarSetting={updateStarSetting} submit={submit}
-          busy={busy} error={error} result={result} costRows={costRows} costsBusy={costsBusy} costsError={costsError} />
+          busy={busy} error={error} retry={retry} result={result} costRows={costRows} costsBusy={costsBusy} costsError={costsError}
+          retryCosts={() => { setCostsError(''); setCostsBusy(true); setCostRetry(value => value + 1) }} />
       </div>
     </div>
   )

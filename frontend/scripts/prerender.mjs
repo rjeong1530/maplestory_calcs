@@ -27,6 +27,8 @@ for (const page of pages) {
     + renderToStaticMarkup(h('meta', { property: 'og:title', content: title }))
     + renderToStaticMarkup(h('meta', { property: 'og:description', content: description }))
     + renderToStaticMarkup(h('meta', { property: 'og:url', content: canonical }))
+    + renderToStaticMarkup(h('meta', { name: 'twitter:title', content: title }))
+    + renderToStaticMarkup(h('meta', { name: 'twitter:description', content: description }))
   const body = renderToStaticMarkup(h('main', { className: 'mw-theme mw-prerender' },
     h('nav', { className: 'main-navigation mw-navlinks', 'aria-label': 'Main navigation' },
       ...Object.entries(PAGE_CONTENT).map(([key, content]) => h('a', {
@@ -37,7 +39,7 @@ for (const page of pages) {
     h(PageGuide, { page })))
   const html = template
     .replace(/<title>[\s\S]*?<\/title>/g, '')
-    .replace(/<meta\s+(?:name="description"|property="og:(?:title|description)")[^>]*>/g, '')
+    .replace(/<meta\s+(?:name="description"|name="twitter:(?:title|description)"|property="og:(?:title|description|url)")[^>]*>/g, '')
     .replace('</head>', `${metadata}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`)
   const path = join(output, PAGE_PATHS[page].slice(1), 'index.html')

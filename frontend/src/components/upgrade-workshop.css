@@ -35,6 +35,18 @@
 .mw-theme .upgrade-settings-top .upgrade-weights legend { font-size: 13px; margin-bottom: 10px; }
 .mw-theme .upgrade-settings-top > button[type='submit'] { grid-column: 1 / -1; justify-self: end; width: auto; min-width: 220px; margin: 0; background: var(--button-fill); color: var(--button-text); }
 .mw-theme .upgrade-recommendations { min-width: 0; border-top: 1px solid var(--border); padding-top: 20px; }
+.mw-theme .upgrade-result-summary {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.mw-theme .upgrade-result-summary p { margin: 0 0 6px; }
+.mw-theme .upgrade-result-summary p:last-child { margin-bottom: 0; }
 @media (max-width: 1024px) {
   .mw-theme .upgrade-settings-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mw-theme .upgrade-settings-heading, .mw-theme .upgrade-settings-help { grid-column: auto; }
@@ -260,6 +272,9 @@
 .mw-theme .upgrade-row-details p {
   font-size: 12px;
 }
+.mw-theme .workshop-rank-table td[data-label="Expected Cost"] span {
+  white-space: nowrap;
+}
 .mw-theme .upgrade-kind {
   display: inline-flex;
   align-items: center;
@@ -284,9 +299,9 @@
   animation: upgrade-improvement 0.5s ease-out;
 }
 .mw-theme .workshop-upgrade-plan .flame-type-badge {
-  background: #fff3e5;
-  border-color: #ffd6a8;
-  color: var(--text-primary);
+  background: var(--tool-orange);
+  border-color: var(--border);
+  color: var(--tool-orange-ink);
 }
 .mw-theme .workshop-upgrade-plan .flame-order-item {
   color: var(--text-primary);

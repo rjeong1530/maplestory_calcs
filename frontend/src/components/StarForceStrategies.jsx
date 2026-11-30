@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { apiRequest } from '../api'
 import { frontierPoints, nameCustomStrategies, strategySteps, percentDifference } from '../data/starforceStrategies'
 import EquipmentStrategyApply from './EquipmentStrategyApply'
+import { SecondaryButton } from '../ui/controls'
 
 const number = value => value.toLocaleString('en-US', { maximumFractionDigits: 3 })
 const mesos = value => `${number(value / 1e9)}B`
@@ -46,6 +47,10 @@ export default function StarForceStrategies({ form, onChange, planner }) {
   const nextCustomId = useRef(1)
   const customControllerRef = useRef(null)
   const controllerRef = useRef(null)
+  const customActiveRef = useRef(null)
+  const activeRef = useRef(null)
+  const customSequenceRef = useRef(0)
+  const sequenceRef = useRef(0)
   const key = JSON.stringify({ item_level: Number(form.item_level), start_star: Number(form.start_star),
     target_star: Number(form.target_star), replacement_cost_mesos: Number(form.replacement_cost_mesos) })
   const current = request?.key === key ? request : null
@@ -66,19 +71,27 @@ export default function StarForceStrategies({ form, onChange, planner }) {
     : report?.[selection.section]?.[selection.index]
   const chart = useMemo(() => report ? frontierPoints(report.efficient_frontier, customs) : null, [report, customs])
   useEffect(() => () => {
+    customSequenceRef.current += 1
     customControllerRef.current?.abort()
     setCustomRequest(previous => previous?.loading ? null : previous)
   }, [customKey])
   useEffect(() => () => {
+    sequenceRef.current += 1
     controllerRef.current?.abort()
     setRequest(previous => previous?.loading ? null : previous)
   }, [key])
 
   async function submitCustom(event) {
     event.preventDefault()
+    if (customActiveRef.current?.key === customKey && !customActiveRef.current.controller.signal.aborted) {
+      return customActiveRef.current.promise
+    }
+    customSequenceRef.current += 1
+    const sequence = customSequenceRef.current
     customControllerRef.current?.abort()
     const controller = new AbortController()
     customControllerRef.current = controller
+    customActiveRef.current = { key: customKey, controller }
     const modes = Object.fromEntries(Object.entries(actions).map(([star, action]) => [star, action === 'safeguard' ? 1 : Number(action)]))
     const safeguards = Object.fromEntries([15, 16, 17].map(star => [star, actions[star] === 'safeguard']))
     setCustomRequest({ key: customKey, loading: true })
@@ -89,7 +102,7 @@ export default function StarForceStrategies({ form, onChange, planner }) {
           shining_starforce_sunday: true, mvp_rank: 'none', percentiles: [] }),
         signal: controller.signal,
       })
-      if (!controller.signal.aborted) {
+      if (sequence === customSequenceRef.current && !controller.signal.aborted) {
         const id = nextCustomId.current++
         const strategy = { id, key, mode_by_star: modes,
           safeguard_by_star: safeguards, enhancement_cost_mesos: estimate.expected_cost - estimate.expected_replacement_cost,
@@ -100,7 +113,9 @@ export default function StarForceStrategies({ form, onChange, planner }) {
         setSelection({ section: 'custom', id })
       }
     } catch (error) {
-      if (!controller.signal.aborted) setCustomRequest({ key: customKey, error: error.message })
+      if (sequence === customSequenceRef.current && !controller.signal.aborted) setCustomRequest({ key: customKey, error: error.message })
+    } finally {
+      if (customActiveRef.current?.controller === controller) customActiveRef.current = null
     }
   }
 
@@ -113,21 +128,29 @@ export default function StarForceStrategies({ form, onChange, planner }) {
 
   async function submit(event) {
     event.preventDefault()
+    if (activeRef.current?.key === key && !activeRef.current.controller.signal.aborted) {
+      return activeRef.current.promise
+    }
+    sequenceRef.current += 1
+    const sequence = sequenceRef.current
     controllerRef.current?.abort()
     const controller = new AbortController()
     controllerRef.current = controller
+    activeRef.current = { key, controller }
     setRequest({ key, loading: true })
     try {
       const report = await apiRequest('/api/starforce-strategies', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key,
         signal: controller.signal,
       })
-      if (!controller.signal.aborted) {
+      if (sequence === sequenceRef.current && !controller.signal.aborted) {
         setSelection({ section: 'efficient_frontier', index: 0 })
         setRequest({ key, report })
       }
     } catch (error) {
-      if (!controller.signal.aborted) setRequest({ key, error: error.message })
+      if (sequence === sequenceRef.current && !controller.signal.aborted) setRequest({ key, error: error.message })
+    } finally {
+      if (activeRef.current?.controller === controller) activeRef.current = null
     }
   }
 
@@ -151,7 +174,7 @@ export default function StarForceStrategies({ form, onChange, planner }) {
     </form>
     <div aria-live="polite">
       {busy && <LoadingPlaceholder variant="table" label={<>Searching per-star mode and safeguard combinations…</>} />}
-      {current?.error && <p className="error text-[var(--danger-ink)] bg-[var(--danger-bg)] p-3.5 rounded-sm [overflow-wrap:anywhere]" role="alert">{current.error}</p>}
+      {current?.error && <><p className="error text-[var(--danger-ink)] bg-[var(--danger-bg)] p-3.5 rounded-sm [overflow-wrap:anywhere]" role="alert">{current.error}</p><SecondaryButton onClick={() => submit({ preventDefault() {} })}>Retry comparison</SecondaryButton></>}
       {request && !current && <p>Inputs changed. Compare again to refresh the comparison.</p>}
     </div>
     {report && <>
@@ -173,7 +196,7 @@ export default function StarForceStrategies({ form, onChange, planner }) {
           <button className="mw-button mw-button-primary strategy-submit" disabled={customCurrent?.loading}><LoadingButtonContent busy={customCurrent?.loading}>Add strategy to comparison</LoadingButtonContent></button>
           <div aria-live="polite">
             {customCurrent?.loading && <LoadingPlaceholder variant="result" label={<>Calculating your strategy&hellip;</>} />}
-            {customCurrent?.error && <p className="error text-[var(--danger-ink)] bg-[var(--danger-bg)] p-3.5 rounded-sm [overflow-wrap:anywhere]" role="alert">{customCurrent.error}</p>}
+            {customCurrent?.error && <><p className="error text-[var(--danger-ink)] bg-[var(--danger-bg)] p-3.5 rounded-sm [overflow-wrap:anywhere]" role="alert">{customCurrent.error}</p><SecondaryButton onClick={() => submitCustom({ preventDefault() {} })}>Retry strategy</SecondaryButton></>}
           </div>
         </form>
       </details>

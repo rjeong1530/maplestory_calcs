@@ -53,7 +53,7 @@ export default function EquipmentStats({ planner, busy, onOpenSetup, onOpenAppro
         </label>
         <div className="equipment-stats-layout grid gap-5 items-start">
           <WorkshopEquipmentGrid equipment={equipment} activeSlot={slot} onActivate={setActiveSlot} busy={busy} />
-          <div className="equipment-editor-panel min-w-0 border border-solid p-5 [&_>_h3]:m-0 [&_>_h3]:text-[16px]">
+          <div className="equipment-editor-panel min-w-0 p-2 [&_>_h3]:m-0 [&_>_h3]:text-[16px]">
             {selected ? <>
               <h3>{selected.name}</h3>
               <p className="hint text-[12px] text-subtle mb-4.5">{SLOT_LABELS[slot.split('-')[0]]} · Level {selected.config.equipment_level}</p>

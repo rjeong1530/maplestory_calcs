@@ -59,6 +59,9 @@ export default function EquipmentSetupView({ equipmentClass, mapleClasses, onMap
           <CalculatorLoadingOverlay loading={importing} variant="equipment" label="Reading equipment file…">
             <WorkshopEquipmentGrid equipment={equipment} activeSlot={pickerSlot} onActivate={onActivate} busy={busy} />
           </CalculatorLoadingOverlay>
+          <p className="equipment-slot-legend mw-help" aria-label="Equipment slot states">
+            <span><strong>Empty</strong> choose equipment</span> · <span><strong>Occupied</strong> item equipped</span> · <span><strong>Selected</strong> editing this slot</span> · <span><strong>Unavailable</strong> fixed or unsupported slot</span>
+          </p>
           <p className="equipment-summary text-[12px] text-subtle leading-[1.7] mt-4 mx-0 mb-0 [&_strong]:text-[var(--text-primary)]" aria-live="polite">
             {selected ? <><strong>{selected.name}</strong><br />Level {selected.config.equipment_level} · {selected.currentStarForce ?? 0}★ Star Force</>
               : 'Select an item from the list to preview it.'}
@@ -95,7 +98,9 @@ export default function EquipmentSetupView({ equipmentClass, mapleClasses, onMap
           </div>
           {pickerSlot === FIXED_RING_SLOT && <p className="hint text-[12px] text-subtle mb-4.5">Ring 4 is fixed to Ring of Restraint and cannot be changed or removed.</p>}
           {selected && pickerSlot !== FIXED_RING_SLOT && <button type="button" className="secondary text-[12px] w-full bg-transparent" disabled={busy}
+            aria-describedby="equipment-remove-help"
             onClick={() => { onRemove(pickerSlot); onActivate(pickerSlot) }}>Remove equipment</button>}
+          {selected && pickerSlot !== FIXED_RING_SLOT && <p id="equipment-remove-help" className="hint text-[12px] text-subtle mb-4.5">Removal only changes this unsaved preview. Your saved build is unchanged until you choose Save equips.</p>}
         </section>
 
 <div className="mt-7 pt-5 border-t border-outline">

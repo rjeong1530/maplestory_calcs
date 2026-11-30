@@ -5,14 +5,15 @@ import AnimatedNumber from '../ui/AnimatedNumber'
 import { cubeCost } from '../data/cubeCosts'
 import RollBudget from './RollBudget'
 import { count, percentage } from '../data/numberFormat'
+import { SecondaryButton } from '../ui/controls'
 
-export default function Results({ result, busy, error }) {
+export default function Results({ result, busy, error, onRetry }) {
   const cost = result ? cubeCost(result.cube_type, result.cube_sale) : null
   const average = result?.probability > 0 && cost > 0 ? cost / result.probability : null
   return <ResultCard title="Roll outcome" busy={busy} className="potential-results mw-budget-surface">
     <CalculatorLoadingOverlay loading={busy} label="Calculating your potential combination...">
       <div className="potential-result-content">
-        {!busy && (error ? <p className="potential-error" role="alert">{error}</p> : !result ? <EmptyState title="Ready when you are" description="Set your potential targets, then calculate the odds and cube budget." /> : <>
+        {!busy && (error ? <><p className="potential-error" role="alert">{error}</p><SecondaryButton onClick={onRetry}>Retry calculation</SecondaryButton></> : !result ? <EmptyState title="Ready when you are" description="Set your potential targets, then calculate the odds and cube budget." /> : <>
           <div className="potential-metrics">
             <StatCard label="Success Probability" value={<AnimatedNumber initialValue={0} value={result.percentage} format={percentage} />} unit="%" />
             <StatCard label="Expected Cubes" value={result.probability === 0 ? 'No finite average' : <AnimatedNumber initialValue={0} value={result.one_in} format={count} />} />

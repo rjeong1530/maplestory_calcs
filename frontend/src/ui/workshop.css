@@ -199,6 +199,7 @@
   .mw-brand {
     display: inline-flex;
     align-items: center;
+    min-height: 44px;
     gap: 0.6rem;
     color: var(--text-primary);
     font-size: 19px;

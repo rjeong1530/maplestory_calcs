@@ -4,7 +4,7 @@ import FlameCalculatorView from './FlameCalculatorView'
 import './flame-workshop.css'
 
 export default function FlameCalculator({ form, setForm, calculation }) {
-  const { busy, error, result, submit } = calculation
+  const { busy, error, result, submit, retry } = calculation
   const classStats = CLASS_STATS[form.maple_class]
   const isWeapon = form.equipment_type === 'weapon'
   const weaponChoices = CLASS_WEAPONS[form.maple_class]
@@ -24,5 +24,5 @@ export default function FlameCalculator({ form, setForm, calculation }) {
     }))
   }
 
-  return <FlameCalculatorView {...{ form, classStats, isWeapon, weaponChoices, weaponKind, weaponConfig, update, busy, error, result, submit }} />
+  return <FlameCalculatorView {...{ form, classStats, isWeapon, weaponChoices, weaponKind, weaponConfig, update, busy, error, result, submit, retry }} />
 }

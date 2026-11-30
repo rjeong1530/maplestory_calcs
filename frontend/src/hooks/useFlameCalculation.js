@@ -3,7 +3,7 @@ import { CLASS_STATS } from '../data/classStats'
 import { CLASS_WEAPONS, getWeaponConfig } from '../data/flameWeapons'
 
 export default function useFlameCalculation(form) {
-  const { busy, error, result, run, clear } = useCalculationRequest(JSON.stringify(form))
+  const { busy, error, result, run, retry, clear } = useCalculationRequest(JSON.stringify(form))
   const classStats = CLASS_STATS[form.maple_class]
   const isWeapon = form.equipment_type === 'weapon'
   const weaponChoices = CLASS_WEAPONS[form.maple_class]
@@ -36,5 +36,5 @@ export default function useFlameCalculation(form) {
     await run('/api/flame-probability', payload)
   }
 
-  return { busy, error, result, submit, clear }
+  return { busy, error, result, submit, retry, clear }
 }

@@ -70,3 +70,21 @@ test('successful requests and server validation errors retain their behavior', a
   globalThis.fetch = async () => ({ ok: false, json: async () => ({ detail: [{ msg: 'Invalid stat' }] }) })
   await assert.rejects(apiRequest('/api/options'), /Invalid stat/)
 })
+
+test('network and malformed responses expose safe recoverable classifications', async t => {
+  t.mock.method(globalThis, 'fetch', async () => {
+    throw new TypeError('Failed to fetch')
+  })
+  await assert.rejects(apiRequest('/api/options'), error => {
+    assert.equal(error.kind, 'network-unavailable')
+    assert.match(error.message, /Network unavailable/)
+    return true
+  })
+
+  t.mock.method(globalThis, 'fetch', async () => ({ ok: true, json: async () => 'not an object' }))
+  await assert.rejects(apiRequest('/api/options'), error => {
+    assert.equal(error.kind, 'invalid-response')
+    assert.equal(error.recoverable, false)
+    return true
+  })
+})

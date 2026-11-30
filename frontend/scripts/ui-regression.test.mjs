@@ -83,7 +83,7 @@ test('Workshop controls, retained tabs, dialog focus, responsive layout and syst
   }
   const click = text => evaluate(`(() => { const el = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(text)} && b.getClientRects().length); if (!el) throw Error('Button not found'); el.focus(); el.click(); })()`)
   async function key(key, code = key) {
-    const windowsVirtualKeyCode = { Tab: 9, Escape: 27, ArrowLeft: 37, ArrowRight: 39 }[key]
+    const windowsVirtualKeyCode = { Tab: 9, Enter: 13, Escape: 27, ArrowLeft: 37, ArrowRight: 39 }[key]
     await command('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode })
     await command('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode })
   }
@@ -349,6 +349,12 @@ test('Workshop controls, retained tabs, dialog focus, responsive layout and syst
   await until(() => evaluate(`document.querySelector('.mw-page-transition').dataset.page === 'bugs'`), 'rapid navigation')
   await until(() => evaluate(`Number(getComputedStyle(document.querySelector('.mw-page-transition')).opacity) === 1`), 'transition completion')
   await go('/', 'home')
+  assert.equal(await evaluate(`document.querySelectorAll('.page-guide-card-toggle').length`), 3, 'homepage guide keeps its three page-specific sections')
+  await evaluate(`document.querySelector('.page-guide-card-toggle').click()`)
+  await until(() => evaluate(`document.querySelector('.page-guide-card-toggle').getAttribute('aria-expanded') === 'true'`), 'guide click expansion')
+  assert.equal(await evaluate(`document.querySelector('.page-guide-detail').getAttribute('aria-hidden')`), 'false')
+  await evaluate(`document.querySelector('.page-guide-card-toggle').click()`)
+  await until(() => evaluate(`document.querySelector('.page-guide-card-toggle').getAttribute('aria-expanded') === 'false'`), 'guide click collapse')
   assert.equal(await evaluate(`document.querySelectorAll('.home-tool-link').length`), 4)
   assert.equal(await evaluate(`document.querySelector('.home-character').textContent.includes('No equipment build yet.')`), true)
   const storageBeforeHome = await evaluate(`JSON.stringify(localStorage)`)
@@ -640,6 +646,9 @@ test('Workshop controls, retained tabs, dialog focus, responsive layout and syst
   await until(() => evaluate(`!!document.querySelector('.bug-preview')`), 'report review')
   await evaluate(`document.querySelector('.bug-report-actions button').click()`)
   await until(() => evaluate(`!!document.querySelector('.bug-report-actions .mw-spinner')`), 'report submitting')
+  const pendingRequestCount = await evaluate(`window.workshopRequests.filter(r => r.path.endsWith('/api/bug-reports')).length`)
+  await evaluate(`document.querySelector('.bug-report-actions button').click()`)
+  assert.equal(await evaluate(`window.workshopRequests.filter(r => r.path.endsWith('/api/bug-reports')).length`), pendingRequestCount, 'repeated clicks do not duplicate a pending submission')
   assert.equal(await evaluate(`document.querySelector('.bug-fields').disabled`), true)
   const reportPayload = await evaluate(`window.workshopRequests.filter(r => r.path.endsWith('/api/bug-reports')).at(-1).payload`)
   assert.deepEqual({...reportPayload, request_id:undefined}, {...bugRequestFields, request_id:undefined})
