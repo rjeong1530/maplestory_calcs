@@ -54,7 +54,7 @@ test('deployed routes, real form submissions, validation and CORS', { timeout: 2
   async function outcome(selector, label) {
     const start = Date.now()
     await until(async () => {
-      const errors = await execute(`return [...document.querySelectorAll('.error')].filter(e => e.getClientRects().length).map(e => e.textContent)`)
+      const errors = await execute(`return [...document.querySelectorAll('[role="alert"]')].filter(e => e.getClientRects().length).map(e => e.textContent)`)
       assert.deepEqual(errors, [], `${label}: visible errors`)
       return visible(selector)
     }, label)
@@ -95,11 +95,11 @@ test('deployed routes, real form submissions, validation and CORS', { timeout: 2
   await navigate('/calculators/potential')
   await until(() => execute(`return !!document.querySelector('.target-list input') && !document.querySelector('button[type="submit"]').disabled`), 'potential options')
   await execute(`document.querySelector('.target-list').closest('form').requestSubmit()`)
-  await outcome('.probability', 'Potential default submission')
+  await outcome('.potential-metrics', 'Potential default submission')
   await navigate('/calculators/flames')
   await until(() => visible('.flame-form'), 'flame form')
   await execute(`document.querySelector('.flame-form').requestSubmit()`)
-  await outcome('.flame-form + .results .probability', 'Flame default submission')
+  await outcome('.flame-metrics', 'Flame default submission')
   await navigate('/calculators/starforce')
   await until(() => visible('.starforce-form'), 'Star Force form')
   await execute(`document.querySelector('.starforce-form').requestSubmit()`)
