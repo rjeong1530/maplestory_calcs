@@ -1,12 +1,15 @@
-import { useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import EquipmentSetupView from './EquipmentSetupView'
 import './equipment-workshop.css'
 import { CLASS_FAMILIES, EQUIPMENT_SLOTS, equipmentChoices } from '../data/flameEquipment'
 
+// Explicit action only: keep OCR out of route preload dependencies.
+const ScreenshotImport = lazy(() => import('../ocr/ScreenshotImport'))
+
 export default function EquipmentWindow({
   equipmentClass, mapleClasses, onMapleClassChange, equipment, activeSlot,
   onActivate, onSelect, onRemove, busy: calculating,
-  onExport, onImport, onOpenStats, dirty, onSave, onDiscard, saveError, saveConfirmed,
+  onExport, onImport, onOpenStats, dirty, onSave, onDiscard, saveError, saveConfirmed, active = true,
 }) {
   const slots = EQUIPMENT_SLOTS.filter(slot => slot && slot !== 'android')
   const pickerSlot = activeSlot || slots[0]
@@ -15,6 +18,8 @@ export default function EquipmentWindow({
   const [transferError, setTransferError] = useState('')
   const [transferMessage, setTransferMessage] = useState('')
   const [preferredFamily, setPreferredFamily] = useState('')
+  const [screenshotOpen, setScreenshotOpen] = useState(false)
+  const screenshotButton = useRef(null)
   const family = CLASS_FAMILIES[preferredFamily]?.includes(equipmentClass)
     ? preferredFamily
     : Object.keys(CLASS_FAMILIES).find(key => CLASS_FAMILIES[key].includes(equipmentClass))
@@ -61,5 +66,22 @@ export default function EquipmentWindow({
     }
   }
 
-  return <EquipmentSetupView {...{ equipmentClass, mapleClasses, onMapleClassChange, equipment, onActivate, onSelect, onRemove, onOpenStats, dirty, onSave, onDiscard, saveError, saveConfirmed, slots, pickerSlot, fileInput, importing, transferError, transferMessage, setPreferredFamily, family, jobClasses, busy, type, choices, selected, downloadEquipment, uploadEquipment }} />
+  function closeScreenshot() { setScreenshotOpen(false); if (active) screenshotButton.current?.focus() }
+  let profile = null, profileError = ''
+  if (screenshotOpen) {
+    try { profile = onExport() }
+    catch (error) { profileError = error.message }
+  }
+  return <>
+    <EquipmentSetupView {...{ equipmentClass, mapleClasses, onMapleClassChange, equipment, onActivate, onSelect, onRemove, onOpenStats, dirty, onSave, onDiscard, saveError, saveConfirmed, slots, pickerSlot, fileInput, importing, transferError, transferMessage, setPreferredFamily, family, jobClasses, busy, type, choices, selected, downloadEquipment, uploadEquipment }}
+      screenshotButton={screenshotButton} onScreenshot={() => { setScreenshotOpen(true); setTransferError(''); setTransferMessage('') }} />
+    {profileError && <p role="alert">{profileError}</p>}
+    {screenshotOpen && profile && <Suspense fallback={<p role="status">Loading screenshot import…</p>}>
+      <ScreenshotImport key={`${pickerSlot}:${profile}`} open={screenshotOpen} active={active}
+        equipmentClass={equipmentClass} equipment={equipment} initialSlot={pickerSlot === 'ring-4' ? 'hat' : pickerSlot}
+        profile={profile} onClose={closeScreenshot} onImport={text => {
+          onImport(text); setTransferMessage('Screenshot merged into the preview. Save equips applies it; Discard changes leaves saved gear unchanged.')
+        }} />
+    </Suspense>}
+  </>
 }

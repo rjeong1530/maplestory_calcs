@@ -1,0 +1,1054 @@
+{
+  "format": "maplestory-equipment",
+  "version": 1,
+  "equipment_class": "Demon Slayer",
+  "equipment": {
+    "hat": {
+      "id": 1005980,
+      "current_star_force": 25,
+      "laddering": {
+        "start_star": 25,
+        "minimum_flame_score": 0,
+        "minimum_potential_score": 0,
+        "second_copy": null
+      },
+      "minimum_cooldown_seconds": 4,
+      "replacement_cost_mesos": 0,
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "COOLDOWN_SEC",
+          "value": "-2"
+        },
+        {
+          "effect": "COOLDOWN_SEC",
+          "value": "-2"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR",
+          "stage": 6
+        },
+        {
+          "option": "STR+INT",
+          "stage": 5
+        },
+        {
+          "option": "STR+DEX",
+          "stage": 4
+        },
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 6
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "face": {
+      "id": 1012632,
+      "current_star_force": 23,
+      "laddering": {
+        "start_star": 23,
+        "minimum_flame_score": 0,
+        "minimum_potential_score": 0,
+        "second_copy": {
+          "current_star_force": 0,
+          "current_flames": [],
+          "current_potential": [
+            {
+              "effect": "STR_PCT",
+              "value": "13"
+            },
+            {
+              "effect": "STR_PCT",
+              "value": "10"
+            },
+            {
+              "effect": "STR_PCT",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "replacement_cost_mesos": 0,
+      "mode_by_star": {
+        "18": 4,
+        "19": 4,
+        "20": 4,
+        "21": 4
+      },
+      "safeguard_by_star": {
+        "15": true,
+        "16": true,
+        "17": true
+      },
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR",
+          "stage": 6
+        },
+        {
+          "option": "STR+DEX",
+          "stage": 5
+        },
+        {
+          "option": "STR+INT",
+          "stage": 4
+        },
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 6
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "eye": {
+      "id": 1022278,
+      "current_star_force": 24,
+      "laddering": {
+        "start_star": 23,
+        "minimum_flame_score": 0,
+        "minimum_potential_score": 0,
+        "second_copy": null
+      },
+      "replacement_cost_mesos": 0,
+      "mode_by_star": {
+        "18": 4,
+        "19": 4,
+        "20": 4,
+        "21": 4
+      },
+      "safeguard_by_star": {
+        "15": true,
+        "16": true,
+        "17": true
+      },
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR",
+          "stage": 5
+        },
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 6
+        },
+        {
+          "option": "STR+INT",
+          "stage": 6
+        },
+        {
+          "option": "STR+LUK",
+          "stage": 5
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "badge": {
+      "id": 1182285,
+      "current_star_force": 0,
+      "replacement_cost_mesos": 0,
+      "current_potential": [],
+      "current_flames": [],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "ring-1": {
+      "id": 1113075,
+      "current_star_force": 25,
+      "replacement_cost_mesos": 0,
+      "max_star_force": 25,
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "12"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "9"
+        },
+        {
+          "effect": "ALL_STAT_PCT",
+          "value": "9"
+        }
+      ],
+      "current_flames": [],
+      "current_flame_type": "black",
+      "current_boss_equipment": false
+    },
+    "secondary": {
+      "id": 1099023,
+      "current_star_force": 25,
+      "replacement_cost_mesos": 1000000000,
+      "current_potential": [
+        {
+          "effect": "ATT_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "ATT_PCT",
+          "value": "10"
+        },
+        {
+          "effect": "ATT_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [],
+      "current_flame_type": "black",
+      "current_boss_equipment": false
+    },
+    "top": {
+      "id": 1042433,
+      "current_star_force": 24,
+      "laddering": {
+        "start_star": 24,
+        "minimum_flame_score": 0,
+        "minimum_potential_score": 0,
+        "second_copy": {
+          "current_star_force": 19,
+          "current_flames": [
+            {
+              "option": "STR",
+              "stage": 6
+            },
+            {
+              "option": "STR+DEX",
+              "stage": 6
+            },
+            {
+              "option": "DEX+INT",
+              "stage": 5
+            },
+            {
+              "option": "ALL_STAT_PCT",
+              "stage": 6
+            }
+          ],
+          "current_potential": [
+            {
+              "effect": "STR_PCT",
+              "value": "13"
+            },
+            {
+              "effect": "STR_PCT",
+              "value": "13"
+            },
+            {
+              "effect": "ALL_STAT_PCT",
+              "value": "7"
+            }
+          ]
+        }
+      },
+      "replacement_cost_mesos": 0,
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "ALL_STAT_PCT",
+          "value": "7"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR",
+          "stage": 5
+        },
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 6
+        },
+        {
+          "option": "STR+INT",
+          "stage": 6
+        },
+        {
+          "option": "STR+LUK",
+          "stage": 5
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "bottom": {
+      "id": 1062285,
+      "current_star_force": 25,
+      "laddering": {
+        "start_star": 25,
+        "minimum_flame_score": 0,
+        "minimum_potential_score": 0,
+        "second_copy": null
+      },
+      "replacement_cost_mesos": 0,
+      "current_potential": [
+        {
+          "effect": "ALL_STAT_PCT",
+          "value": "10"
+        },
+        {
+          "effect": "ALL_STAT_PCT",
+          "value": "10"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR",
+          "stage": 6
+        },
+        {
+          "option": "STR+INT",
+          "stage": 4
+        },
+        {
+          "option": "STR+LUK",
+          "stage": 6
+        },
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 6
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "shoes": {
+      "id": 1073629,
+      "current_star_force": 23,
+      "laddering": {
+        "start_star": 23,
+        "minimum_flame_score": 0,
+        "minimum_potential_score": 0,
+        "second_copy": {
+          "current_star_force": 17,
+          "current_flames": [
+            {
+              "option": "STR",
+              "stage": 6
+            },
+            {
+              "option": "STR+DEX",
+              "stage": 5
+            },
+            {
+              "option": "STR+INT",
+              "stage": 5
+            },
+            {
+              "option": "ALL_STAT_PCT",
+              "stage": 5
+            }
+          ],
+          "current_potential": [
+            {
+              "effect": "STR_PCT",
+              "value": "13"
+            },
+            {
+              "effect": "STR_PCT",
+              "value": "13"
+            },
+            {
+              "effect": "STR_PCT",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "replacement_cost_mesos": 0,
+      "mode_by_star": {
+        "20": 4,
+        "21": 4
+      },
+      "safeguard_by_star": {
+        "15": true,
+        "16": true,
+        "17": true
+      },
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR",
+          "stage": 5
+        },
+        {
+          "option": "STR+DEX",
+          "stage": 6
+        },
+        {
+          "option": "STR+INT",
+          "stage": 7
+        },
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 5
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "gloves": {
+      "id": 1082760,
+      "current_star_force": 22,
+      "replacement_cost_mesos": 0,
+      "mode_by_star": {
+        "20": 4,
+        "21": 4
+      },
+      "safeguard_by_star": {
+        "15": true,
+        "16": true,
+        "17": true
+      },
+      "current_potential": [
+        {
+          "effect": "CRIT_DAMAGE_PCT",
+          "value": "8"
+        },
+        {
+          "effect": "CRIT_DAMAGE_PCT",
+          "value": "8"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR",
+          "stage": 5
+        },
+        {
+          "option": "STR+INT",
+          "stage": 6
+        },
+        {
+          "option": "STR+LUK",
+          "stage": 6
+        },
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 5
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "ring-2": {
+      "id": 1113341,
+      "current_star_force": 23,
+      "replacement_cost_mesos": 0,
+      "mode_by_star": {
+        "18": 4,
+        "19": 4,
+        "20": 4,
+        "21": 4
+      },
+      "safeguard_by_star": {
+        "15": true,
+        "16": true,
+        "17": true
+      },
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "ring-3": {
+      "id": 1113306,
+      "current_star_force": 24,
+      "laddering": {
+        "start_star": 24,
+        "minimum_flame_score": 0,
+        "minimum_potential_score": 0,
+        "second_copy": {
+          "current_star_force": 19,
+          "current_flames": [],
+          "current_potential": [
+            {
+              "effect": "STR_PCT",
+              "value": "13"
+            },
+            {
+              "effect": "ALL_STAT_PCT",
+              "value": "10"
+            },
+            {
+              "effect": "STR_PCT",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "replacement_cost_mesos": 0,
+      "mode_by_star": {
+        "18": 4,
+        "19": 4,
+        "20": 4,
+        "21": 4
+      },
+      "safeguard_by_star": {
+        "15": true,
+        "16": true,
+        "17": true
+      },
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        }
+      ],
+      "current_flames": [],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "pendant-1": {
+      "id": 1122430,
+      "current_star_force": 24,
+      "laddering": {
+        "start_star": 24,
+        "minimum_flame_score": 0,
+        "minimum_potential_score": 0,
+        "second_copy": null
+      },
+      "replacement_cost_mesos": 0,
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR+LUK",
+          "stage": 5
+        },
+        {
+          "option": "STR",
+          "stage": 6
+        },
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 5
+        },
+        {
+          "option": "STR+DEX",
+          "stage": 6
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "pendant-2": {
+      "id": 1122447,
+      "current_star_force": 23,
+      "replacement_cost_mesos": 0,
+      "mode_by_star": {
+        "18": 4,
+        "19": 4,
+        "20": 4,
+        "21": 4
+      },
+      "safeguard_by_star": {
+        "15": true,
+        "16": true,
+        "17": true
+      },
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR",
+          "stage": 5
+        },
+        {
+          "option": "STR+DEX",
+          "stage": 5
+        },
+        {
+          "option": "STR+LUK",
+          "stage": 5
+        },
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 6
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "weapon": {
+      "id": 1312226,
+      "current_star_force": 22,
+      "replacement_cost_mesos": 0,
+      "current_potential": [
+        {
+          "effect": "ATT_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "BOSS_DAMAGE_PCT",
+          "value": "35"
+        },
+        {
+          "effect": "ATT_PCT",
+          "value": "13"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR",
+          "stage": 6
+        },
+        {
+          "option": "STR+INT",
+          "stage": 6
+        },
+        {
+          "option": "BOSS_DAMAGE_PCT",
+          "stage": 5
+        },
+        {
+          "option": "ATT",
+          "stage": 7
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "belt": {
+      "id": 1132308,
+      "current_star_force": 23,
+      "laddering": {
+        "start_star": 23,
+        "minimum_flame_score": 0,
+        "minimum_potential_score": 0,
+        "second_copy": null
+      },
+      "replacement_cost_mesos": 0,
+      "mode_by_star": {
+        "18": 4,
+        "19": 4,
+        "20": 4,
+        "21": 4
+      },
+      "safeguard_by_star": {
+        "15": true,
+        "16": true,
+        "17": true
+      },
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR",
+          "stage": 6
+        },
+        {
+          "option": "STR+LUK",
+          "stage": 5
+        },
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 6
+        },
+        {
+          "option": "STR+INT",
+          "stage": 5
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "pocket": {
+      "id": 1162080,
+      "current_star_force": 0,
+      "replacement_cost_mesos": 0,
+      "mode_by_star": {
+        "18": 4
+      },
+      "current_potential": [],
+      "current_flames": [
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 5
+        },
+        {
+          "option": "STR",
+          "stage": 6
+        },
+        {
+          "option": "STR+DEX",
+          "stage": 6
+        },
+        {
+          "option": "STR+LUK",
+          "stage": 5
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "shoulder": {
+      "id": 1152212,
+      "current_star_force": 24,
+      "laddering": {
+        "start_star": 24,
+        "minimum_flame_score": 0,
+        "minimum_potential_score": 0,
+        "second_copy": {
+          "current_star_force": 19,
+          "current_flames": [],
+          "current_potential": [
+            {
+              "effect": "STR_PCT",
+              "value": "13"
+            },
+            {
+              "effect": "STR_PCT",
+              "value": "13"
+            },
+            {
+              "effect": "STR_PCT",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "replacement_cost_mesos": 0,
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        }
+      ],
+      "current_flames": [],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "earring": {
+      "id": 1032316,
+      "current_star_force": 23,
+      "laddering": {
+        "start_star": 23,
+        "minimum_flame_score": 0,
+        "minimum_potential_score": 0,
+        "second_copy": null
+      },
+      "replacement_cost_mesos": 0,
+      "mode_by_star": {
+        "18": 4,
+        "19": 4,
+        "20": 4,
+        "21": 4
+      },
+      "safeguard_by_star": {
+        "15": true,
+        "16": true,
+        "17": true
+      },
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "ALL_STAT_PCT",
+          "value": "10"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR",
+          "stage": 6
+        },
+        {
+          "option": "STR+DEX",
+          "stage": 5
+        },
+        {
+          "option": "STR+LUK",
+          "stage": 5
+        },
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 6
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "cape": {
+      "id": 1103433,
+      "current_star_force": 23,
+      "laddering": {
+        "start_star": 23,
+        "minimum_flame_score": 0,
+        "minimum_potential_score": 0,
+        "second_copy": {
+          "current_star_force": 0,
+          "current_flames": [
+            {
+              "option": "STR",
+              "stage": 6
+            },
+            {
+              "option": "STR+INT",
+              "stage": 6
+            },
+            {
+              "option": "ALL_STAT_PCT",
+              "stage": 6
+            },
+            {
+              "option": "MAX_MP",
+              "stage": 6
+            }
+          ],
+          "current_potential": [
+            {
+              "effect": "STR_PCT",
+              "value": "13"
+            },
+            {
+              "effect": "STR_PCT",
+              "value": "10"
+            },
+            {
+              "effect": "ALL_STAT_PCT",
+              "value": "10"
+            }
+          ]
+        },
+        "transfer": null
+      },
+      "replacement_cost_mesos": 0,
+      "current_potential": [
+        {
+          "effect": "ALL_STAT_PCT",
+          "value": "10"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [
+        {
+          "option": "STR",
+          "stage": 6
+        },
+        {
+          "option": "STR+DEX",
+          "stage": 5
+        },
+        {
+          "option": "STR+INT",
+          "stage": 5
+        },
+        {
+          "option": "ALL_STAT_PCT",
+          "stage": 5
+        }
+      ],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    },
+    "heart": {
+      "id": 1672095,
+      "current_star_force": 23,
+      "replacement_cost_mesos": 0,
+      "max_star_force": 25,
+      "mode_by_star": {
+        "18": 4,
+        "19": 4,
+        "20": 4,
+        "21": 4
+      },
+      "safeguard_by_star": {
+        "15": true,
+        "16": true,
+        "17": true
+      },
+      "current_potential": [
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "STR_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [],
+      "current_flame_type": "black",
+      "current_boss_equipment": false
+    },
+    "emblem": {
+      "id": 1190555,
+      "current_star_force": 0,
+      "replacement_cost_mesos": 0,
+      "current_potential": [
+        {
+          "effect": "ATT_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "ATT_PCT",
+          "value": "13"
+        },
+        {
+          "effect": "ATT_PCT",
+          "value": "10"
+        }
+      ],
+      "current_flames": [],
+      "current_flame_type": "black",
+      "current_boss_equipment": true
+    }
+  },
+  "score_weights": {
+    "flame": {
+      "all_stat_pct_value": 13.06,
+      "secondary_stat_value": 0.104,
+      "attack_value": 2.51,
+      "boss_damage_pct_value": 10.9
+    },
+    "potential": {
+      "base_stat_pct_value": 11.39,
+      "attack_pct_value": 46.89,
+      "crit_damage_pct_value": 38.79
+    }
+  }
+}

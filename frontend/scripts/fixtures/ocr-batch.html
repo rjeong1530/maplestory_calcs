@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Local batch OCR regression</title></head>
+<body><input id="screenshot" type="file" multiple><script type="module">
+import { createBatchSession } from '/src/ocr/batchSession.js'
+import { createScreenshotSession } from '/src/ocr/screenshotSession.js'
+import { importEquipment } from '/src/data/equipmentSave.js'
+const NativeWorker = window.Worker
+const stats = { workers: 0, activeWorkers: 0, peakWorkers: 0, decoded: 0, peakDecoded: 0 }
+window.Worker = class extends NativeWorker {
+  constructor(...args) { super(...args); stats.workers++; stats.activeWorkers++; stats.peakWorkers = Math.max(stats.peakWorkers, stats.activeWorkers) }
+  terminate() { if (!this.stopped) { this.stopped = true; stats.activeWorkers-- } return super.terminate() }
+}
+let queue
+const snapshot = () => queue.snapshot().map(row => ({ id: row.id, file: row.name, status: row.status, slot: row.slot,
+  confirmed: row.confirmed, reviewBytes: row.reviewBytes,
+  fields: row.candidate && Object.fromEntries(Object.entries(row.candidate.fields).map(([key, field]) => [key, {
+    status: field.status, reason: field.reason, value: key === 'equipment' ? field.value && { id: field.value.id, slot: field.value.slot } : field.value,
+  }])), retries: row.candidate?.retries.length }))
+window.startBatch = async equipmentClass => {
+  queue = createBatchSession({ equipmentClass, createSource: () => {
+    const source = createScreenshotSession(); let loaded = false
+    const release = () => { if (loaded) { stats.decoded--; loaded = false } }
+    return { get closed() { return source.closed }, get revision() { return source.revision }, get signal() { return source.signal },
+      get dimensions() { return source.dimensions },
+      async load(file) { const size = await source.load(file); loaded = true; stats.decoded++; stats.peakDecoded = Math.max(stats.peakDecoded, stats.decoded); return size },
+      process: (...args) => source.process(...args), drawPreview: (...args) => source.drawPreview(...args),
+      releaseImage() { source.releaseImage(); release() }, close() { source.close(); release() } }
+  } })
+  const files = Array.from(document.querySelector('input').files)
+  const admission = await queue.add(files)
+  const duplicate = await queue.add([files[0]])
+  const started = performance.now()
+  await queue.process()
+  return { admission, duplicate, elapsedMs: performance.now() - started, rows: snapshot(), stats }
+}
+window.assignBatch = async selections => {
+  for (const { file, slot } of selections) {
+    const row = queue.snapshot().find(row => row.name === file)
+    if (row.candidate.fields.equipment.value) throw new Error('Only ambiguous positions should need assignment.')
+    await queue.destination(row.id, slot)
+  }
+  return snapshot()
+}
+window.finishBatch = async profile => {
+  const ids = queue.snapshot().map(row => row.id)
+  await queue.confirm(ids, profile)
+  if (!queue.snapshot().every(row => row.confirmed)) throw new Error('Bulk confirmation incomplete.')
+  const text = await queue.apply(profile)
+  importEquipment(text)
+  const rows = snapshot()
+  queue.close()
+  return { text, rows, stats, remaining: queue.snapshot().length }
+}
+window.tryUnassigned = async profile => {
+  try { await queue.confirm(queue.snapshot().map(row => row.id), profile); return false } catch { return true }
+}
+</script></body></html>

@@ -12,6 +12,17 @@ dist
 dist-ssr
 *.local
 
+# Generated local OCR diagnostics and benchmark runs
+/tests/fixtures/ocr/screenshots/OCR_RESULTS.txt
+/tests/fixtures/ocr/benchmark-*.json
+
+# Keep reviewed baselines: the batch regression reads benchmark-after.json.
+!/tests/fixtures/ocr/benchmark-before.json
+!/tests/fixtures/ocr/benchmark-after.json
+
+# Screenshots, corrected equipment export, mapping, option fixtures and test
+# sources remain versioned. Browser profiles/builds are created in OS temp.
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

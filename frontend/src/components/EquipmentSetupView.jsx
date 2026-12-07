@@ -8,7 +8,7 @@ import EquipmentIcon from './EquipmentIcon'
 import { EQUIPMENT_GROUPS, equipmentGroup } from '../data/equipmentGroups'
 import EquipmentDetails from './EquipmentDetails'
 
-export default function EquipmentSetupView({ equipmentClass, mapleClasses, onMapleClassChange, equipment, onActivate, onSelect, onRemove, onOpenStats, dirty, onSave, onDiscard, saveError, saveConfirmed, slots, pickerSlot, fileInput, importing, transferError, transferMessage, setPreferredFamily, family, jobClasses, busy, type, choices, selected, downloadEquipment, uploadEquipment }) {
+export default function EquipmentSetupView({ equipmentClass, mapleClasses, onMapleClassChange, equipment, onActivate, onSelect, onRemove, onOpenStats, dirty, onSave, onDiscard, saveError, saveConfirmed, slots, pickerSlot, fileInput, importing, transferError, transferMessage, setPreferredFamily, family, jobClasses, busy, type, choices, selected, downloadEquipment, uploadEquipment, onScreenshot, screenshotButton }) {
  const { entrance, transition } = useWorkshopMotion()
  return <section className="equipment-window equipment-setup workshop-equipment" aria-label="Equipment selector">
  <ContentCard className="equipment-build-toolbar">
@@ -17,6 +17,7 @@ export default function EquipmentSetupView({ equipmentClass, mapleClasses, onMap
         [&_.equipment-transfer-actions]:justify-end [&_.equipment-transfer-actions]:mb-2 [&_p]:mb-0" role="group" aria-label="Import or export equipment">
           <div className="equipment-transfer-actions flex flex-wrap gap-2">
             <button type="button" disabled={busy} onClick={downloadEquipment}>Export JSON</button>
+            <button type="button" ref={screenshotButton} disabled={busy} onClick={onScreenshot}>Import Screenshot</button>
             <button type="button" disabled={busy} aria-describedby="equipment-import-help"
               onClick={() => fileInput.current?.click()}>
               <LoadingButtonContent busy={importing} label="Importing…">Import JSON</LoadingButtonContent>

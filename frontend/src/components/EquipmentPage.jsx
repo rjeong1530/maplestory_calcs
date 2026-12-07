@@ -8,7 +8,7 @@ import './equipment-workshop.css'
 const EquipmentWindow = equipmentSetup.Component
 const EquipmentStats = equipmentStats.Component
 
-export default function EquipmentPage({ planner, busy, onOpenApproaches }) {
+export default function EquipmentPage({ planner, busy, onOpenApproaches, active = true }) {
   const { equipment, setupEquipment, setupClass, setupDirty, saveEquipmentSetup, discardEquipmentSetup,
     activeSlot, setActiveSlot, selectEquipment,
     removeEquipment, updateEquipmentClass, importEquipmentJson, exportEquipmentJson } = planner
@@ -51,7 +51,7 @@ export default function EquipmentPage({ planner, busy, onOpenApproaches }) {
       <div className="min-w-0">
         <div id="equipment-setup-view" hidden={view !== 'setup'}>
           <DeferredPage active={view === 'setup'} loadingVariant="equipment">
-            <EquipmentWindow equipmentClass={setupClass}
+            <EquipmentWindow equipmentClass={setupClass} active={active && view === 'setup'}
               mapleClasses={Object.keys(CLASS_STATS).sort()}
               onMapleClassChange={updateEquipmentClass} equipment={setupEquipment}
               activeSlot={activeSlot} onActivate={setActiveSlot}

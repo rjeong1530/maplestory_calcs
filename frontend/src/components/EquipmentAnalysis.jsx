@@ -10,7 +10,7 @@ import { isAstraSecondary } from '../data/laddering'
 
 const emptyPotentialLine = () => ({ effect: '', value: '' })
 
-export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, onOpenApproaches, secondCopy = false }) {
+export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, onOpenApproaches, secondCopy = false, reviewOptions, potentialReadOnly = false }) {
   const [itemOptions, setItemOptions] = useState(null)
   const [optionsError, setOptionsError] = useState('')
   const [bossEquipment, setBossEquipment] = useState(
@@ -26,7 +26,7 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
     item.config.equipment_level, item.config.equipment_type, potentialType, supportsFlames,
     bossEquipment, item.config.base_weapon_offense,
   ])
-  const availableOptions = itemOptions?.key === optionsKey ? itemOptions.data : null
+  const availableOptions = reviewOptions !== undefined ? reviewOptions : itemOptions?.key === optionsKey ? itemOptions.data : null
   const potentialLines = item.currentPotential || []
   const flameLines = item.currentFlames || []
   const potentialValuesByLine = availableOptions?.potential.values_by_line || []
@@ -43,6 +43,7 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
     .flatMap(option => flameValues.filter(row => row.option === option))
 
   useEffect(() => {
+    if (reviewOptions !== undefined) return
     const controller = new AbortController()
     const params = new URLSearchParams({
       level: String(item.config.equipment_level),
@@ -71,7 +72,7 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
       controller.abort()
     }
   }, [item.config.equipment_level, item.config.equipment_type, potentialType,
-    supportsFlames, bossEquipment, item.config.base_weapon_offense, offenseStat, optionsKey])
+    supportsFlames, bossEquipment, item.config.base_weapon_offense, offenseStat, optionsKey, reviewOptions])
 
   function updatePotential(index, patch) {
     const lines = Array.from({ length: 3 }, (_, lineIndex) =>
@@ -178,7 +179,7 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
                         <span className="potential-line-number">Line {index + 1}</span>
                         <label className="potential-effect-control">
                           <span className="sr-only">Potential effect for line {index + 1}</span>
-                          <select value={line.effect} onChange={event => updatePotential(index, {
+                          <select disabled={potentialReadOnly} value={line.effect} onChange={event => updatePotential(index, {
                             effect: event.target.value, value: '',
                           })}>
                             <option value="">Empty</option>
@@ -191,7 +192,7 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
                         </label>
                         <label className="potential-value-control">
                           <span className="sr-only">Potential value for line {index + 1}</span>
-                          <select value={lineValue} disabled={!line.effect}
+                          <select value={lineValue} disabled={potentialReadOnly || !line.effect}
                             onChange={event => updatePotential(index, { value: event.target.value })}>
                             <option value="">Select</option>
                             {values.map(value => (

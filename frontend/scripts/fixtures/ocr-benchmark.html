@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Local OCR benchmark</title></head>
+<body><input type="file" id="screenshot"><script type="module">
+import { createScreenshotSession } from '/src/ocr/screenshotSession.js'
+import { createRecognitionPipeline } from '/src/ocr/recognitionPipeline.js'
+import { tooltipPreprocessing } from '/src/ocr/preprocess.js'
+import { mergeRecognitionDraft } from '/src/ocr/importDraft.js'
+import { importEquipment, exportEquipment } from '/src/data/equipmentSave.js'
+// Expected enhancements never enter recognize(), option requests, or corrections.
+window.recognizeFile = async (context, settings) => {
+  const source = createScreenshotSession(), pipeline = createRecognitionPipeline()
+  try {
+    const dimensions = await source.load(document.querySelector('input').files[0])
+    settings ??= { preprocessing: tooltipPreprocessing(dimensions.width, dimensions.height), reviewOptions: true }
+    const start = performance.now()
+    const candidate = await pipeline.recognize({ source, ...context }, settings)
+    const elapsedMs = performance.now() - start
+    const fields = Object.fromEntries(Object.entries(candidate.fields).map(([key, field]) => [key, {
+      status: field.status, reason: field.reason, value: key === 'equipment' ? field.value && { id: field.value.id, slot: field.value.slot } : field.value,
+      lines: field.details.lines?.map(({ status, reason, option, stage, effect, value, position }) => ({ status, reason, option, stage, effect, value, position })),
+    }]))
+    let imported = null
+    if (candidate.fields.equipment.value) {
+      const accepted = await pipeline.accept(candidate)
+      // Exercise the real importer against a clean profile; no expected roll can fill a missing result.
+      const draft = mergeRecognitionDraft(exportEquipment({}, context.equipmentClass), accepted)
+      const item = importEquipment(draft).equipment[accepted.equipment.slot]
+      imported = { id: item.id, updates: Object.fromEntries(Object.keys(accepted.updates).map(key => [key, item[key]])) }
+      if (JSON.stringify(imported.updates) !== JSON.stringify(accepted.updates)) throw new Error('Importer changed accepted OCR values.')
+    }
+    return { fields, imported, elapsedMs, retries: candidate.retries.map(({ decision, request }) => ({ decision, kind: request.kind })) }
+  } finally { pipeline.close(); source.close(); document.querySelector('input').value = '' }
+}
+window.closeOcr = () => {}
+</script></body></html>
+
+
+
