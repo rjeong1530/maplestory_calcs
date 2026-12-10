@@ -8,6 +8,7 @@ import { createServer } from 'vite'
 import assert from 'node:assert/strict'
 import { importEquipment } from '../src/data/equipmentSave.js'
 import { compareRecognition, summarizeRecognition } from '../tests/fixtures/ocr/comparison.js'
+import { performanceMonitor } from './ocr-performance.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const directory = join(root, 'tests/fixtures/ocr/screenshots')
@@ -21,14 +22,14 @@ const label = process.argv[2] ?? 'current'
 if (!/^[a-z0-9-]+$/i.test(label)) throw new Error('Invalid report label')
 const settings = JSON.parse(process.env.OCR_SETTINGS ?? 'null')
 const results = []
-let server, browser, socket
+let server, browser, socket, monitor
 const commands = new Map()
 try {
   server = await createServer({ root, configFile: join(root, 'vite.config.js'), logLevel: 'error', server: { host: '127.0.0.1', port: 0, open: false } })
   await server.listen()
   const profile = join(temporary, 'profile')
   browser = spawn(process.env.CHROME_BINARY || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'google-chrome'),
-    ['--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'],
+    ['--headless=new', '--enable-precise-memory-info', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'],
     { windowsHide: true, stdio: 'ignore' })
   let port, launchError
   browser.on('error', error => { launchError = error })
@@ -44,20 +45,23 @@ try {
   let sequence = 0
   socket.onmessage = event => {
     const message = JSON.parse(event.data), task = commands.get(message.id)
+    monitor?.dispatch(message)
     if (!task) return
     commands.delete(message.id); clearTimeout(task.timer)
     if (message.error) task.reject(new Error(message.error.message)); else task.resolve(message.result)
   }
-  const command = (method, params = {}) => new Promise((resolve, reject) => {
+  const command = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
     const id = ++sequence
     commands.set(id, { resolve, reject, timer: setTimeout(() => { commands.delete(id); reject(new Error(`Timeout: ${method}`)) }, 100000) })
-    socket.send(JSON.stringify({ id, method, params }))
+    socket.send(JSON.stringify({ id, method, params, sessionId }))
   })
   const evaluate = async expression => {
     const result = await command('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text)
     return result.result.value
   }
+  monitor = await performanceMonitor(command, port)
+  await monitor.start()
   await command('Page.navigate', { url: `http://127.0.0.1:${server.httpServer.address().port}/scripts/fixtures/ocr-benchmark.html` })
   for (let i = 0; i < 100 && !await evaluate('!!window.recognizeFile'); i++) await sleep(50)
   const { root: document } = await command('DOM.getDocument')
@@ -73,10 +77,12 @@ try {
     results.push({ file: fixture.file, ...compareRecognition(actual, expected, fixture), actual })
     console.log(fixture.file + ': ' + JSON.stringify(results.at(-1).comparison))
   }
-  const report = { label, settings, fixtureType: 'development', summary: summarizeRecognition(results), results }
+  const performance = await evaluate('window.ocrPerformance()')
+  const browserPerformance = await monitor.finish(); monitor = null
+  const report = { label, settings, fixtureType: 'development', summary: summarizeRecognition(results), results, performance, browserPerformance }
   await writeFile(join(directory, '../benchmark-' + label + '.json'), JSON.stringify(report, null, 2) + '\n')
   console.log(JSON.stringify(report.summary))
-  if (label === 'after' && !process.env.OCR_FILES && settings === null) {
+  if (!process.env.OCR_FILES && settings === null) {
     for (const row of results) {
       assert.equal(row.actual.imported?.id, equipmentProfile.equipment[mapping.fixtures.find(f => f.file === row.file).slot].id, row.file)
       assert.ok(row.actual.retries.length <= 2, 'Retry bound')
@@ -87,6 +93,7 @@ try {
   }
 
 } finally {
+  await monitor?.finish()
   for (const task of commands.values()) clearTimeout(task.timer)
   socket?.close()
   if (browser && browser.exitCode === null) { const stopped = new Promise(resolve => browser.once('exit', resolve)); browser.kill(); await stopped }

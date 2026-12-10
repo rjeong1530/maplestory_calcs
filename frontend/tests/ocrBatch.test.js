@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createBatchSession, BATCH_LIMITS } from '../src/ocr/batchSession.js'
 import { createScreenshotSession } from '../src/ocr/screenshotSession.js'
+import { createRecognitionPipeline } from '../src/ocr/recognitionPipeline.js'
+import { applyImportChanges } from '../src/ocr/importChanges.js'
 import { mergeRecognitionDrafts } from '../src/ocr/importDraft.js'
 import { equipmentChoices } from '../src/data/flameEquipment.js'
 import { exportEquipment, importEquipment } from '../src/data/equipmentSave.js'
@@ -170,6 +172,56 @@ test('unsupported items are rejected and mutating a snapshot cannot bypass confi
   await queue.process([good.id]); assert.equal(queue.snapshot().find(row => row.id === good.id).confirmed, false)
 })
 
+test('retained canonical options survive cache eviction without skipping corrected-field validation', async t => {
+  let cache
+  const { queue, stats } = harness(t, { overrides: { createPipeline(options) {
+    cache = options.sharedOptions
+    return createRecognitionPipeline(options)
+  } } })
+  await queue.add([file('valid.png')]); await queue.process()
+  const id = queue.snapshot()[0].id, requests = stats.requests
+  cache.clear()
+  await queue.edit(id, { currentStarForce: 99 })
+  assert.notEqual(queue.snapshot()[0].candidate.fields.starForce.status, 'accepted')
+  await queue.edit(id, { currentStarForce: 21 })
+  cache.clear(); await queue.confirm([id], empty)
+  cache.clear(); const imported = importEquipment(await queue.apply(empty))
+  assert.equal(imported.equipment.hat.currentStarForce, 21)
+  assert.equal(stats.requests, requests)
+})
+
+test('cached bulk confirmation yields to cancellation before committing approvals', async t => {
+  const { queue } = harness(t)
+  await queue.add([file('valid.png')]); await queue.process()
+  const id = queue.snapshot()[0].id
+  const confirming = queue.confirm([id], empty)
+  queue.cancel()
+  await assert.rejects(confirming, { name: 'AbortError' })
+  assert.equal(queue.snapshot()[0].confirmed, false)
+  await assert.rejects(queue.apply(empty), /Choose distinct/)
+})
+
+test('immutable presentation snapshots reuse detached evidence and refresh after validation', async t => {
+  const { queue } = harness(t)
+  await queue.add([file('valid.png')]); await queue.process()
+  const first = queue.snapshot({ immutable: true })[0]
+  const again = queue.snapshot({ immutable: true })[0]
+  assert.equal(first.candidate, again.candidate)
+  assert.equal(first.snapshots, again.snapshots)
+  assert.throws(() => { first.candidate.updates.currentStarForce = 99 }, TypeError)
+  first.fields.length = 0
+  assert.equal(queue.snapshot({ immutable: true })[0].fields.length, 3)
+  const mutable = queue.snapshot()[0]
+  mutable.candidate.updates.currentStarForce = 99
+  assert.equal(again.candidate.updates.currentStarForce, 25)
+  await queue.edit(first.id, { currentStarForce: 21 })
+  const edited = queue.snapshot({ immutable: true })[0]
+  assert.notEqual(edited.candidate, first.candidate)
+  assert.equal(edited.candidate.fields.starForce.value, 21)
+  assert.equal(first.candidate.fields.starForce.value, 25)
+  queue.close(); assert.deepEqual(queue.snapshot({ immutable: true }), [])
+})
+
 test('atomic merge rejects fixed slots, class-ineligible equipment, and overall/bottom conflicts', () => {
   const overall = equipmentChoices('top', 'Hero').find(item => item.overall)
   const bottom = equipmentChoices('bottom', 'Hero')[0]
@@ -187,4 +239,49 @@ test('releaseImage frees pixels without invalidating review, reload and close st
   assert.equal(source.revision, revision); assert.equal(signal.aborted, false)
   await source.load({}); assert.ok(source.revision > revision); assert.equal(signal.aborted, true)
   source.close(); assert.equal(closes, 2)
+})
+
+
+test('batch summaries reuse validation snapshots, release pixels and revalidate Back edits without OCR', async t => {
+  const { queue, stats } = harness(t)
+  await queue.add([file('summary.png')]); await queue.process()
+  const id = queue.snapshot()[0].id
+  await queue.confirm([id], empty)
+  const calls = stats.calls, requests = stats.requests
+  const summary = await queue.prepareSummary(empty)
+  assert.ok(Object.isFrozen(summary.entries[0].accepted.updates))
+  assert.equal(stats.live, 0)
+  assert.equal(importEquipment(empty).equipment.hat, undefined)
+  assert.equal(importEquipment(applyImportChanges(summary, empty, [id])).equipment.hat.currentStarForce, 25)
+  await queue.edit(id, { currentStarForce: 21 })
+  await queue.confirm([id], empty)
+  const corrected = await queue.prepareSummary(empty)
+  assert.equal(importEquipment(applyImportChanges(corrected, empty, [id])).equipment.hat.currentStarForce, 21)
+  assert.equal(summary.entries[0].accepted.updates.currentStarForce, 25)
+  assert.equal(stats.calls, calls); assert.equal(stats.requests, requests)
+  queue.close(); assert.deepEqual(queue.snapshot(), [])
+})
+
+test('cancelling batch summary validation prevents a late summary', async t => {
+  const { queue } = harness(t)
+  await queue.add([file('summary.png')]); await queue.process()
+  await queue.confirm([queue.snapshot()[0].id], empty)
+  const pending = queue.prepareSummary(empty)
+  const rejected = assert.rejects(pending, { name: 'AbortError' })
+  queue.cancel(); await rejected
+  assert.equal(importEquipment(empty).equipment.hat, undefined)
+})
+
+
+test('replacement consent carries into summary only for the draft confirmed by the batch', async t => {
+  const { queue } = harness(t)
+  await queue.add([file('replacement.png')]); await queue.process()
+  const id = queue.snapshot()[0].id
+  const other = equipmentChoices('hat', 'Hero').find(item => item.id !== hat.id)
+  const profile = exportEquipment({ hat: other }, 'Hero')
+  queue.consent(id, { replace: true })
+  await queue.confirm([id], profile)
+  assert.equal((await queue.prepareSummary(profile)).entries[0].replacementConfirmed, true)
+  const changed = exportEquipment({ hat: { ...other, currentStarForce: 1 } }, 'Hero')
+  assert.equal((await queue.prepareSummary(changed)).entries[0].replacementConfirmed, false)
 })

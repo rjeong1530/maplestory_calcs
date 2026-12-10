@@ -1,26 +1,28 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ContentCard } from '../ui/layout'
 import { InputField, PrimaryButton, SecondaryButton, SelectField } from '../ui/controls'
 import EquipmentAnalysis from '../components/EquipmentAnalysis'
 import EquipmentIcon from '../components/EquipmentIcon'
-import { equipmentChoices, EQUIPMENT_SLOTS, FIXED_RING_SLOT } from '../data/flameEquipment'
+import { reviewEquipmentChoices, reviewDestinations } from './reviewEquipment'
 import { CLASS_STATS } from '../data/classStats'
 import { createBatchSession, batchRequirements, BATCH_LIMITS } from './batchSession'
 import { bindOcrLifecycle } from './lifecycle'
 import { SCREENSHOT_ACCEPT } from './screenshot'
+import ReviewChanges, { ImportSteps } from './ReviewChanges'
 
-const slots = EQUIPMENT_SLOTS.filter(slot => slot && slot !== 'android' && slot !== FIXED_RING_SLOT)
 const labels = { starForce: 'Star Force', flames: 'Flames', potential: 'Potential' }
 
 export default function BatchScreenshotImport({ open, active, equipmentClass, equipment, profile, onImport, onClose }) {
+  const choices = useMemo(() => reviewEquipmentChoices(equipmentClass), [equipmentClass])
   const host = useRef(null), canvas = useRef(null), owner = useRef(null), closeRef = useRef(onClose)
   const [rows, setRows] = useState([]), [busy, setBusy] = useState(false), [selected, setSelected] = useState(null)
   const [error, setError] = useState(''), [message, setMessage] = useState(''), [patch, setPatch] = useState({})
+  const [summary, setSummary] = useState(null)
   useEffect(() => { closeRef.current = onClose }, [onClose])
   useEffect(() => {
     let mounted = true
     const queue = createBatchSession({ equipmentClass, onChange: () => {
-      if (mounted) { setRows(queue.snapshot()); setBusy(queue.busy) }
+      if (mounted) { setRows(queue.snapshot({ immutable: true })); setBusy(queue.busy) }
     } })
     owner.current = queue
     host.current.querySelector('h2')?.focus()
@@ -30,6 +32,7 @@ export default function BatchScreenshotImport({ open, active, equipmentClass, eq
   useEffect(() => { if (!open || !active) { owner.current?.close(); closeRef.current() } }, [open, active])
   const row = rows.find(item => item.id === selected)
   const candidate = row?.candidate, match = candidate?.fields.equipment.value
+  const destinations = reviewDestinations(candidate, choices)
   const needs = candidate ? batchRequirements(candidate, row.fields, equipment, row.partialFlames) : null
   const options = row?.snapshots
   const data = options ? { potential: { available: false }, flame_tier_ranges: {}, flame_stages: [], flame_values: [], ...options.flame?.data, ...options.potential?.data } : null
@@ -52,8 +55,11 @@ export default function BatchScreenshotImport({ open, active, equipmentClass, eq
   const dirty = Object.keys(patch).length > 0
   const conflicts = rows.filter(other => other.id !== selected && match && other.candidate?.fields.equipment.value?.slot === match.slot)
   return <section ref={host} aria-label="Batch screenshot import" className="grid gap-4 min-w-0" onKeyDown={event => { if (event.key === 'Escape') close() }}>
-    <ContentCard className="grid gap-4 min-w-0">
+    {summary && <ReviewChanges review={summary} profile={profile} onBack={() => setSummary(null)} onCancel={close}
+      onApply={text => { onImport(text); close() }} />}
+    <div className={summary ? 'hidden' : 'contents'} inert={Boolean(summary)}><ContentCard className="grid gap-4 min-w-0">
       <h2 tabIndex={-1}>Import multiple screenshots</h2>
+      <ImportSteps step={rows.some(entry => entry.status === 'recognizing') ? 1 : rows.some(entry => entry.candidate) ? 2 : 0} />
       <p className="mw-help">Process one image at a time, review each item, then apply confirmed items to the setup preview. Save equips saves the changes.</p>
       <div onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy' }} onDrop={event => {
         event.preventDefault(); if (!busy) receive(Array.from(event.dataTransfer.files))
@@ -67,10 +73,10 @@ export default function BatchScreenshotImport({ open, active, equipmentClass, eq
         {busy && <SecondaryButton onClick={() => owner.current.cancel()}>Cancel processing</SecondaryButton>}
         <SecondaryButton disabled={busy || !rows.length || dirty} onClick={() => void run(queue => queue.confirm(rows.map(entry => entry.id), profile))}>Confirm all screenshots</SecondaryButton>
         <PrimaryButton disabled={busy || dirty || !rows.some(entry => entry.confirmed)} onClick={() => void run(async queue => {
-          const text = await queue.apply(profile)
+          const review = await queue.prepareSummary(profile)
           if (queue.closed) return
-          onImport(text); close()
-        })}>Apply confirmed screenshots</PrimaryButton>
+          setSummary(review)
+        })}>Review Changes</PrimaryButton>
       </div>
       <ul aria-label="Screenshot queue" className="grid gap-2 min-w-0">
         {rows.map(entry => <li key={entry.id} className="grid gap-1 min-w-0">
@@ -92,15 +98,15 @@ export default function BatchScreenshotImport({ open, active, equipmentClass, eq
         <SecondaryButton onClick={() => void run(queue => queue.preview(row.id, canvas.current))}>Show original screenshot</SecondaryButton>
         <canvas ref={canvas} width={0} height={0} aria-label="Batch screenshot preview" className="max-w-full h-auto" />
         {candidate && <>
-          <SelectField label="Batch destination slot" value={row.slot ?? ''} disabled={dirty} onChange={event => {
+          {destinations.length > 1 && <SelectField label="Batch destination slot" value={row.slot ?? ''} disabled={dirty} onChange={event => {
             const slot = event.target.value
             if (slot) void run(queue => queue.destination(row.id, slot))
-          }}><option value="">Choose destination (required for rings and pendants)</option>{slots.map(slot => <option key={slot} value={slot}>{slot}</option>)}</SelectField>
-          <SelectField label="Batch matched equipment" value={match?.id ?? ''} disabled={!row.slot || dirty} onChange={event => {
-            const choice = equipmentChoices(row.slot, equipmentClass).find(entry => entry.id === Number(event.target.value))
-            if (choice) void run(queue => queue.destination(row.id, row.slot, choice))
-          }}><option value="">Choose supported equipment</option>{row.slot && equipmentChoices(row.slot, equipmentClass).map(choice => <option key={choice.id} value={choice.id}>{choice.name}</option>)}</SelectField>
-          {!match && <p role="status">{candidate.fields.equipment.reason}. Choose a destination and supported equipment to continue.</p>}
+          }}><option value="">Choose ring or pendant position</option>{destinations.map(slot => <option key={slot} value={slot}>{slot}</option>)}</SelectField>}
+          <SelectField label="Batch matched equipment" value={match?.id ?? ''} disabled={dirty} onChange={event => {
+            const choice = choices.find(entry => entry.item.id === Number(event.target.value))?.item
+            if (choice) void run(queue => queue.destination(row.id, undefined, choice))
+          }}><option value="">Choose supported equipment</option>{choices.map(({ item: choice }) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}</SelectField>
+          {!match && <p role="status">{candidate.fields.equipment.reason}. {destinations.length ? 'Choose a ring or pendant position to continue.' : 'Choose supported equipment to continue.'}</p>}
           {!!conflicts.length && <p role="alert">Destination conflict: {conflicts.map(other => other.name).join(', ')} also targets {match.slot}. Resolve before confirming these items together.</p>}
           {match && <div className="flex items-center gap-2"><EquipmentIcon item={match.item} /><strong>{match.item.name}</strong></div>}
           {Object.entries(candidate.fields).map(([key, field]) => <div key={key}>
@@ -126,6 +132,6 @@ export default function BatchScreenshotImport({ open, active, equipmentClass, eq
       {message && <p role="status">{message}</p>}
       {error && <p role="alert" className="mw-field-error">{error}</p>}
       <SecondaryButton onClick={close}>Cancel batch import</SecondaryButton>
-    </ContentCard>
+    </ContentCard></div>
   </section>
 }

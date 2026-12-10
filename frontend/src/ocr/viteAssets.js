@@ -2,6 +2,7 @@
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { OCR_ASSET_DIRECTORY } from './assets.js'
 
 const require = createRequire(import.meta.url)
@@ -13,6 +14,8 @@ export function ocrAssetFiles() {
     ['lang/eng.traineddata.gz', join(packageRoot('@tesseract.js-data/eng'), '4.0.0_best_int/eng.traineddata.gz')],
     ['LICENSE-tesseract.txt', join(packageRoot('tesseract.js'), 'LICENSE.md')],
     ['LICENSE-core.txt', join(core, 'LICENSE')],
+    ['worker.min.js.LICENSE.txt', join(packageRoot('tesseract.js'), 'dist/worker.min.js.LICENSE.txt')],
+    ['THIRD_PARTY.txt', fileURLToPath(new URL('./licenses/THIRD_PARTY.txt', import.meta.url))],
   ])
   // Include every core variant; the pinned worker selects SIMD support at runtime.
   for (const variant of ['', '-lstm', '-simd', '-simd-lstm', '-relaxedsimd', '-relaxedsimd-lstm']) {

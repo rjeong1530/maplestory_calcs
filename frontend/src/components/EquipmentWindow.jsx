@@ -77,7 +77,7 @@ export default function EquipmentWindow({
       screenshotButton={screenshotButton} onScreenshot={() => { setScreenshotOpen(true); setTransferError(''); setTransferMessage('') }} />
     {profileError && <p role="alert">{profileError}</p>}
     {screenshotOpen && profile && <Suspense fallback={<p role="status">Loading screenshot import…</p>}>
-      <ScreenshotImport key={`${pickerSlot}:${profile}`} open={screenshotOpen} active={active}
+      <ScreenshotImport key={equipmentClass} open={screenshotOpen} active={active}
         equipmentClass={equipmentClass} equipment={equipment} initialSlot={pickerSlot === 'ring-4' ? 'hat' : pickerSlot}
         profile={profile} onClose={closeScreenshot} onImport={text => {
           onImport(text); setTransferMessage('Screenshot merged into the preview. Save equips applies it; Discard changes leaves saved gear unchanged.')

@@ -3,8 +3,11 @@
 import { createScreenshotSession } from '/src/ocr/screenshotSession.js'
 import { createRecognitionPipeline } from '/src/ocr/recognitionPipeline.js'
 import { tooltipPreprocessing } from '/src/ocr/preprocess.js'
-import { mergeRecognitionDraft } from '/src/ocr/importDraft.js'
+import { createImportReview, importReviewEntry, applyImportChanges } from '/src/ocr/importChanges.js'
 import { importEquipment, exportEquipment } from '/src/data/equipmentSave.js'
+import { installPerformanceProbe } from './ocr-performance.js'
+const probe = installPerformanceProbe()
+window.ocrPerformance = () => probe.read()
 // Expected enhancements never enter recognize(), option requests, or corrections.
 window.recognizeFile = async (context, settings) => {
   const source = createScreenshotSession(), pipeline = createRecognitionPipeline()
@@ -22,15 +25,16 @@ window.recognizeFile = async (context, settings) => {
     if (candidate.fields.equipment.value) {
       const accepted = await pipeline.accept(candidate)
       // Exercise the real importer against a clean profile; no expected roll can fill a missing result.
-      const draft = mergeRecognitionDraft(exportEquipment({}, context.equipmentClass), accepted)
+      const profile = exportEquipment({}, context.equipmentClass)
+      const summary = createImportReview(profile, [importReviewEntry('single', accepted, accepted.candidate)])
+      const draft = applyImportChanges(summary, profile, ['single'])
       const item = importEquipment(draft).equipment[accepted.equipment.slot]
       imported = { id: item.id, updates: Object.fromEntries(Object.keys(accepted.updates).map(key => [key, item[key]])) }
       if (JSON.stringify(imported.updates) !== JSON.stringify(accepted.updates)) throw new Error('Importer changed accepted OCR values.')
     }
-    return { fields, imported, elapsedMs, retries: candidate.retries.map(({ decision, request }) => ({ decision, kind: request.kind })) }
+    return { fields, imported, elapsedMs, dimensions, retries: candidate.retries.map(({ decision, request }) => ({ decision, kind: request.kind })) }
   } finally { pipeline.close(); source.close(); document.querySelector('input').value = '' }
 }
-window.closeOcr = () => {}
 </script></body></html>
 
 

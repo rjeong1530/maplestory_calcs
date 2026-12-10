@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
 import { importEquipment } from '../src/data/equipmentSave.js'
+import { performanceMonitor, buildAssetInventory } from './ocr-performance.mjs'
 
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -16,17 +17,17 @@ const temporary = await mkdtemp(join(tmpdir(), 'maple-screenshot-ocr-'))
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 const mapping = JSON.parse(await readFile(join(directory, '../mapping.json'), 'utf8'))
 const equipmentProfile = importEquipment(await readFile(join(directory, '..', mapping.export), 'utf8'))
-const label = 'batch'
+const label = process.argv[2] ?? 'batch'
 if (!/^[a-z0-9-]+$/i.test(label)) throw new Error('Invalid report label')
 
-let server, browser, socket
+let server, browser, socket, monitor
 const commands = new Map()
 try {
   server = await createServer({ root, configFile: join(root, 'vite.config.js'), logLevel: 'error', server: { host: '127.0.0.1', port: 0, open: false } })
   await server.listen()
   const profile = join(temporary, 'profile')
   browser = spawn(process.env.CHROME_BINARY || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'google-chrome'),
-    ['--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'],
+    ['--headless=new', '--enable-precise-memory-info', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'],
     { windowsHide: true, stdio: 'ignore' })
   let port, launchError
   browser.on('error', error => { launchError = error })
@@ -42,20 +43,23 @@ try {
   let sequence = 0
   socket.onmessage = event => {
     const message = JSON.parse(event.data), task = commands.get(message.id)
+    monitor?.dispatch(message)
     if (!task) return
     commands.delete(message.id); clearTimeout(task.timer)
     if (message.error) task.reject(new Error(message.error.message)); else task.resolve(message.result)
   }
-  const command = (method, params = {}) => new Promise((resolve, reject) => {
+  const command = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
     const id = ++sequence
     commands.set(id, { resolve, reject, timer: setTimeout(() => { commands.delete(id); reject(new Error(`Timeout: ${method}`)) }, 100000) })
-    socket.send(JSON.stringify({ id, method, params }))
+    socket.send(JSON.stringify({ id, method, params, sessionId }))
   })
   const evaluate = async expression => {
     const result = await command('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text)
     return result.result.value
   }
+  monitor = await performanceMonitor(command, port)
+  await monitor.start()
   await command('Page.navigate', { url: `http://127.0.0.1:${server.httpServer.address().port}/scripts/fixtures/ocr-batch.html` })
   for (let i = 0; i < 100 && !await evaluate('!!window.startBatch'); i++) await sleep(50)
   const { root: document } = await command('DOM.getDocument')
@@ -91,6 +95,10 @@ try {
     }
   }
   const finished = await evaluate('window.finishBatch(' + JSON.stringify(profileText) + ')')
+  assert.equal(finished.summaryCounts.recognized, 21)
+  assert.equal(finished.summaryCounts.excluded, 10)
+  assert.equal(finished.apiRequests, 0, 'Summary and application reuse canonical options')
+  assert.deepEqual(finished.summaryUi, { cards: 21, themes: 2, applications: 1, savedExportMatches: true })
   const parsed = importEquipment(finished.text)
   const canonicalItem = item => ({ ...item, currentPotential: item.currentPotential.map(line => ({ ...line, value: Number(line.value) })),
     currentFlames: [...item.currentFlames].sort((a, b) => a.option.localeCompare(b.option)) })
@@ -102,14 +110,39 @@ try {
   assert.equal(finished.stats.activeWorkers, 0)
   assert.equal(finished.stats.decoded, 0)
   assert.equal(finished.remaining, 0)
+  const lifecycle = await evaluate('window.repeatAndCancel(' + JSON.stringify(equipmentProfile.equipmentClass) + ')')
+  assert.equal(lifecycle.activeWorkers, 0)
+  assert.equal(lifecycle.cancellation.result, 'AbortError')
+  assert.equal(lifecycle.cancellation.status, 'cancelled')
+  assert.ok(lifecycle.repeats.every(row => row.status === 'review'))
+  const repeatedBatches = []
+  const rounds = Number(process.env.OCR_LIFECYCLE_ROUNDS ?? 0)
+  assert.ok(Number.isInteger(rounds) && rounds >= 0 && rounds <= 5, 'Lifecycle rounds must be between zero and five.')
+  for (let round = 0; round < rounds; round++) {
+    const repeat = await evaluate('window.repeatFullBatch(' + JSON.stringify(equipmentProfile.equipmentClass) + ')')
+    assert.deepEqual(repeat.rows.map(row => row.fields), result.rows.map(row => row.fields))
+    assert.equal(repeat.stats.activeWorkers, 0); assert.equal(repeat.stats.decoded, 0)
+    assert.equal(repeat.stats.peakWorkers, 1); assert.equal(repeat.stats.peakDecoded, 1)
+    assert.equal(repeat.remaining, 0)
+    repeatedBatches.push({ round: round + 1, stats: repeat.stats, rendererHeapBytes: repeat.rendererHeapBytes })
+    console.log(`Repeated full batch ${round + 1}/${rounds}: fields unchanged; no live worker, decoded image or queue rows.`)
+  }
+  const performance = await evaluate('window.batchPerformance()')
+  const browserPerformance = await monitor.finish(); monitor = null
   const report = { fixtureType: 'development', images: 21, exactSupportedEquipment: 21,
     explicitDestinations: ambiguous.map(({file,slot})=>({file,slot})), elapsedMs: result.elapsedMs,
     resources: finished.stats, reviewBytes: result.rows.reduce((n,row)=>n+row.reviewBytes,0),
-    duplicateDetected: true, unresolvedDestinationsBlocked: true, atomicImportAndSettingsPreserved: true }
-  await writeFile(join(directory, '../benchmark-batch.json'), JSON.stringify(report,null,2)+'\n')
-  console.log(JSON.stringify(report,null,2))
+    duplicateDetected: true, unresolvedDestinationsBlocked: true, atomicImportAndSettingsPreserved: true,
+    performance, browserPerformance, lifecycle, repeatedBatches, rows: assigned,
+    summaryCounts: finished.summaryCounts, summaryUi: finished.summaryUi,
+    confirmationAndApplication: { elapsedMs: finished.elapsedMs, apiRequests: finished.apiRequests },
+    buildAssets: await buildAssetInventory(root) }
+  await writeFile(join(directory, '../benchmark-' + label + '.json'), JSON.stringify(report,null,2)+'\n')
+  console.log(JSON.stringify({ images: report.images, exactSupportedEquipment: report.exactSupportedEquipment, elapsedMs: report.elapsedMs,
+    peakPrivateBytes: browserPerformance.peakPrivateBytes, rendererHeapPeakBytes: performance.rendererHeapPeakBytes, lifecycle }, null, 2))
 
 } finally {
+  await monitor?.finish()
   for (const task of commands.values()) clearTimeout(task.timer)
   socket?.close()
   if (browser && browser.exitCode === null) { const stopped = new Promise(resolve => browser.once('exit', resolve)); browser.kill(); await stopped }

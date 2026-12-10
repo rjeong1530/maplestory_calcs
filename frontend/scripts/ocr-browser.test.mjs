@@ -54,10 +54,16 @@ test('production OCR assets, real recognition, lazy StrictMode lifecycle and nes
   })
   server = await preview({
     root, configFile: join(root, 'vite.config.js'), base: '/ocr-check/', logLevel: 'warn',
-    build: { outDir: dist }, preview: { host: '127.0.0.1', port: 0, open: false },
+    build: { outDir: dist }, preview: { host: '127.0.0.1', port: 0, open: false,
+      headers: { 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'" } },
   })
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`
   const assets = `${origin}/ocr-check/${OCR_ASSET_DIRECTORY}`
+  for (const file of ['worker.min.js.LICENSE.txt', 'THIRD_PARTY.txt', 'LICENSE-tesseract.txt', 'LICENSE-core.txt']) {
+    const response = await fetch(`${assets}/${file}`)
+    assert.equal(response.status, 200)
+    assert.ok((await response.text()).length > 100)
+  }
   for (const [file, mime] of [
     ['worker.min.js', /javascript/], ['core/tesseract-core-lstm.wasm', /application\/wasm/],
     ['lang/eng.traineddata.gz', /gzip|octet-stream/],
@@ -170,7 +176,12 @@ test('production OCR assets, real recognition, lazy StrictMode lifecycle and nes
     [...document.querySelectorAll('button')].find(button => button.textContent === 'Apply crop').click();
     const cropWidth = window.screenshotSelection.region.width;
     const host = document.querySelector('[aria-label="Screenshot input"]');
-    host.dispatchEvent(new ClipboardEvent('paste', {clipboardData: transfer(), bubbles: true, cancelable: true})); await wait();
+    let pickerClicks = 0;
+    input.addEventListener('click', () => pickerClicks++);
+    const pasteArea = host.querySelector('[aria-label="Screenshot paste area"]');
+    pasteArea.click();
+    if (document.activeElement !== pasteArea || pickerClicks) throw new Error('Paste control must focus without opening the file picker');
+    document.activeElement.dispatchEvent(new ClipboardEvent('paste', {clipboardData: transfer(), bubbles: true, cancelable: true})); await wait();
     const second = window.screenshotSelection.source;
     const jpeg = await (async () => {
       const c = document.createElement('canvas'); c.width = 30; c.height = 20;

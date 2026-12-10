@@ -7,10 +7,22 @@ export function mergeRecognitionDraft(profile, accepted) {
   return mergeRecognitionDrafts(profile, [accepted])
 }
 
-export function mergeRecognitionDrafts(profile, proposals) {
+// Only overall/bottom conflicts can remove another slot, and only by explicit opt-in.
+export function recognitionConflictRemovals(current, proposals) {
+  const top = proposals.find(proposal => proposal.equipment.slot === 'top')
+  const bottom = proposals.find(proposal => proposal.equipment.slot === 'bottom')
+  const topItem = top ? equipmentChoices('top', current.equipmentClass).find(item => item.id === top.equipment.id) : current.equipment.top
+  if (topItem?.overall && bottom && top) throw new Error('An overall and bottom cannot both be selected. Deselect one import.')
+  if (topItem?.overall && top && current.equipment.bottom) return [{ slot: 'bottom', causedBy: 'top', reason: 'The imported overall occupies both top and bottom positions.' }]
+  if (topItem?.overall && bottom && current.equipment.top) return [{ slot: 'top', causedBy: 'bottom', reason: 'The imported bottom conflicts with the current overall.' }]
+  return []
+}
+
+export function mergeRecognitionDrafts(profile, proposals, { removeConflicts = false } = {}) {
   const current = importEquipment(profile)
   const destinations = new Set()
   const equipment = { ...current.equipment }
+  if (removeConflicts) for (const conflict of recognitionConflictRemovals(current, proposals)) delete equipment[conflict.slot]
   for (const accepted of proposals) {
     const { slot, id } = accepted.equipment
     if (destinations.has(slot)) throw new Error(`Multiple screenshots target ${slot}. Choose distinct destination slots.`)

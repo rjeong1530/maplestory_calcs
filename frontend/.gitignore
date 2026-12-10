@@ -19,6 +19,7 @@ dist-ssr
 # Keep reviewed baselines: the batch regression reads benchmark-after.json.
 !/tests/fixtures/ocr/benchmark-before.json
 !/tests/fixtures/ocr/benchmark-after.json
+!/tests/fixtures/ocr/benchmark-performance-summary.json
 
 # Screenshots, corrected equipment export, mapping, option fixtures and test
 # sources remain versioned. Browser profiles/builds are created in OS temp.

@@ -332,3 +332,193 @@ The queue serializes admission, recognition, preview, edits and confirmation. Ca
 
 Final checks: all 206 Node unit/integration tests passed; lint passed without warnings. Real-image batch, batch UI, single-image review, and both OCR browser contract tests passed. Production build and the six-page prerender regression passed. Bundle inspection confirmed test fixture/export/benchmark exclusion; screenshot and batch code remain behind the existing lazy ScreenshotImport boundary. No implementation blockers remain; lower-memory-device heap measurements and unseen-image validation remain unmeasured limitations.
 
+## Performance validation and targeted changes (2026-12-07)
+
+### Conditions and accuracy
+
+Extended the existing `ocr-benchmark.mjs` and `ocr-batch.test.mjs` harnesses and their browser fixtures. Test-only `scripts/ocr-performance.mjs` and `scripts/fixtures/ocr-performance.js` collect worker protocol timings (action names only), item-option request counts, source dimensions, queue snapshot costs, timer delays, long tasks, renderer heap samples, isolated Chrome process memory and asset traffic. Expected equipment remains exclusively in the Node comparison/import harness. No production instrumentation, screenshots, OCR text or expected values were added to runtime storage or requests.
+
+Measured on Windows 10 build 19045, AMD Ryzen 7 7700X, 16 logical processors, 33,517,953,024 bytes host RAM; headless Chrome **158.0.8127.108**, Vite development server and unchanged API on localhost. Each run starts with a fresh Chrome profile; later workers reuse its caches. No CPU/network throttling. CDP worker attachment and periodic PowerShell memory sampling add overhead. These timings are not directly comparable with the earlier uninstrumented 15.4-second batch. Fixture dimensions range from 310–325 pixels wide and 381–628 high; every file's dimensions and latency are recorded in the summary artifact. UI preprocessing remains bounded 2× grayscale/invert.
+
+Both single-image runs and every batch optimization checkpoint preserved equipment **21/21**, supported Star Force **19/19**, flame option/tier pairs **56/56**, ordered potential lines **60/60**, and complete supported equipment **21/21**: **156/156**, zero incorrect accepted values, unresolved supported fields, missing supported sections or enhancement corrections. Batch identity/destination equality is measured after the five explicit ring/pendant selections; those selections are required review, not automatic slot inference. The real importer starts with cleared current enhancements and verifies the full corrected export plus unrelated settings. Commanding Force Earring was independently rechecked against the image: its second dual-stat flame is **STR/LUK tier 5**, consistent with the corrected fixture. No further export change was necessary.
+
+Rejection is separate: all **10 unsupported fields** (2 Star Force, 7 flame, 1 potential) stay excluded, with zero accepted unsupported values. Strict four-field exact equipment remains 13/21 because unsupported fields are not successes. Eight images need review of omitted unsupported fields; five batch positions need explicit selection. The existing synthetic rejection/geometry/semantic tests cover non-legendary and Bonus Potential, malformed/missing/ambiguous evidence, cooldown lines, fixed-slot/class restrictions and repeated IDs. There are **no unseen equipment screenshots or real whole-image negative fixtures** in the supplied set. Unseen accuracy, real malformed-tooltip rejection rates and generalization across other UI scales/backgrounds remain unavailable; 156/156 is a development-fixture result only.
+
+### Measured changes
+
+1. Progress notifications previously cloned all completed candidates and option tables repeatedly. The benchmark now subscribes exactly as the UI does; 1,321 notifications cost **8,450.9 ms** in snapshot copying. `snapshot({immutable:true})` reuses detached, recursively frozen candidate/option presentation copies through a WeakMap, cloning only small mutable row metadata each time. The UI uses this mode; default mutable snapshots remain detached. Validation always uses private records. Updated candidates/options receive new copies; removed/replaced records do not acquire a strong cache owner. Final snapshot time was **201.6 ms**, about **97.6% lower**. This is CPU work across the complete queue/review exercise, not time to subtract directly from OCR wall time (worker work overlaps).
+2. Recognition loaded 16 option responses; five ambiguous slots loaded their options after selection. Confirm and Apply then refetched 42 responses as the bounded eight-entry cache evicted earlier entries. Revalidation now supplies the row's already-retained private snapshots through the existing `seeds` API. Existing canonical item/slot/configuration checks decide reuse; changed identities/configurations cannot use mismatched seeds. The cache bound and semantic validation are unchanged. Requests across recognition, destination selection, confirmation and application fell **63 → 21**; the two extra lifecycle imports make whole-harness totals **65 → 23**. Final Confirm + Apply made **zero** requests.
+3. Removing network awaits exposed a main-thread scheduling problem: cached confirmation/application chained microtasks for approximately 450–502 ms without serving the 50-ms heartbeat. Bulk acceptance now yields once per row and checks cancellation again before validation. Final maximum heartbeat delay was **18.0 ms**; confirmation plus application took **697.9 ms**, with no partial application. This deliberately trades a little total confirmation time for input/cancellation responsiveness. A focused test cancels at that yield and verifies no approvals or import are committed.
+
+No recognition, preprocessing, Tesseract protocol, schema, equipment coverage or backend changes were made. Encoding still transfers a bounded PNG byte buffer to the worker; source/canvas allocation remains sequential. Measured snapshot churn and redundant requests justified the above changes; no evidence justified replacing encoding, changing interpolation or removing OCR retries. React render/paint cost itself was not profiled: the performance fixture measures the real queue and its UI snapshot subscription, while separate browser tests exercise the actual React UI.
+
+### Latency and responsiveness
+
+| Metric | Before | Final after |
+| --- | ---: | ---: |
+| Single-image first recognition, fresh browser assets | 1,194.9 ms | 1,132.1 ms |
+| Single-image median / worst | 1,172.4 / 1,430.5 ms | 1,132.1 / 1,353.5 ms |
+| Single cold worker initialization | 247.2 ms | 222.3 ms |
+| Single cached-assets worker initialization median | 98.0 ms | 95.3 ms |
+| Batch first image, including decode | 1,118.0 ms | 1,109.1 ms |
+| Batch cold worker initialization | 206.2 ms | 214.2 ms |
+| Batch warm images median / worst (remaining 20) | 1,022.0 / 1,218.7 ms | 949.6 / 1,216.5 ms |
+| Full 21-image queue processing | 21,309.5 ms | 19,902.5 ms |
+| Queue snapshot CPU time | 8,450.9 ms | 201.6 ms |
+| Observed batch long tasks (≥50 ms) | 10 | 0 |
+| Maximum batch heartbeat delay beyond 50-ms interval | 46.7 ms | 18.0 ms |
+
+Single harness timing starts after decode, includes preprocessing/retries/options, and ends before acceptance; it creates a new worker per image. Its cached-assets timings are **not warm-worker timings**. No single-image optimization was made; its before/after variation is not a claimed speedup. Batch image timing includes decode through review capture and uses one warm worker. Total queue time excludes later manual destination selection/confirmation. The final batch reduction was about **6.6%**; intermediate optimized runs were 19.75–20.20 seconds, so this is a desktop observation, not a guaranteed percentage. Worker initialization runs from constructor to initialized response, including debugger attachment, core and language initialization.
+
+Each 21-image recognition run still uses **58 passes**: 21 full passes and 37 targeted retries, retries on 21/21 images, maximum two per image. Batch lifecycle checks add six passes for two repeat imports, yielding 64 completed passes in its full report. No extra optimization passes were introduced. Two post-close imports took 1,103.5 and 1,024.2 ms; cached worker initialization averaged 105.3 ms. Cancelling a newly active real worker rejected in 0.6 ms and left zero active workers. These short lifecycle checks establish cleanup behavior, not long-duration leak freedom.
+
+### Memory, limits and cleanup
+
+| Sampled metric | Single before → after | Batch before → after |
+| --- | ---: | ---: |
+| Peak renderer JS heap | 51.34 → 47.11 MiB | 44.22 → 48.60 MiB |
+| Peak isolated-browser private committed bytes | 473.07 → 478.66 MiB | 525.20 → 502.85 MiB |
+
+Renderer heap is sampled every 50 ms with Chrome's precise memory flag; it excludes worker/WASM/GPU memory. Browser private committed bytes sum the isolated browser's process IDs from CDP and Windows process counters approximately once per second; this measures committed private virtual memory, **not physical RAM**. Raw reports also retain working-set sums, which can double-count shared pages and are not reported as unique RAM. Sampling misses short peaks; transient process-query failures skipped 1–3 samples per run and are counted in the artifact. `measureUserAgentSpecificMemory` was unavailable. No forced GC was used.
+
+Final single heap was about 9.48 MiB after all 21 fresh sessions. Final batch renderer heap was about 43.59 MiB after close/repeats/cancellation, versus 38.43 MiB before; browser private bytes ended about 430.70 MiB versus 434.86 MiB before, above the initial browser baseline. Cached immutable presentation copies reduce allocation churn but can increase live presentation data; **no heap reduction or leak-free claim** follows from these numbers. Browser/JIT/allocator retention and benchmark metadata remain after worker termination. Functional counters verify one peak worker and one decoded source during the batch, then zero live workers, decoded sources and queue records after close. Low-memory/mobile, maximum-dimension inputs, long-running repeated batches and OS physical-memory peaks remain unmeasured.
+
+Reviewed bounds are unchanged: 24 files/48 MiB queue, 12 MiB per file, 8192-side/16-megapixel original cap, 4096-side/4-megapixel processing cap, 16 MiB serialized review accounting, one decoded original/worker and at most two targeted retries. The accounting budget is an estimate, not a hard JS heap cap; existing multipliers account for private/presentation copies. `createOcrSession` defaults to **90 seconds** when called directly; the recognition pipeline supplies its existing **120-second** timeout and bounds the full operation to 120 seconds. This distinction was verified rather than silently shortening either timeout based on fast desktop fixtures. Queue/API cancellation and generation checks remain intact.
+
+### Production assets and browser caching
+
+The current production entry file is 265,358 bytes. Its static JS import graph totals **555,339 bytes** (including loading/catalog/line modules); this excludes route prefetches, CSS/images and deferred OCR. `ScreenshotImport` (single + batch) is **73,067 bytes**, computed gzip **24,164 bytes**; the deferred engine adapter is **1,966 bytes** (gzip 963). Worker JS is **111,307 bytes**. The selected relaxed-SIMD LSTM `.wasm.js` is **3,905,767 bytes** and embeds WASM; the separately emitted `.wasm` is **2,862,266 bytes**, but was not independently downloaded in these runs. English `.traineddata.gz` is **2,952,873 bytes**. All emitted fallback-core sizes are in the artifact. Gzip sizes were computed locally with Node zlib, not measured deployment transfers.
+
+Cold CDP transfers were **3,905,992 bytes** for the selected core and **2,953,107 bytes** for English, including response overhead. Subsequent new workers loaded the core from disk cache with zero recorded encoded network bytes and made no further English download; the language-only IndexedDB cache was reused. Worker-script completion byte counts were unavailable in the CDP capture, so no total cold-download byte count is invented. Local production sizes and real production worker/lazy-loading contracts were checked separately; deployed CDN compression/headers and cold-network latency were not measured. Screenshot fixtures, export, mapping, benchmark code and raw results remain outside production bundles. No production deployment occurred.
+
+### Artifacts and reproduction
+
+`frontend/tests/fixtures/ocr/benchmark-after.json` remains the reviewed recognition baseline. New **`benchmark-performance-summary.json`** is versionable and records before/after accuracy, per-image timing/dimensions, conditions, memory, cache traffic and asset sizes. Detailed local reports remain ignored under existing `benchmark-*.json` rules: `benchmark-performance-before.json`, `benchmark-performance-after.json`, `benchmark-batch-performance-before.json`, intermediate `benchmark-batch-performance-after-{1,2,3}.json`, and final `benchmark-batch.json`. Earlier historical `benchmark-before.json` describes recognition development, not the performance baseline.
+
+From `frontend`, with the local backend running as above:
+
+```powershell
+npm run build
+node scripts/ocr-benchmark.mjs performance-after
+npm run test:ocr-batch
+node --input-type=module -e "import {writePerformanceSummary} from './scripts/ocr-performance.mjs'; await writePerformanceSummary(process.cwd())"
+```
+
+The summary command requires the saved before reports; capture them before an optimization, using `performance-before` for the single runner and copying the initial `benchmark-batch.json` to `benchmark-batch-performance-before.json`. Do not overwrite historical before measurements with optimized code. Chrome/backend required authorized local execution outside the sandbox in this environment. Full single runs with default settings now enforce the accuracy gate regardless of report label.
+
+Final validation: **209 Node tests passed**, including frozen snapshot isolation/refresh, cache eviction with corrected-field validation, and cancellation during cached confirmation; lint passed without warnings. All 21 images passed single and batch real-worker comparisons and actual import validation. Batch UI, single-image UI and both production/development OCR browser contract tests passed; the final yielding change also passed a fresh batch UI run. Production build and the prerender regression over all six public pages passed. Browser fixture builds retain the existing large-chunk advisory; no test failed. Remaining measurement limitations are listed above; no implementation blocker remains.
+
+## Final production-readiness audit (2026-12-07)
+
+**Decision: ready for a controlled deployment, with no confirmed code/test blocker.** Merge and deployment remain manual. There was no authorized OCR deployment to inspect, so live routing, response headers, CSP and actual-device behavior still require the post-deployment checklist in [frontend/README.md](../frontend/README.md#ocr-assets-and-render-headers). Unsupported equipment/enhancements are intentional scope restrictions. Development-fixture accuracy is not unseen-image accuracy.
+
+### Confirmed fixes and dependency exposure
+
+- Online `npm audit` initially reported two high-severity packages: Vite 8.3.1 and source-map-js 1.2.1. Vite's findings concern the development server/editor middleware, including the [Windows editor-launch issue](https://github.com/advisories/GHSA-587h-7wmj-h5pm); [source-map-js](https://github.com/advisories/GHSA-68fv-2mgg-jv7q) concerns malicious indexed source maps. `npm ls` traced source-map-js through Tailwind's build tooling and Vite/PostCSS. Neither tool runs in the published static browser application; production-only audit was already clean. Development servers/build inputs were the relevant exposure, not screenshot recognition in production.
+- Updated Vite to **8.3.3** (manifest minimum `^8.3.3`) and the compatible transitive source-map-js resolution to **1.3.0**. Only those package resolutions changed; no forced upgrade or unrelated dependency update. The full online audit then reported **zero vulnerabilities**. Keep the lockfile and use `npm ci`; do not expose a development server as production hosting. This is an advisory snapshot, not a guarantee against future findings.
+- OCR pins remain exactly `tesseract.js@7.0.0`, `tesseract.js-core@7.0.0`, and `@tesseract.js-data/eng@1.0.0`. A focused test checks manifest/lockfile pins, asset namespace and distributed notices. The optional npm funding postinstall was not approved; it is not required for recognition or asset copying.
+- The build previously omitted `worker.min.js.LICENSE.txt`, even though the distributed worker references that file. It now copies the upstream notice alongside the worker and emits `THIRD_PARTY.txt`, retaining source URLs and license/README texts for worker libraries and the core's v7.0.0 submodule revisions. Existing Apache-2.0 worker/core licenses remain. The language npm wrapper declares MIT metadata, whereas the [distributed traineddata repository](https://github.com/naptha/tessdata/blob/gh-pages/LICENSE) carries Apache-2.0; no wrapper code is bundled and the data notice is included. Core dependencies include Leptonica, image libraries, zlib and openlibm; their upstream notices and libwebp patent notice are preserved. These are static distribution files, not eager runtime downloads. The reproducible browser asset test verifies their presence.
+- The required broader UI regression exposed an existing 320-pixel Star Force guide overflow. Desktop `:nth-child(4/5)` placement rules outranked the mobile/tablet reset for five-card guides, leaving unintended columns and an offscreen chevron. Two responsive selectors now match that specificity. The unchanged viewport assertion and full 12-test UI suite pass. No calculator behavior or manual workflow changed. Temporary diagnostic output was removed, as was an unused no-op `closeOcr` in the benchmark fixture; the separate raw-screenshot harness's real close hook remains.
+
+### Correctness, privacy and lifecycle review
+
+The existing corrected export, mapping and baselines were reused. Final real single-image and batch import checks still give **156/156 supported comparisons**, **21/21 complete supported-equipment matches**, zero incorrect accepted values, and all **10 unsupported fields excluded**. Canonical option seeds must match item/slot/configuration keys; batch seeds come from private retained API snapshots. Immutable presentation copies are detached and recursively frozen, while default snapshots remain detached mutable copies. Confirmation revalidates private candidates, yields between rows and checks cancellation before committing approvals. Existing tests cover edits, seed/cache eviction, tampering, partial acceptance, replacements, ambiguous/repeated slots, fixed rings and overall conflicts.
+
+Real review tests exercise imported-style same-item drafts, explicit consent, Save/discard, localStorage, preservation of unrelated equipment/settings and hidden-page cancellation; JSON/laddering preservation remains covered by importer and batch comparisons. The general Firefox regression verifies persistence/navigation, and the Chrome UI regression verifies manual workflows, keyboard focus, tooltips, retained pages and 320–1440-pixel layouts. The batch review workflow additionally passes at 390 pixels in both light and dark themes. This is automated accessibility coverage, not a full screen-reader or contrast certification.
+
+No recognition/preprocessing/default timeout/resource-limit change was needed. Unit tests retain pre-decode rejection of malformed, disguised, animated and oversized images; canvas/queue limits, timeout recovery, stale results, API cancellation and StrictMode are covered by the existing suites. The browser contract test now applies the actual CSP **response header to worker assets as well as the document**, and real OCR still passes without general JavaScript `unsafe-eval`. Same-origin worker/core/language loading, nested base paths, versioned caching, WASM/gzip MIME/body checks and language-only IndexedDB reuse pass. Route preload and lazy-boundary review found no eager OCR import. Browser traffic checks and runtime source review found no screenshot/raw-text payload, telemetry, console logging or persistence path: only canonical option GET parameters leave recognition, and only explicitly saved normalized equipment values enter profile storage.
+
+The existing batch harness accepts an optional bounded `OCR_LIFECYCLE_ROUNDS` (0–5) and an output label. The release run used **three additional full 21-image cycles**, after the original batch and two small repeat imports/cancellation. All **84 full-batch image results** remained equal; every repeated cycle closed with zero workers, decoded sources and queue records, and maxima of one concurrent worker and decoded source. Seven workers were created across the complete exercise, including the cancelled initialization; all terminated. The extended exercise recorded 238 completed OCR passes including the two small repeats. Post-close renderer heap samples were **24,685,230**, **13,661,719** and **24,819,974 bytes** after the three cycles. These fluctuating unforced-GC samples and ownership counters support cleanup behavior, not physical-RAM measurements or leak freedom. Browser private memory includes allocator/JIT retention, and two process samples were unavailable.
+
+The existing **19.90-second** batch, **97.6%** snapshot CPU reduction, **66.7%** option-request reduction and zero observed long tasks remain historical environment-specific performance observations in `benchmark-performance-summary.json`. Audit timing was not used to replace them: the new runs validate correctness/lifecycle, with concurrent local test activity and extended instrumentation. No extensive performance retuning was performed.
+
+### Verification results and release requirements
+
+| Check | Final result |
+| --- | --- |
+| Complete frontend Node suite | **210 passed** (209 existing + pin/notice regression) |
+| Complete backend discovery suite | **185 passed**, no skips; no backend edits |
+| Lint | Passed, no warnings |
+| Production build / prerender | Passed; all six public pages verified |
+| Real OCR browser contracts | **2 passed**, including CSP on worker responses |
+| Single review / batch review | **1 + 2 passed**, batch in both themes |
+| General Firefox regression | **1 passed** |
+| General Chrome UI regression | **12 passed**, including corrected mobile overflow |
+| 21-image single + actual importer | **156/156**, zero supported mismatches |
+| 21-image batch + actual importer | **21/21**, all 156 comparisons preserved; draft/settings checks passed |
+| Additional full batches | **3/3 passed**, unchanged fields and post-close ownership counters |
+| npm audit after targeted fixes | **0 vulnerabilities** |
+
+Local audit reports are `frontend/tests/fixtures/ocr/benchmark-release-audit.json` and `benchmark-batch-release-audit.json`; they remain ignored generated diagnostics. Reviewed `benchmark-after.json` and `benchmark-performance-summary.json` were not overwritten. Production output contains no screenshots, character exports, expected values, benchmark modules/reports or raw OCR results. The new notices are deliberately included. Existing isolated browser-fixture builds emit a large-chunk advisory; it is not a failed build or an eager production OCR download.
+
+Deployment uses the whole static build, existing prerender-before-SPA rewrites and versioned OCR asset directory. [Render serves existing resources before rewrites](https://render.com/docs/redirects-rewrites); actual hosting has not been tested here. Configure [Render headers](https://render.com/docs/static-site-headers) for immutable versioned assets, correct MIME types and the OCR CSP allowances described in the frontend README. Do not blanket-cache HTML, serve worker/WASM/data URLs as SPA HTML, or assume local preview config configures Render. For an OCR upgrade, review the internal worker message contract and transfer/FS behavior, update exact pins and cache namespace together, refresh notices and rerun real-browser plus screenshot regressions.
+
+**Confirmed blockers: none remaining in local code/tests.** Live deployment verification remains a release gate after an authorized deployment, not a claimed completed check. Optional follow-ups: collect genuinely unseen/negative tooltips, test low-memory mobile browsers and larger images, conduct longer soak/physical-memory profiling and manual assistive-technology review. No universal accuracy, memory or latency claim is made. No merge or deployment was performed.
+
+
+## Clipboard input discoverability (2026-12-09)
+
+The single-image input now has a separate, clearly labeled paste control: click it, then press Ctrl+V (Command+V on Mac). The existing file input still opens the file picker. The paste control only focuses a target for the existing clipboard event handler; it does not read the clipboard programmatically, request permissions, accept file paths or change recognition. Existing image validation and lifecycle cleanup are reused.
+
+The browser regression verifies that clicking the paste control focuses it without clicking the file input, then delivers an image clipboard event to that focused control and checks image replacement/cleanup. Both OCR browser contracts and the single-image review test passed (three tests); lint passed. Batch upload behavior is unchanged.
+
+## Automatic destination selection (2026-12-09)
+
+Single-image recognition now uses the same automatic slot resolution as batch recognition, without constraining detection to the equipment slot where the importer was opened. Both review screens hide destination selection for uniquely placed equipment and show only eligible positions for ambiguous rings/pendants (excluding fixed ring-4). The detected slot remains visible alongside the matched item. A shared review helper reuses existing class-eligible picker choices, deduplicates repeated equipment IDs, and allows manual identity correction across equipment types without a separate generic slot picker. Choosing a different identity revalidates it with automatic slot resolution; rings/pendants still require an explicit position. Recognition heuristics, schemas, conflict checks and draft/Save behavior are unchanged.
+
+Validation: all 212 Node tests passed; single-review browser coverage verifies hidden unique-slot controls, manual cross-type correction, eligible ring positions and blocking confirmation before position selection. Batch browser workflows passed in both themes and assert no destination control for unique equipment. Lint, production build and six-page prerender validation passed. No new performance or unseen-image accuracy claim is made.
+
+## Final Review Changes step (2026-12-10)
+
+Single and batch imports now finish inside the existing modal with Review Changes. The workflow indicator covers upload, recognition, recognition review, comparison, draft application and Save equips. Compact slot cards show Current/After Import icons and canonical enhancement differences, counts, filters, selection, omitted-field explanations and text-labeled theme colors. Unchanged cards collapse unless an omitted field requires attention. Back preserves recognition review; Cancel makes no draft change. Apply Selected Changes updates only the setup draft; Save equips remains the persistence boundary.
+
+Architecture:
+- `importChanges.js` performs a pure comparison of the current exported setup draft against the actual imported result. Flames compare by option/stage independently of order; potentials preserve positions and duplicate effects. Missing recognition fields stay omitted, so same-item values/settings are preserved and replacements receive existing fresh defaults.
+- Compact frozen summary entries contain accepted values and field dispositions, not raw OCR text/images. Existing canonical option snapshots revalidate acceptance without extra API requests. Selection changes recompute the actual atomic imported-style result; rendering/progress notifications do not independently clone full profiles.
+- Duplicate destinations and selecting both an overall and bottom block application. Replacing equipment and removing an existing conflicting overall/bottom require explicit approval. Conflict removal is opt-in to the shared draft merger; existing default callers still reject conflicts. Existing partial-flame consent and batch incomplete-import consent remain enforced.
+- The baseline is the current draft, including unsaved changes. A changed draft disables Apply until Refresh recomputes comparisons and clears replacement/removal approvals. Class changes reopen the importer. No direct roll mutation or storage write is introduced.
+- Entering the summary releases decoded images/previews and terminates the OCR worker. Bounded source files and review data remain only for Back/Retry. Back restores a bounded preview without OCR; Retry waits for preview decoding to finish before loading its source. Existing queue limits, sequential processing, timeout and preprocessing defaults are unchanged.
+
+Validation:
+- Complete frontend Node suite: **223 passed**, including nine diff/selection/fixture tests and two batch summary/cache/cancellation tests.
+- Single review browser regression and both light/dark batch review regressions passed. Coverage includes no mutation before Apply, selection, Back without new OCR/API calls, stale draft blocking/refresh, summary cancellation, actual imported drafts, Save and Discard.
+- Both real OCR browser protocol/lifecycle tests passed, including clipboard source replacement and StrictMode cleanup. Existing Firefox navigation/persistence regression passed.
+- Production build, lint and six-page prerender validation passed. OCR summary remains in the lazy importer chunk; test fixtures/harnesses remain outside production imports. Isolated browser-fixture builds retain their existing chunk-size advisory.
+- All 21 real screenshots traversed the single summary/import path: **156/156 supported comparisons**, **21/21 complete supported equipment**, **zero incorrect accepted values**, **10 unsupported fields excluded**.
+- All 21 traversed batch confirmation, summary and atomic import against the corrected export: **21 updated slots**, **10 excluded fields**, unrelated badge/settings/score weights preserved. Confirmation + summary + application made **zero item-option requests**. Ownership counters were maximum one worker/decoded source and zero active workers/decoded sources at summary/application. Repeated single-session imports and active cancellation passed.
+
+Reproduce with `node scripts/ocr-benchmark.mjs changes-review` and `node scripts/ocr-batch.test.mjs batch-changes-review` from frontend with the local API running. Generated reports are ignored test-only `benchmark-changes-review.json` and `benchmark-batch-changes-review.json`; reviewed baseline artifacts remain unchanged. Latest batch recognition was 16.47 seconds and confirmation/summary/application 529.9 ms in this environment. These regression observations are not a controlled speedup claim. Windows process-memory sampling reported two failed samples; no physical-memory/leak-freedom claim or replacement performance baseline is made.
+
+Accuracy remains development-fixture accuracy: no unseen screenshots were available. No recognition heuristics, preprocessing, OCR dependency pins, backend engines or deployment were changed for this step. No confirmed blocker remains.
+
+## Targeted Review Changes audit (2026-12-10, after Prompt 12.1)
+
+**Decision: ready for controlled release; no confirmed local blocker remains.** The completed production-readiness audit's backend, dependency/security, hosting and deployment findings still apply. This audit changed only summary behavior and focused test tooling; no recognition/preprocessing, engine, dependency, resource-limit or deployment changes were needed.
+
+Confirmed fixes:
+- Fixed a shadowed workflow-step variable that prevented the active recognition-review step from receiving `aria-current`.
+- Added a synchronous Apply guard and disabled successful submission, preventing repeated clicks from invoking the imported-draft callback twice. Validation failure remains recoverable.
+- Corrected deselection explanations: a deselected screenshot is not applied, but another selected screenshot can still change its destination. Empty deselected slots now classify as unchanged. Blocked conflicting selections no longer claim their fields were imported. Exclusion totals and the attention/changed filters now follow selection; the UI explains the count scope.
+- Reused batch replacement approval instead of asking twice. A private WeakMap ties that approval to the exact draft confirmed by the batch; changing the draft before summary preparation or refreshing the summary requires new approval. Private approval state does not enlarge queue presentation snapshots.
+- Focus now moves to the summary heading during layout commit and returns to the visible recognition-review heading on Back. Change labels remain added/modified/removed/unchanged; no numerical change is labeled an improvement.
+
+Verified contracts: canonical flame order independence, ordered duplicate potential lines, same-item preservation, fresh replacement defaults, explicit overall/bottom removals, current-draft comparisons, stale refresh, selective atomic application, saved-state isolation until Save equips, and unrelated gear/targets/replacement settings/laddering preservation remain covered by the existing tests plus new assertions. Summary computations remain memoized independently of OCR progress; no new OCR passes or option requests are introduced. Existing lazy loading, lifecycle termination and bounds remain intact.
+
+Validation results:
+
+| Check | Result |
+| --- | --- |
+| Complete frontend suite | **226 passed** |
+| Single summary and light/dark batch browser workflows | **3 passed**, including focus, Back, stale refresh, repeated Apply, Cancel, Save/Discard and mobile width |
+| OCR asset/protocol/lifecycle browsers | **2 passed** |
+| Existing Firefox persistence/navigation regression | **1 passed** |
+| Existing Chrome manual-workflow/responsive UI suite | **12 passed** |
+| Lint, production build, six-page prerender validation | Passed |
+| Real single-image accuracy regression | IDs **21/21**, stars **19/19**, flames **56/56**, ordered potentials **60/60**; zero incorrect accepted values, all **10 unsupported fields excluded** |
+| Real batch through summary, planner, Save and JSON export | **21/21**; exported values equal the proposed draft |
+
+The existing batch harness now includes a test-only React bridge (`scripts/fixtures/ocr-summary-audit.jsx`). It renders the actual 21-card summary at 390px in both themes, exercises individual/bulk selection and filters, verifies no horizontal overflow or premature persistence, double-clicks Apply, and compares the real planner's draft and saved JSON export with the exact proposed result. The baseline and expected export remain harness-only. The batch reports one application, zero extra item-option requests during confirmation/summary/application, maximum one worker and decoded source, and zero active workers/decoded sources at summary/application. The existing repeated-import/cancellation check also passes. Browser UI interactions settled within the harness's bounded waits; this is functional responsiveness evidence, not a new performance benchmark or screen-reader certification.
+
+Ignored diagnostic reports: `benchmark-summary-audit.json` and `benchmark-batch-summary-audit.json`. Reproduce with `node scripts/ocr-benchmark.mjs summary-audit` and `node scripts/ocr-batch.test.mjs batch-summary-audit`, with the local API running. Historical accuracy/performance baselines were not overwritten. Timings and memory samples collected by the existing harness are not promoted to a new performance baseline; extended performance benchmarking was unnecessary.
+
+**Limitations and optional improvements:** accuracy is still measured on development fixtures, with no new unseen-image evidence. Manual assistive-technology review, low-memory-device testing and authorized live-host verification remain optional follow-up/release checks from the prior audit. Automated theme/width/focus checks do not establish full visual or accessibility certification. No physical-RAM or leak-freedom claim is made. Unsupported equipment/enhancements are intentional restrictions. No merge or deployment was performed.

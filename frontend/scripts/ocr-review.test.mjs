@@ -84,50 +84,88 @@ test('screenshot review corrects, confirms, discards and saves same-ID stats wit
       await wait(()=>button('Recognize screenshot') && !button('Recognize screenshot').disabled,'image loaded');
       window.reviewPending=pending; click('Recognize screenshot');
       if(pending) { await wait(()=>review().querySelector('progress'),'pending recognition'); return; }
-      await wait(()=>button('Confirm screenshot import'),'recognized');
+      await wait(()=>button('Review Changes'),'recognized');
+      if(!review().querySelector('[aria-current=step]')?.textContent.includes('Review recognition'))throw new Error('Missing active review step');
     };
     const consent = async () => { const label=[...review().querySelectorAll('label')].find(l=>l.textContent.includes('explicitly accept')); label.querySelector('input').click(); await new Promise(r=>setTimeout(r,0)); };
+    const applyReviewed = async () => {
+      const before=window.reviewPlanner.exportEquipmentJson();
+      const calls=window.reviewRecognitions, requests=window.reviewRequests.length;
+      click('Review Changes'); await wait(()=>button('Apply Selected Changes'),'summary');
+      if(document.activeElement.textContent!=='Review Changes')throw new Error('Summary heading lacks focus: '+document.activeElement.outerHTML.slice(0,350));
+      if(review().getBoundingClientRect().right>innerWidth+1)throw new Error('Summary overflow');
+      if(window.reviewPlanner.exportEquipmentJson()!==before)throw new Error('Summary mutated draft');
+      click('Deselect all'); await wait(()=>button('Apply Selected Changes').disabled,'deselected');
+      click('Select all eligible changes'); await wait(()=>!button('Apply Selected Changes').disabled,'selected');
+      click('Back to Review'); await wait(()=>!button('Apply Selected Changes'),'back');
+      if(document.activeElement.textContent!=='Import screenshot')throw new Error('Back failed to restore focus');
+      click('Review Changes'); await wait(()=>button('Apply Selected Changes'),'summary again');
+      if(window.reviewRecognitions!==calls||window.reviewRequests.length!==requests)throw new Error('Summary repeated OCR or API requests');
+      const changed=JSON.parse(before); changed.equipment.gloves.current_star_force=1;
+      window.reviewPlanner.importEquipmentJson(JSON.stringify(changed));
+      await wait(()=>button('Refresh changes'),'stale summary');
+      if(!button('Apply Selected Changes').disabled)throw new Error('Stale summary could apply');
+      click('Refresh changes'); await wait(()=>!button('Refresh changes'),'refreshed');
+      window.reviewPlanner.importEquipmentJson(before);
+      await wait(()=>button('Refresh changes'),'restored draft stale');
+      click('Refresh changes'); await wait(()=>!button('Refresh changes'),'restored comparison');
+      const apply=button('Apply Selected Changes'), applications=window.reviewApplications??0;
+      apply.click();apply.click();
+      await wait(()=>!review(),'applied once');
+      if(window.reviewApplications!==applications+1)throw new Error('Repeated click applied twice');
+    };
     await load();
+    if([...review().querySelectorAll('label')].some(label=>label.textContent==='Destination slot')) throw new Error('Unique equipment should not ask for a destination');
     if(review().getBoundingClientRect().right>innerWidth+1) throw new Error('Review overflows mobile viewport');
     const light=getComputedStyle(review().querySelector('button')).color;
     document.documentElement.classList.add('dark');
     await new Promise(r=>setTimeout(r,200));
     if(getComputedStyle(review().querySelector('button')).color===light) throw new Error('Theme tokens did not change');
-    if(!button('Confirm screenshot import').disabled) throw new Error('Partial flames need consent');
+    if(!button('Review Changes').disabled) throw new Error('Partial flames need consent');
     if(review().querySelectorAll('.current-stat-row').length!==3) throw new Error('Potential positions lost');
     const star=review().querySelector('[aria-label="Current Star Force"] input') || review().querySelector('input[aria-label="Current Star Force"]');
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(star,'21'); star.dispatchEvent(new Event('input',{bubbles:true}));
     await new Promise(r=>setTimeout(r,0)); click('Validate corrections');
-    await wait(()=>!button('Validate corrections').disabled,'corrected'); await consent(); click('Confirm screenshot import');
+    await wait(()=>!button('Validate corrections').disabled,'corrected'); await consent(); await applyReviewed();
     await wait(()=>!review() && window.reviewPlanner.setupDirty && window.reviewPlanner.setupEquipment.hat.currentStarForce===21,'confirmed');
     if(window.reviewPlanner.equipment.hat.currentStarForce!==17 || window.reviewPlanner.setupEquipment.hat.currentStarForce!==21) throw new Error('Saved during review: '+window.reviewPlanner.equipment.hat.currentStarForce+'/'+window.reviewPlanner.setupEquipment.hat.currentStarForce);
     if(JSON.stringify(window.reviewPlanner.setupEquipment.hat.currentPotential)!==originalPotential) throw new Error('Invalid potential changed');
     click('Discard changes'); await wait(()=>!window.reviewPlanner.setupDirty,'discarded');
     if(window.reviewPlanner.equipment.hat.currentStarForce!==17) throw new Error('Discard changed saved stats');
-    await load(); await consent(); click('Confirm screenshot import'); await wait(()=>!review(),'confirmed again');
+    await load(); await consent(); await applyReviewed(); await wait(()=>!review(),'confirmed again');
     click('Save equips'); await wait(()=>window.reviewPlanner.saveConfirmed,'saved');
     const saved=JSON.parse(localStorage.getItem('maplestory-flame-equipment'));
     if(saved.equipment.hat.current_star_force!==25) throw new Error('Same-ID stats lost on save');
     if(saved.equipment.hat.max_star_force!==22 || saved.equipment.hat.mode_by_star['17']!==2) throw new Error('Settings overwritten');
     if(JSON.stringify(window.reviewPlanner.equipment.gloves)!==baseline) throw new Error('Unrelated equipment changed');
-    await load(); click('Cancel screenshot import'); await wait(()=>!review(),'cancelled');
+    await load(); await consent(); click('Review Changes'); await wait(()=>button('Apply Selected Changes'),'cancel summary'); click('Cancel'); await wait(()=>!review(),'cancelled');
     if(window.reviewPlanner.setupDirty) throw new Error('Cancel created a draft');
     await load();
     const choose = async (label,value) => { const input=review().querySelector('select').parentNode; const control=[...review().querySelectorAll('select')].find(s=>s.parentNode.textContent.includes(label));
       if(!control) throw new Error('Missing control '+label); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(control,value); control.dispatchEvent(new Event('change',{bubbles:true})); await new Promise(r=>setTimeout(r,20)); };
     await choose('Potential effect for line 2','STR_PCT'); await choose('Potential value for line 2','13');
-    click('Validate corrections'); await wait(()=>!button('Validate corrections').disabled,'potential correction'); await consent(); click('Confirm screenshot import');
+    click('Validate corrections'); await wait(()=>!button('Validate corrections').disabled,'potential correction'); await consent(); await applyReviewed();
     await wait(()=>!review() && window.reviewPlanner.setupDirty,'potential confirmed'); click('Save equips'); await wait(()=>window.reviewPlanner.saveConfirmed,'potential saved');
     const lines=window.reviewPlanner.equipment.hat.currentPotential;
     if(lines.length!==3 || lines[0].effect!==lines[1].effect || lines[2].value!==-2) throw new Error('Corrected duplicate/sign/position lost');
+    await load();
+    const ringOption = [...review().querySelectorAll('option')].find(option=>option.textContent==='Superior Gollux Ring');
+    if(!ringOption)throw new Error('Manual identity choices must include other equipment types');
+    await choose('Matched equipment (manual selection)',ringOption.value);
+    await wait(()=>[...review().querySelectorAll('label')].some(label=>label.textContent==='Destination slot'),'ambiguous ring destination');
+    const destination = [...review().querySelectorAll('select')].find(select=>select.parentNode.textContent.includes('Destination slot'));
+    if(JSON.stringify([...destination.options].map(option=>option.value))!==JSON.stringify(['','ring-1','ring-2','ring-3']))throw new Error('Ring must offer only eligible ring positions');
+    if(!button('Review Changes').disabled)throw new Error('Ring needs explicit position');
+    await choose('Destination slot','ring-2');
+    await wait(()=>!destination.disabled,'ring revalidation');
+    if(destination.value!=='ring-2')throw new Error('Ring destination was not retained');
+    click('Cancel screenshot import');await wait(()=>!review(),'ring cancelled');
     await load(true); window.setReviewActive(false); await wait(()=>!review(),'hidden cleanup during recognition'); window.setReviewActive(true);
     return {stars:saved.equipment.hat.current_star_force, requests:window.reviewRequests, recognitions:window.reviewRecognitions};
   })()`)
   assert.equal(result.stars, 25)
-  assert.equal(result.recognitions, 5)
+  assert.equal(result.recognitions, 6)
   assert.ok(result.requests.every(request => request.method === 'GET' && request.url.includes('/api/item-options?')))
-  assert.equal(result.requests.length, 4, 'one option request per review session, reused by editor/validation/confirmation')
+  assert.equal(result.requests.length, 6, 'options reused within each review; changing hat to ring loads its own canonical options')
   assert.deepEqual(errors, [])
 })
-
-

@@ -10,7 +10,7 @@ import { build, preview } from 'vite'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-test('batch review uploads, drops, confirms, saves, discards and cancels without changing saved equipment early', { timeout: 120_000 }, async t => {
+for (const theme of ['light', 'dark']) test(`batch review uploads, drops, confirms, saves, discards and cancels in ${theme} theme`, { timeout: 120_000 }, async t => {
   const temporary = await mkdtemp(join(tmpdir(), 'maple-review-'))
   let browser, server, socket
   t.after(async () => {
@@ -67,6 +67,7 @@ test('batch review uploads, drops, confirms, saves, discards and cancels without
   await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false })
   await command('Page.navigate', { url: `http://127.0.0.1:${server.httpServer.address().port}/scripts/fixtures/ocr-review.html` })
   for (let i = 0; i < 100 && !await evaluate('!!window.reviewPlanner'); i++) await sleep(50)
+  await evaluate(`document.documentElement.classList.toggle('dark', ${theme === 'dark'})`)
   assert.equal(requests.some(url => /ScreenshotImport|recognitionPipeline|\/ocr\//.test(url)), false, 'no eager OCR assets')
   const result = await evaluate(`(async () => {
     const wait = async (fn, label) => { await new Promise(r=>setTimeout(r,20)); for(let i=0;i<300;i++){if(fn())return;await new Promise(r=>setTimeout(r,10));}throw new Error(label+': '+document.body.innerText.slice(-2200)); };
@@ -96,6 +97,7 @@ test('batch review uploads, drops, confirms, saves, discards and cancels without
       }
     };
     await upload(true);await process();click('Review first.png');await wait(()=>button('Confirm this screenshot'),'review first');
+    if([...batch().querySelectorAll('label')].some(label=>label.textContent==='Batch destination slot'))throw new Error('Unique equipment should not ask for a destination');
     if(batch().getBoundingClientRect().right>innerWidth+1)throw new Error('Batch overflows mobile viewport');
     click('Confirm this screenshot');await wait(()=>batch().textContent.includes('explicitly confirm incomplete'),'consent enforced');
     await consent();click('Confirm this screenshot');await wait(()=>batch().textContent.includes('Confirmed'),'individual confirmation');
@@ -107,15 +109,15 @@ test('batch review uploads, drops, confirms, saves, discards and cancels without
     const star=batch().querySelector('[aria-label="Current Star Force"] input')||batch().querySelector('input[aria-label="Current Star Force"]');
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(star,'21');star.dispatchEvent(new Event('input',{bubbles:true}));
     await wait(()=>!button('Validate batch corrections').disabled,'edit');
-    if(!button('Apply confirmed screenshots').disabled)throw new Error('Dirty correction could apply');
+    if(!button('Review Changes').disabled)throw new Error('Dirty correction could apply');
     click('Validate batch corrections');await wait(()=>!button('Confirm this screenshot').disabled,'validated');await consent();
-    click('Confirm all screenshots');await wait(()=>!button('Apply confirmed screenshots').disabled,'bulk confirmed');
-    click('Apply confirmed screenshots');await wait(()=>!batch()&&window.reviewPlanner.setupDirty,'applied draft');
+    click('Confirm all screenshots');await wait(()=>!button('Review Changes').disabled,'bulk confirmed');
+    click('Review Changes');await wait(()=>button('Apply Selected Changes'),'summary');if(window.reviewPlanner.setupDirty)throw new Error('Summary mutated draft');if(batch().getBoundingClientRect().right>innerWidth+1)throw new Error('Summary overflow');click('Apply Selected Changes');await wait(()=>!batch()&&window.reviewPlanner.setupDirty,'applied draft');
     if(window.reviewPlanner.equipment.hat.currentStarForce!==17||window.reviewPlanner.setupEquipment.hat.currentStarForce!==21)throw new Error('Atomic draft failed');
     click('Discard changes');await wait(()=>!window.reviewPlanner.setupDirty,'discard');
     await upload(false,true);await process();click('Review first.png');await wait(()=>button('Confirm this screenshot'),'drop review');await consent();
-    click('Confirm all screenshots');await wait(()=>!button('Apply confirmed screenshots').disabled,'confirmed drop');
-    click('Apply confirmed screenshots');await wait(()=>!batch(),'applied again');click('Save equips');await wait(()=>window.reviewPlanner.saveConfirmed,'saved');
+    click('Confirm all screenshots');await wait(()=>!button('Review Changes').disabled,'confirmed drop');
+    click('Review Changes');await wait(()=>button('Apply Selected Changes'),'summary');if(window.reviewPlanner.setupDirty)throw new Error('Summary mutated draft');if(batch().getBoundingClientRect().right>innerWidth+1)throw new Error('Summary overflow');click('Apply Selected Changes');await wait(()=>!batch(),'applied again');click('Save equips');await wait(()=>window.reviewPlanner.saveConfirmed,'saved');
     if(window.reviewPlanner.equipment.hat.currentStarForce!==25)throw new Error('Same-ID stats lost');
     if(JSON.stringify(window.reviewPlanner.equipment.gloves)!==baseGloves)throw new Error('Unrelated gear changed');
     const stable=localStorage.getItem('maplestory-flame-equipment');

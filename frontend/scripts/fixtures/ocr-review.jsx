@@ -31,7 +31,7 @@ export default function Probe() {
   return <div className="mw-theme" hidden={!active}><EquipmentWindow active={active} equipmentClass={planner.setupClass} mapleClasses={['Hero']}
     equipment={planner.setupEquipment} activeSlot={planner.activeSlot ?? 'hat'} onActivate={planner.setActiveSlot}
     onSelect={planner.selectEquipment} onRemove={planner.removeEquipment} onMapleClassChange={planner.updateEquipmentClass}
-    onExport={planner.exportEquipmentJson} onImport={planner.importEquipmentJson} onOpenStats={() => {}}
+    onExport={planner.exportEquipmentJson} onImport={text => { window.reviewApplications = (window.reviewApplications ?? 0) + 1; planner.importEquipmentJson(text) }} onOpenStats={() => {}}
     dirty={planner.setupDirty} onSave={planner.saveEquipmentSetup} onDiscard={planner.discardEquipmentSetup}
     saveError={planner.saveError} saveConfirmed={planner.saveConfirmed} /></div>
 }

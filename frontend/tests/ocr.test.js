@@ -1,10 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { createOcrSession } from '../src/ocr/session.js'
 import { createEngine } from '../src/ocr/engine.js'
 import { ocrAssetPaths } from '../src/ocr/assets.js'
 import { bindOcrLifecycle } from '../src/ocr/lifecycle.js'
 import { encodeCanvas, MAX_OCR_PIXELS } from '../src/ocr/canvas.js'
+import { ocrAssetFiles } from '../src/ocr/viteAssets.js'
+
+test('OCR dependency pins, asset namespace and distributed notices stay aligned', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url)))
+  const lock = JSON.parse(await readFile(new URL('../package-lock.json', import.meta.url)))
+  for (const [name, version] of Object.entries({ 'tesseract.js': '7.0.0', 'tesseract.js-core': '7.0.0', '@tesseract.js-data/eng': '1.0.0' })) {
+    assert.equal(manifest.dependencies[name], version)
+    assert.equal(lock.packages['node_modules/' + name].version, version)
+  }
+  assert.match(ocrAssetPaths('/', 'https://example.test').workerPath, /tesseract-7\.0\.0-core-7\.0\.0-eng-1\.0\.0/)
+  const assets = ocrAssetFiles()
+  for (const name of ['LICENSE-tesseract.txt', 'LICENSE-core.txt', 'worker.min.js.LICENSE.txt', 'THIRD_PARTY.txt']) {
+    assert.ok((await readFile(assets.get(name), 'utf8')).length > 100)
+  }
+})
 
 const deferred = () => {
   let resolve, reject

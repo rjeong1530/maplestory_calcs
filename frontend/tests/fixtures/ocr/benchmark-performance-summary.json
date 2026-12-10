@@ -1,0 +1,1918 @@
+{
+  "fixtureType": "development",
+  "unseenFixtures": 0,
+  "conditions": {
+    "browser": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/158.0.8127.108",
+      "revision": "@5ff9b21a37fbc784561076fb23670ae4694bb605",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "jsVersion": "15.8.62.84"
+    },
+    "cpu": "AMD Ryzen 7 7700X 8-Core Processor             ",
+    "logicalProcessors": 16,
+    "hostRamBytes": 33517953024,
+    "os": "win32 10.0.19045",
+    "serving": "Vite development, localhost API, isolated fresh Chrome profile, no CPU/network throttling"
+  },
+  "accuracyBefore": {
+    "count": 21,
+    "fields": {
+      "equipment": {
+        "exact": 21,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "starForce": {
+        "exact": 19,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 2,
+        "missing": 0
+      },
+      "flames": {
+        "exact": 14,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 7,
+        "missing": 0
+      },
+      "potential": {
+        "exact": 20,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 1,
+        "missing": 0
+      }
+    },
+    "complete": 13,
+    "supportedTotals": {
+      "equipment": 21,
+      "starForce": 19,
+      "flames": 14,
+      "potential": 20
+    },
+    "completeSupportedAgainstExport": 21,
+    "verifiedSourceDiscrepancyFields": 0,
+    "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+    "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 0,
+    "manualCorrectionRate": 0,
+    "manualReviewEquipment": 8,
+    "flameOptions": 56,
+    "flamePairs": 56,
+    "flameTotal": 56,
+    "potentialLines": 60,
+    "potentialTotal": 60,
+    "meanLatencyMs": 1120.785714282876,
+    "retries": 37,
+    "imagesWithRetry": 21
+  },
+  "accuracyAfter": {
+    "count": 21,
+    "fields": {
+      "equipment": {
+        "exact": 21,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "starForce": {
+        "exact": 19,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 2,
+        "missing": 0
+      },
+      "flames": {
+        "exact": 14,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 7,
+        "missing": 0
+      },
+      "potential": {
+        "exact": 20,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 1,
+        "missing": 0
+      }
+    },
+    "complete": 13,
+    "supportedTotals": {
+      "equipment": 21,
+      "starForce": 19,
+      "flames": 14,
+      "potential": 20
+    },
+    "completeSupportedAgainstExport": 21,
+    "verifiedSourceDiscrepancyFields": 0,
+    "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+    "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 0,
+    "manualCorrectionRate": 0,
+    "manualReviewEquipment": 8,
+    "flameOptions": 56,
+    "flamePairs": 56,
+    "flameTotal": 56,
+    "potentialLines": 60,
+    "potentialTotal": 60,
+    "meanLatencyMs": 1099.1380952397983,
+    "retries": 37,
+    "imagesWithRetry": 21
+  },
+  "batchExactSupportedEquipmentBefore": 21,
+  "batchExactSupportedEquipmentAfter": 21,
+  "unsupportedFieldsExcluded": {
+    "starForce": 2,
+    "flames": 7,
+    "potential": 1
+  },
+  "singleBefore": {
+    "latency": {
+      "count": 21,
+      "meanMs": 1120.785714282876,
+      "medianMs": 1172.3999999761581,
+      "worstMs": 1430.5
+    },
+    "firstImageMs": 1194.9000000357628,
+    "warmWorkerLatency": null,
+    "firstWorkerInitializationMs": 247.20000004768372,
+    "cachedWorkerInitialization": {
+      "count": 20,
+      "meanMs": 100.01000000536442,
+      "medianMs": 98,
+      "worstMs": 151.69999998807907
+    },
+    "retries": 37,
+    "completedWorkerPassesIncludingLifecycleChecks": 58,
+    "apiRequestsIncludingLifecycleChecks": 21,
+    "longTasks": [],
+    "maxTimerDelayMs": 15.5,
+    "rendererHeapPeakBytes": 53833840,
+    "rendererHeapFinalBytes": 9982577,
+    "browserPrivatePeakBytes": 496046080,
+    "browserPrivateInitialBytes": 253046784,
+    "browserPrivateFinalBytes": 406626304,
+    "skippedProcessSamples": 3,
+    "images": [
+      {
+        "file": "astraforceshield.png",
+        "elapsedMs": 1194.9000000357628,
+        "dimensions": {
+          "width": 323,
+          "height": 469
+        }
+      },
+      {
+        "file": "berserked.png",
+        "elapsedMs": 1306.6000000238419,
+        "dimensions": {
+          "width": 321,
+          "height": 530
+        }
+      },
+      {
+        "file": "commandingforceearring.png",
+        "elapsedMs": 1238.800000011921,
+        "dimensions": {
+          "width": 325,
+          "height": 558
+        }
+      },
+      {
+        "file": "cursedspellbook.png",
+        "elapsedMs": 818.6999999880791,
+        "dimensions": {
+          "width": 314,
+          "height": 450
+        }
+      },
+      {
+        "file": "destinyaxe.png",
+        "elapsedMs": 1430.5,
+        "dimensions": {
+          "width": 319,
+          "height": 628
+        }
+      },
+      {
+        "file": "dreamybelt.png",
+        "elapsedMs": 1272.199999988079,
+        "dimensions": {
+          "width": 318,
+          "height": 608
+        }
+      },
+      {
+        "file": "endlessterror.png",
+        "elapsedMs": 981.6000000238419,
+        "dimensions": {
+          "width": 321,
+          "height": 497
+        }
+      },
+      {
+        "file": "eternalknighpants.png",
+        "elapsedMs": 1149.1000000238419,
+        "dimensions": {
+          "width": 317,
+          "height": 528
+        }
+      },
+      {
+        "file": "eternalknightarmor.png",
+        "elapsedMs": 1167.300000011921,
+        "dimensions": {
+          "width": 321,
+          "height": 545
+        }
+      },
+      {
+        "file": "eternalknightcape.png",
+        "elapsedMs": 1186.8999999761581,
+        "dimensions": {
+          "width": 313,
+          "height": 513
+        }
+      },
+      {
+        "file": "eternalknightgloves.png",
+        "elapsedMs": 1205,
+        "dimensions": {
+          "width": 310,
+          "height": 519
+        }
+      },
+      {
+        "file": "eternalknighthelm.png",
+        "elapsedMs": 1207.800000011921,
+        "dimensions": {
+          "width": 320,
+          "height": 529
+        }
+      },
+      {
+        "file": "eternalknightshoes.png",
+        "elapsedMs": 1101.3999999761581,
+        "dimensions": {
+          "width": 323,
+          "height": 523
+        }
+      },
+      {
+        "file": "eternalknightshoulder.png",
+        "elapsedMs": 982.0999999642372,
+        "dimensions": {
+          "width": 323,
+          "height": 462
+        }
+      },
+      {
+        "file": "magiceyepatch.png",
+        "elapsedMs": 1172.3999999761581,
+        "dimensions": {
+          "width": 316,
+          "height": 572
+        }
+      },
+      {
+        "file": "mitrasragewarrior.png",
+        "elapsedMs": 672.0999999642372,
+        "dimensions": {
+          "width": 318,
+          "height": 381
+        }
+      },
+      {
+        "file": "oathofdeath.png",
+        "elapsedMs": 1258.2999999523163,
+        "dimensions": {
+          "width": 320,
+          "height": 559
+        }
+      },
+      {
+        "file": "sourceofsuffering.png",
+        "elapsedMs": 1222.300000011921,
+        "dimensions": {
+          "width": 321,
+          "height": 563
+        }
+      },
+      {
+        "file": "superiorgolluxring.png",
+        "elapsedMs": 1008.8999999761581,
+        "dimensions": {
+          "width": 319,
+          "height": 540
+        }
+      },
+      {
+        "file": "totalcontrol.png",
+        "elapsedMs": 1007.4000000357628,
+        "dimensions": {
+          "width": 322,
+          "height": 498
+        }
+      },
+      {
+        "file": "whisperofthesource.png",
+        "elapsedMs": 952.1999999880791,
+        "dimensions": {
+          "width": 320,
+          "height": 514
+        }
+      }
+    ],
+    "assets": [
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "encodedDataLength": 3905992
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/lang/eng.traineddata.gz",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "encodedDataLength": 2953107
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      }
+    ]
+  },
+  "singleAfter": {
+    "latency": {
+      "count": 21,
+      "meanMs": 1099.1380952397983,
+      "medianMs": 1132.1000000238419,
+      "worstMs": 1353.5
+    },
+    "firstImageMs": 1132.1000000238419,
+    "warmWorkerLatency": null,
+    "firstWorkerInitializationMs": 222.30000001192093,
+    "cachedWorkerInitialization": {
+      "count": 20,
+      "meanMs": 95.25,
+      "medianMs": 95.25,
+      "worstMs": 100.69999998807907
+    },
+    "retries": 37,
+    "completedWorkerPassesIncludingLifecycleChecks": 58,
+    "apiRequestsIncludingLifecycleChecks": 21,
+    "longTasks": [],
+    "maxTimerDelayMs": 14.600000023841858,
+    "rendererHeapPeakBytes": 49395859,
+    "rendererHeapFinalBytes": 9940737,
+    "browserPrivatePeakBytes": 501915648,
+    "browserPrivateInitialBytes": 258777088,
+    "browserPrivateFinalBytes": 408621056,
+    "skippedProcessSamples": 2,
+    "images": [
+      {
+        "file": "astraforceshield.png",
+        "elapsedMs": 1132.1000000238419,
+        "dimensions": {
+          "width": 323,
+          "height": 469
+        }
+      },
+      {
+        "file": "berserked.png",
+        "elapsedMs": 1212.300000011921,
+        "dimensions": {
+          "width": 321,
+          "height": 530
+        }
+      },
+      {
+        "file": "commandingforceearring.png",
+        "elapsedMs": 1193.6000000238419,
+        "dimensions": {
+          "width": 325,
+          "height": 558
+        }
+      },
+      {
+        "file": "cursedspellbook.png",
+        "elapsedMs": 818,
+        "dimensions": {
+          "width": 314,
+          "height": 450
+        }
+      },
+      {
+        "file": "destinyaxe.png",
+        "elapsedMs": 1353.5,
+        "dimensions": {
+          "width": 319,
+          "height": 628
+        }
+      },
+      {
+        "file": "dreamybelt.png",
+        "elapsedMs": 1266.300000011921,
+        "dimensions": {
+          "width": 318,
+          "height": 608
+        }
+      },
+      {
+        "file": "endlessterror.png",
+        "elapsedMs": 974.8000000119209,
+        "dimensions": {
+          "width": 321,
+          "height": 497
+        }
+      },
+      {
+        "file": "eternalknighpants.png",
+        "elapsedMs": 1106.6000000238419,
+        "dimensions": {
+          "width": 317,
+          "height": 528
+        }
+      },
+      {
+        "file": "eternalknightarmor.png",
+        "elapsedMs": 1156,
+        "dimensions": {
+          "width": 321,
+          "height": 545
+        }
+      },
+      {
+        "file": "eternalknightcape.png",
+        "elapsedMs": 1172.5,
+        "dimensions": {
+          "width": 313,
+          "height": 513
+        }
+      },
+      {
+        "file": "eternalknightgloves.png",
+        "elapsedMs": 1195.8999999761581,
+        "dimensions": {
+          "width": 310,
+          "height": 519
+        }
+      },
+      {
+        "file": "eternalknighthelm.png",
+        "elapsedMs": 1276.0999999642372,
+        "dimensions": {
+          "width": 320,
+          "height": 529
+        }
+      },
+      {
+        "file": "eternalknightshoes.png",
+        "elapsedMs": 1098.800000011921,
+        "dimensions": {
+          "width": 323,
+          "height": 523
+        }
+      },
+      {
+        "file": "eternalknightshoulder.png",
+        "elapsedMs": 923.8999999761581,
+        "dimensions": {
+          "width": 323,
+          "height": 462
+        }
+      },
+      {
+        "file": "magiceyepatch.png",
+        "elapsedMs": 1120.6000000238419,
+        "dimensions": {
+          "width": 316,
+          "height": 572
+        }
+      },
+      {
+        "file": "mitrasragewarrior.png",
+        "elapsedMs": 651.6000000238419,
+        "dimensions": {
+          "width": 318,
+          "height": 381
+        }
+      },
+      {
+        "file": "oathofdeath.png",
+        "elapsedMs": 1239.800000011921,
+        "dimensions": {
+          "width": 320,
+          "height": 559
+        }
+      },
+      {
+        "file": "sourceofsuffering.png",
+        "elapsedMs": 1235.8999999761581,
+        "dimensions": {
+          "width": 321,
+          "height": 563
+        }
+      },
+      {
+        "file": "superiorgolluxring.png",
+        "elapsedMs": 1020.9000000357628,
+        "dimensions": {
+          "width": 319,
+          "height": 540
+        }
+      },
+      {
+        "file": "totalcontrol.png",
+        "elapsedMs": 1021.0999999642372,
+        "dimensions": {
+          "width": 322,
+          "height": 498
+        }
+      },
+      {
+        "file": "whisperofthesource.png",
+        "elapsedMs": 911.5999999642372,
+        "dimensions": {
+          "width": 320,
+          "height": 514
+        }
+      }
+    ],
+    "assets": [
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "encodedDataLength": 3905992
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/lang/eng.traineddata.gz",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "encodedDataLength": 2953107
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      }
+    ]
+  },
+  "batchBefore": {
+    "latency": {
+      "count": 21,
+      "meanMs": 1001.1714285697255,
+      "medianMs": 1030.2999999523163,
+      "worstMs": 1218.699999988079
+    },
+    "firstImageMs": 1118,
+    "warmWorkerLatency": {
+      "count": 20,
+      "meanMs": 995.3299999982119,
+      "medianMs": 1021.9999999701977,
+      "worstMs": 1218.699999988079
+    },
+    "totalBatchMs": 21309.5,
+    "firstWorkerInitializationMs": 206.19999998807907,
+    "cachedWorkerInitialization": {
+      "count": 2,
+      "meanMs": 97.25,
+      "medianMs": 97.25,
+      "worstMs": 99.19999998807907
+    },
+    "retries": 37,
+    "completedWorkerPassesIncludingLifecycleChecks": 64,
+    "apiRequestsIncludingLifecycleChecks": 65,
+    "snapshotCalls": 1321,
+    "snapshotTotalMs": 8450.900001347065,
+    "longTasks": [
+      {
+        "start": 17327.600000023842,
+        "duration": 55
+      },
+      {
+        "start": 18564.100000023842,
+        "duration": 52
+      },
+      {
+        "start": 19534,
+        "duration": 55
+      },
+      {
+        "start": 21513.30000001192,
+        "duration": 69
+      },
+      {
+        "start": 21672.30000001192,
+        "duration": 53
+      },
+      {
+        "start": 21731.900000035763,
+        "duration": 56
+      },
+      {
+        "start": 21794.900000035763,
+        "duration": 58
+      },
+      {
+        "start": 21859.100000023842,
+        "duration": 55
+      },
+      {
+        "start": 22540.30000001192,
+        "duration": 69
+      },
+      {
+        "start": 23182.100000023842,
+        "duration": 52
+      }
+    ],
+    "maxTimerDelayMs": 46.69999998807907,
+    "rendererHeapPeakBytes": 46368801,
+    "rendererHeapFinalBytes": 40291700,
+    "browserPrivatePeakBytes": 550715392,
+    "browserPrivateInitialBytes": 277790720,
+    "browserPrivateFinalBytes": 455983104,
+    "skippedProcessSamples": 2,
+    "images": [
+      {
+        "file": "astraforceshield.png",
+        "elapsedMs": 1118,
+        "dimensions": {
+          "width": 323,
+          "height": 469
+        }
+      },
+      {
+        "file": "berserked.png",
+        "elapsedMs": 1013.6999999880791,
+        "dimensions": {
+          "width": 321,
+          "height": 530
+        }
+      },
+      {
+        "file": "commandingforceearring.png",
+        "elapsedMs": 942.1999999880791,
+        "dimensions": {
+          "width": 325,
+          "height": 558
+        }
+      },
+      {
+        "file": "cursedspellbook.png",
+        "elapsedMs": 631.3999999761581,
+        "dimensions": {
+          "width": 314,
+          "height": 450
+        }
+      },
+      {
+        "file": "destinyaxe.png",
+        "elapsedMs": 1159.9000000357628,
+        "dimensions": {
+          "width": 319,
+          "height": 628
+        }
+      },
+      {
+        "file": "dreamybelt.png",
+        "elapsedMs": 1094.699999988079,
+        "dimensions": {
+          "width": 318,
+          "height": 608
+        }
+      },
+      {
+        "file": "endlessterror.png",
+        "elapsedMs": 736.6000000238419,
+        "dimensions": {
+          "width": 321,
+          "height": 497
+        }
+      },
+      {
+        "file": "eternalknighpants.png",
+        "elapsedMs": 1032.199999988079,
+        "dimensions": {
+          "width": 317,
+          "height": 528
+        }
+      },
+      {
+        "file": "eternalknightarmor.png",
+        "elapsedMs": 1030.3999999761581,
+        "dimensions": {
+          "width": 321,
+          "height": 545
+        }
+      },
+      {
+        "file": "eternalknightcape.png",
+        "elapsedMs": 1000.6999999880791,
+        "dimensions": {
+          "width": 313,
+          "height": 513
+        }
+      },
+      {
+        "file": "eternalknightgloves.png",
+        "elapsedMs": 993,
+        "dimensions": {
+          "width": 310,
+          "height": 519
+        }
+      },
+      {
+        "file": "eternalknighthelm.png",
+        "elapsedMs": 1159.0999999642372,
+        "dimensions": {
+          "width": 320,
+          "height": 529
+        }
+      },
+      {
+        "file": "eternalknightshoes.png",
+        "elapsedMs": 1175.800000011921,
+        "dimensions": {
+          "width": 323,
+          "height": 523
+        }
+      },
+      {
+        "file": "eternalknightshoulder.png",
+        "elapsedMs": 918.3999999761581,
+        "dimensions": {
+          "width": 323,
+          "height": 462
+        }
+      },
+      {
+        "file": "magiceyepatch.png",
+        "elapsedMs": 1099.6000000238419,
+        "dimensions": {
+          "width": 316,
+          "height": 572
+        }
+      },
+      {
+        "file": "mitrasragewarrior.png",
+        "elapsedMs": 602.3000000119209,
+        "dimensions": {
+          "width": 318,
+          "height": 381
+        }
+      },
+      {
+        "file": "oathofdeath.png",
+        "elapsedMs": 1218.699999988079,
+        "dimensions": {
+          "width": 320,
+          "height": 559
+        }
+      },
+      {
+        "file": "sourceofsuffering.png",
+        "elapsedMs": 1211.800000011921,
+        "dimensions": {
+          "width": 321,
+          "height": 563
+        }
+      },
+      {
+        "file": "superiorgolluxring.png",
+        "elapsedMs": 951.7000000476837,
+        "dimensions": {
+          "width": 319,
+          "height": 540
+        }
+      },
+      {
+        "file": "totalcontrol.png",
+        "elapsedMs": 1030.2999999523163,
+        "dimensions": {
+          "width": 322,
+          "height": 498
+        }
+      },
+      {
+        "file": "whisperofthesource.png",
+        "elapsedMs": 904.1000000238419,
+        "dimensions": {
+          "width": 320,
+          "height": 514
+        }
+      }
+    ],
+    "lifecycle": {
+      "repeats": [
+        {
+          "elapsedMs": 1011.0999999642372,
+          "status": "review"
+        },
+        {
+          "elapsedMs": 986.8000000119209,
+          "status": "review"
+        }
+      ],
+      "cancellation": {
+        "result": "AbortError",
+        "elapsedMs": 0.5,
+        "status": "cancelled"
+      },
+      "activeWorkers": 0
+    },
+    "assets": [
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "encodedDataLength": 3905992
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/lang/eng.traineddata.gz",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "encodedDataLength": 2953107
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      }
+    ]
+  },
+  "batchAfter": {
+    "latency": {
+      "count": 21,
+      "meanMs": 947.5428571388835,
+      "medianMs": 959,
+      "worstMs": 1216.5
+    },
+    "firstImageMs": 1109.1000000238419,
+    "warmWorkerLatency": {
+      "count": 20,
+      "meanMs": 939.4649999946356,
+      "medianMs": 949.5999999940395,
+      "worstMs": 1216.5
+    },
+    "totalBatchMs": 19902.5,
+    "firstWorkerInitializationMs": 214.19999998807907,
+    "cachedWorkerInitialization": {
+      "count": 2,
+      "meanMs": 105.34999999403954,
+      "medianMs": 105.34999999403954,
+      "worstMs": 112.5
+    },
+    "retries": 37,
+    "completedWorkerPassesIncludingLifecycleChecks": 64,
+    "apiRequestsIncludingLifecycleChecks": 23,
+    "snapshotCalls": 1321,
+    "snapshotTotalMs": 201.60000091791153,
+    "longTasks": [],
+    "maxTimerDelayMs": 18,
+    "rendererHeapPeakBytes": 50957967,
+    "rendererHeapFinalBytes": 45710540,
+    "browserPrivatePeakBytes": 527273984,
+    "browserPrivateInitialBytes": 272347136,
+    "browserPrivateFinalBytes": 451620864,
+    "skippedProcessSamples": 1,
+    "images": [
+      {
+        "file": "astraforceshield.png",
+        "elapsedMs": 1109.1000000238419,
+        "dimensions": {
+          "width": 323,
+          "height": 469
+        }
+      },
+      {
+        "file": "berserked.png",
+        "elapsedMs": 1070.800000011921,
+        "dimensions": {
+          "width": 321,
+          "height": 530
+        }
+      },
+      {
+        "file": "commandingforceearring.png",
+        "elapsedMs": 967.1000000238419,
+        "dimensions": {
+          "width": 325,
+          "height": 558
+        }
+      },
+      {
+        "file": "cursedspellbook.png",
+        "elapsedMs": 614.1999999880791,
+        "dimensions": {
+          "width": 314,
+          "height": 450
+        }
+      },
+      {
+        "file": "destinyaxe.png",
+        "elapsedMs": 1214.8999999761581,
+        "dimensions": {
+          "width": 319,
+          "height": 628
+        }
+      },
+      {
+        "file": "dreamybelt.png",
+        "elapsedMs": 1014.5999999642372,
+        "dimensions": {
+          "width": 318,
+          "height": 608
+        }
+      },
+      {
+        "file": "endlessterror.png",
+        "elapsedMs": 742.5,
+        "dimensions": {
+          "width": 321,
+          "height": 497
+        }
+      },
+      {
+        "file": "eternalknighpants.png",
+        "elapsedMs": 889.1999999880791,
+        "dimensions": {
+          "width": 317,
+          "height": 528
+        }
+      },
+      {
+        "file": "eternalknightarmor.png",
+        "elapsedMs": 940.1999999880791,
+        "dimensions": {
+          "width": 321,
+          "height": 545
+        }
+      },
+      {
+        "file": "eternalknightcape.png",
+        "elapsedMs": 916.8000000119209,
+        "dimensions": {
+          "width": 313,
+          "height": 513
+        }
+      },
+      {
+        "file": "eternalknightgloves.png",
+        "elapsedMs": 959,
+        "dimensions": {
+          "width": 310,
+          "height": 519
+        }
+      },
+      {
+        "file": "eternalknighthelm.png",
+        "elapsedMs": 1046,
+        "dimensions": {
+          "width": 320,
+          "height": 529
+        }
+      },
+      {
+        "file": "eternalknightshoes.png",
+        "elapsedMs": 1023.9000000357628,
+        "dimensions": {
+          "width": 323,
+          "height": 523
+        }
+      },
+      {
+        "file": "eternalknightshoulder.png",
+        "elapsedMs": 856.3999999761581,
+        "dimensions": {
+          "width": 323,
+          "height": 462
+        }
+      },
+      {
+        "file": "magiceyepatch.png",
+        "elapsedMs": 1009.0999999642372,
+        "dimensions": {
+          "width": 316,
+          "height": 572
+        }
+      },
+      {
+        "file": "mitrasragewarrior.png",
+        "elapsedMs": 571.5999999642372,
+        "dimensions": {
+          "width": 318,
+          "height": 381
+        }
+      },
+      {
+        "file": "oathofdeath.png",
+        "elapsedMs": 1216.5,
+        "dimensions": {
+          "width": 320,
+          "height": 559
+        }
+      },
+      {
+        "file": "sourceofsuffering.png",
+        "elapsedMs": 1095.5999999642372,
+        "dimensions": {
+          "width": 321,
+          "height": 563
+        }
+      },
+      {
+        "file": "superiorgolluxring.png",
+        "elapsedMs": 916.6999999880791,
+        "dimensions": {
+          "width": 319,
+          "height": 540
+        }
+      },
+      {
+        "file": "totalcontrol.png",
+        "elapsedMs": 921.4000000357628,
+        "dimensions": {
+          "width": 322,
+          "height": 498
+        }
+      },
+      {
+        "file": "whisperofthesource.png",
+        "elapsedMs": 802.8000000119209,
+        "dimensions": {
+          "width": 320,
+          "height": 514
+        }
+      }
+    ],
+    "confirmationAndApplication": {
+      "elapsedMs": 697.8999999761581,
+      "apiRequests": 0
+    },
+    "lifecycle": {
+      "repeats": [
+        {
+          "elapsedMs": 1103.5,
+          "status": "review"
+        },
+        {
+          "elapsedMs": 1024.2000000476837,
+          "status": "review"
+        }
+      ],
+      "cancellation": {
+        "result": "AbortError",
+        "elapsedMs": 0.5999999642372131,
+        "status": "cancelled"
+      },
+      "activeWorkers": 0
+    },
+    "assets": [
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "encodedDataLength": 3905992
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/lang/eng.traineddata.gz",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "encodedDataLength": 2953107
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "method": "GET",
+        "status": 200,
+        "fromDiskCache": true,
+        "fromServiceWorker": false,
+        "encodedDataLength": 0
+      },
+      {
+        "path": "/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "method": "GET"
+      }
+    ]
+  },
+  "buildAssets": {
+    "entries": [
+      {
+        "path": "assets/AnimatedNumber-BXj0Mlaz.js",
+        "bytes": 18112,
+        "gzipBytes": 6819
+      },
+      {
+        "path": "assets/BugReportPage-Bx_TKOZ7.js",
+        "bytes": 8445,
+        "gzipBytes": 3277
+      },
+      {
+        "path": "assets/BugReportPage-EjOJpAHg.css",
+        "bytes": 2763,
+        "gzipBytes": 873
+      },
+      {
+        "path": "assets/cubeCosts-Dv1ACQrN.js",
+        "bytes": 158,
+        "gzipBytes": 148
+      },
+      {
+        "path": "assets/engine-CQETsRjn.js",
+        "bytes": 1966,
+        "gzipBytes": 963
+      },
+      {
+        "path": "assets/EquipmentAnalysis-Dam1gd3r.js",
+        "bytes": 18971,
+        "gzipBytes": 5794
+      },
+      {
+        "path": "assets/equipmentGroups-BNX4ldZ2.js",
+        "bytes": 1358,
+        "gzipBytes": 805
+      },
+      {
+        "path": "assets/equipmentLines-D0HUa_Mc.js",
+        "bytes": 2578,
+        "gzipBytes": 1287
+      },
+      {
+        "path": "assets/EquipmentPage-tM12tbC0.js",
+        "bytes": 2345,
+        "gzipBytes": 1018
+      },
+      {
+        "path": "assets/EquipmentPlanner-DtMU75Lv.js",
+        "bytes": 5279,
+        "gzipBytes": 2158
+      },
+      {
+        "path": "assets/EquipmentStats-CNAqv-yc.js",
+        "bytes": 49374,
+        "gzipBytes": 14055
+      },
+      {
+        "path": "assets/EquipmentStats-DhbsrBo-.css",
+        "bytes": 14447,
+        "gzipBytes": 2940
+      },
+      {
+        "path": "assets/EquipmentWindow-MlbsMWGT.js",
+        "bytes": 12606,
+        "gzipBytes": 4250
+      },
+      {
+        "path": "assets/FlameCalculator-CI5rx7Wd.js",
+        "bytes": 10861,
+        "gzipBytes": 3911
+      },
+      {
+        "path": "assets/FlameCalculator-CJJ26VeF.css",
+        "bytes": 4067,
+        "gzipBytes": 1079
+      },
+      {
+        "path": "assets/flameEquipment-JM1gweqX.js",
+        "bytes": 122402,
+        "gzipBytes": 14245
+      },
+      {
+        "path": "assets/flameWeapons-Db4rWEGO.js",
+        "bytes": 3458,
+        "gzipBytes": 1415
+      },
+      {
+        "path": "assets/index-B5GHvVwM.css",
+        "bytes": 87075,
+        "gzipBytes": 15881
+      },
+      {
+        "path": "assets/index-DkeXtL21.js",
+        "bytes": 265358,
+        "gzipBytes": 82675
+      },
+      {
+        "path": "assets/loading-DmK0cVeg.js",
+        "bytes": 161543,
+        "gzipBytes": 52981
+      },
+      {
+        "path": "assets/loading-DuIcn-h_.css",
+        "bytes": 13965,
+        "gzipBytes": 3721
+      },
+      {
+        "path": "assets/numberFormat-CZJLBVsh.js",
+        "bytes": 535,
+        "gzipBytes": 340
+      },
+      {
+        "path": "assets/PotentialCalculator-BQBV9tPn.js",
+        "bytes": 13207,
+        "gzipBytes": 4663
+      },
+      {
+        "path": "assets/PotentialCalculator-BwpqNSgy.css",
+        "bytes": 3568,
+        "gzipBytes": 950
+      },
+      {
+        "path": "assets/RollBudget-TcbpZ8lg.js",
+        "bytes": 6090,
+        "gzipBytes": 2033
+      },
+      {
+        "path": "assets/ScreenshotImport-5ta_Dqi4.js",
+        "bytes": 73067,
+        "gzipBytes": 24164
+      },
+      {
+        "path": "assets/StarForceCalculator-Bqen2jbi.js",
+        "bytes": 46720,
+        "gzipBytes": 13526
+      },
+      {
+        "path": "assets/StarForceCalculator-CahBkbxg.css",
+        "bytes": 11462,
+        "gzipBytes": 2832
+      },
+      {
+        "path": "assets/StarForceEnhancementSettings-CqRr76du.js",
+        "bytes": 2135,
+        "gzipBytes": 966
+      },
+      {
+        "path": "assets/useCalculationRequest-BRJjV2wj.js",
+        "bytes": 1409,
+        "gzipBytes": 670
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-lstm.wasm",
+        "bytes": 2855361,
+        "gzipBytes": 1064739
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-lstm.wasm.js",
+        "bytes": 3896484,
+        "gzipBytes": 1455603
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm",
+        "bytes": 2862266,
+        "gzipBytes": 1066083
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+        "bytes": 3905767,
+        "gzipBytes": 1457906
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd.wasm",
+        "bytes": 3456075,
+        "gzipBytes": 1309025
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-relaxedsimd.wasm.js",
+        "bytes": 4697227,
+        "gzipBytes": 1762079
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-simd-lstm.wasm",
+        "bytes": 2857601,
+        "gzipBytes": 1065210
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-simd-lstm.wasm.js",
+        "bytes": 3899472,
+        "gzipBytes": 1456421
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-simd.wasm",
+        "bytes": 3451410,
+        "gzipBytes": 1307551
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core-simd.wasm.js",
+        "bytes": 4690932,
+        "gzipBytes": 1761821
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core.wasm",
+        "bytes": 3449168,
+        "gzipBytes": 1306773
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/core/tesseract-core.wasm.js",
+        "bytes": 4687944,
+        "gzipBytes": 1760787
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/lang/eng.traineddata.gz",
+        "bytes": 2952873,
+        "gzipBytes": 2948231
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/LICENSE-core.txt",
+        "bytes": 11358,
+        "gzipBytes": 3927
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/LICENSE-tesseract.txt",
+        "bytes": 11357,
+        "gzipBytes": 3926
+      },
+      {
+        "path": "ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/worker.min.js",
+        "bytes": 111307,
+        "gzipBytes": 33865
+      }
+    ],
+    "initialJavaScript": [
+      {
+        "path": "assets/equipmentLines-D0HUa_Mc.js",
+        "bytes": 2578,
+        "gzipBytes": 1287
+      },
+      {
+        "path": "assets/flameEquipment-JM1gweqX.js",
+        "bytes": 122402,
+        "gzipBytes": 14245
+      },
+      {
+        "path": "assets/flameWeapons-Db4rWEGO.js",
+        "bytes": 3458,
+        "gzipBytes": 1415
+      },
+      {
+        "path": "assets/index-DkeXtL21.js",
+        "bytes": 265358,
+        "gzipBytes": 82675
+      },
+      {
+        "path": "assets/loading-DmK0cVeg.js",
+        "bytes": 161543,
+        "gzipBytes": 52981
+      }
+    ],
+    "initialJavaScriptBytes": 555339,
+    "note": "Local production files and computed gzip sizes, not deployed transfer sizes; initial static JS import graph excludes route prefetches and CSS/images."
+  },
+  "limitations": [
+    "No unseen or real unsupported/malformed-tooltip image set; no generalization or whole-image rejection accuracy claim.",
+    "Single harness starts a new worker per file; batch uses one warm worker. Single timing excludes decode; batch image timing includes decode and review capture.",
+    "Renderer heap sampled at 50ms excludes workers/WASM/GPU; Windows private committed bytes sampled about once per second include isolated browser processes, not physical memory. Samples can miss peaks; no forced GC.",
+    "Transient process lookup failures were skipped and counted. Instrumentation and CDP worker auto-attachment add overhead; these are local desktop development runs, not production/mobile latency.",
+    "Queue harness models UI snapshot subscription but does not measure React render/paint costs. Timer delays and long tasks are separate metrics.",
+    "Worker script network completion bytes unavailable in CDP capture; use local build size, not an invented transfer count. Deployed network compression/cache headers not measured.",
+    "Single before/after variation is noise, not an optimization claim. Cached batch confirmation yields per row to keep input/cancellation responsive."
+  ]
+}

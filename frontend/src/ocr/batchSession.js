@@ -8,6 +8,7 @@ import { importEquipment } from '../data/equipmentSave.js'
 import { supportsStarForce } from '../data/starforce.js'
 import { FLAME_SLOTS, potentialEquipmentType } from '../data/flameEquipment.js'
 import { editorCorrections, mergeRecognitionDrafts } from './importDraft.js'
+import { createImportReview, importReviewEntry } from './importChanges.js'
 
 export const BATCH_LIMITS = Object.freeze({ files: 24, bytes: 48 * 1024 * 1024, reviewBytes: 16 * 1024 * 1024 })
 const abort = () => new DOMException('Batch operation cancelled.', 'AbortError')
@@ -29,6 +30,24 @@ export function createBatchSession({ equipmentClass, onChange = () => {}, create
   createSource = createScreenshotSession, createPipeline = createRecognitionPipeline, request,
   inspect = inspectScreenshot, hash = hashFile, limits = BATCH_LIMITS } = {}) {
   const rows = new Map(), options = createRecognitionOptions(request)
+  // Progress changes frequently; review evidence changes only after validation.
+  // Cache detached, recursively frozen presentation copies, never private records.
+  const presentations = new WeakMap()
+  const replacementApprovals = new WeakMap()
+  function immutableCopy(value) {
+    if (!value) return value
+    if (!presentations.has(value)) {
+      const freeze = object => {
+        if (object && typeof object === 'object' && !Object.isFrozen(object)) {
+          for (const child of Object.values(object)) freeze(child)
+          Object.freeze(object)
+        }
+        return object
+      }
+      presentations.set(value, freeze(structuredClone(value)))
+    }
+    return presentations.get(value)
+  }
   let ocr = null, preview = null, previewCanvas = null, active = null, busy = false, closed = false, epoch = 0, sequence = 0
   function emit() { if (!closed) onChange() }
   function check(token) { if (closed || token !== epoch) throw abort() }
@@ -91,7 +110,7 @@ export function createBatchSession({ equipmentClass, onChange = () => {}, create
   async function validateRow(row, edits, token) {
     if (!row.candidate) throw new Error('Recognize the screenshot first.')
     active = row
-    const candidate = await row.pipeline.revalidate(row.candidate, edits, { reviewOptions: true })
+    const candidate = await row.pipeline.revalidate(row.candidate, edits, { reviewOptions: true, seeds: row.snapshots })
     check(token); capture(row, candidate); active = null
     return candidate
   }
@@ -102,28 +121,37 @@ export function createBatchSession({ equipmentClass, onChange = () => {}, create
     if ((needs.incomplete || row.needsPartial) && !row.incomplete) throw new Error(`${row.name}: explicitly confirm incomplete enhancement import.`)
     return needs
   }
-  async function acceptedRows(ids, profileText, token) {
+  async function acceptedRows(ids, profileText, token, { summary = false, removeConflicts = false } = {}) {
     const profile = importEquipment(profileText)
     if (profile.equipmentClass !== equipmentClass) throw new Error('Equipment class changed; reopen screenshot import.')
     if (!ids.length || new Set(ids).size !== ids.length) throw new Error('Choose distinct screenshots to confirm.')
     const selected = ids.map(entry)
     for (const row of selected) requireConsent(row, profile)
     // Duplicate destinations and overall/bottom conflicts are rejected atomically.
-    mergeRecognitionDrafts(profileText, selected.map(row => ({ equipment: row.candidate.fields.equipment.value, updates: {} })))
+    if (!summary) mergeRecognitionDrafts(profileText, selected.map(row => ({ equipment: row.candidate.fields.equipment.value, updates: {} })), { removeConflicts })
     const accepted = []
     for (const row of selected) {
+      // Cached option validation can otherwise chain every row through microtasks
+      // without giving input/cancellation or painting a turn on the main thread.
+      await new Promise(resolve => setTimeout(resolve, 0))
+      check(token)
       active = row
-      const value = await row.pipeline.accept(row.candidate, { fields: row.fields, acceptPartialFlames: row.partialFlames })
+      const value = await row.pipeline.accept(row.candidate, { fields: row.fields, acceptPartialFlames: row.partialFlames, seeds: row.snapshots })
       check(token); capture(row, value.candidate); requireConsent(row, profile)
       if (!Object.keys(value.updates).length) throw new Error(`${row.name}: no supported enhancements selected.`)
       accepted.push(value)
     }
-    return { selected, text: mergeRecognitionDrafts(profileText, accepted) }
+    return { selected, accepted, text: summary ? null : mergeRecognitionDrafts(profileText, accepted, { removeConflicts }) }
   }
   const queue = {
     get busy() { return busy },
     get closed() { return closed },
-    snapshot() { return [...rows.values()].map(({ file: _file, source: _source, pipeline: _pipeline, ...row }) => structuredClone(row)) },
+    snapshot({ immutable = false } = {}) {
+      return [...rows.values()].map(({ file: _file, source: _source, pipeline: _pipeline, candidate, snapshots, ...row }) => ({
+        ...structuredClone(row), candidate: immutable ? immutableCopy(candidate) : structuredClone(candidate),
+        snapshots: immutable ? immutableCopy(snapshots) : structuredClone(snapshots),
+      }))
+    },
     async add(files) {
       return exclusive(async token => {
         const inputs = Array.from(files)
@@ -174,14 +202,25 @@ export function createBatchSession({ equipmentClass, onChange = () => {}, create
       const row = entry(id); Object.assign(row, changes, { confirmed: false }); emit()
     },
     confirm(ids, profile) { return exclusive(async token => {
-      const { selected } = await acceptedRows(ids, profile, token)
-      check(token); for (const row of selected) row.confirmed = true
+      const { selected } = await acceptedRows(ids, profile, token, { removeConflicts: true })
+      check(token); for (const row of selected) { row.confirmed = true; replacementApprovals.set(row, profile) }
       emit()
     }) },
     apply(profile) { return exclusive(async token => {
       const ids = [...rows.values()].filter(row => row.confirmed).map(row => row.id)
       const result = await acceptedRows(ids, profile, token)
       check(token); return result.text // Caller performs exactly one imported-draft update.
+    }) },
+    prepareSummary(profile) { return exclusive(async token => {
+      const ids = [...rows.values()].filter(row => row.confirmed).map(row => row.id)
+      const result = await acceptedRows(ids, profile, token, { summary: true })
+      check(token)
+      const accepted = new Map(result.selected.map((row, index) => [row.id, result.accepted[index]]))
+      for (const row of result.selected) row.confirmed = true
+      const review = createImportReview(profile, [...rows.values()].map(row => importReviewEntry(row.id, accepted.get(row.id), row.candidate,
+        { label: row.name, selectedFields: row.fields, replacementConfirmed: row.replace && replacementApprovals.get(row) === profile })))
+      releasePreview(); ocr?.cancel()
+      return review
     }) },
     preview(id, canvas) { return exclusive(async token => {
       releasePreview(); const row = entry(id)
