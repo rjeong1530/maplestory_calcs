@@ -303,4 +303,38 @@ See the [transfer guide](../examples/laddering/GOLLUX_TRANSFER.md) and
 
 ### OCR final comparison
 
-After resolving a single screenshot or confirming batch rows, choose **Review Changes**. Compare the current setup draft with the proposed result, select equipment, and explicitly approve replacements or conflicting slot removals. **Apply Selected Changes** updates the draft; only **Save equips** persists it. Back retains recognition results, Cancel leaves the draft untouched, and a changed draft requires Refresh before application. See [implementation and validation results](../docs/OCR_IMPLEMENTATION.md#final-review-changes-step-2026-12-10).
+Batch uploads are read automatically from start to finish. Fix only flagged items, then choose **Review Changes**; clean items need no individual confirmation. Single-image imports use the same final comparison. Compare the current setup draft with the proposed result, select equipment, and explicitly approve replacements or conflicting slot removals. **Apply Selected Changes** updates the draft; only **Save equips** persists it. Back retains recognition results, Cancel leaves the draft untouched, and a changed draft requires Refresh before application. See [implementation and validation results](../docs/OCR_IMPLEMENTATION.md#final-review-changes-step-2026-12-10).
+
+Batch import also accepts pasted images: focus the paste area and press Ctrl+V
+(Command+V on Mac), waiting for current reading/edits to finish before adding
+another image. Review details start collapsed and include combined flame stats
+from retained canonical options, without additional API requests. Enhancements
+the matched equipment cannot have are marked **Not applicable** and do not
+trigger attention or incomplete-import consent. Supported unreadable/partial
+stats still require review; changing identity cannot retain an inapplicable
+flame-consent requirement.
+
+### Final pre-deployment verification (2026-12-15)
+
+**READY for controlled frontend deployment**, covering the OCR branch and the
+reviewed working-tree fixes. No backend/schema migration is required. Final
+checks passed 234 frontend tests, 185 backend tests, lint, production build,
+six-page prerender checks, real OCR protocol/lifecycle tests, single/batch UI
+tests, and existing Firefox/Chrome calculator/manual regressions. Production
+single/batch fixtures retain 21/21 IDs, 19/19 supported stars, 56/56 flame pairs,
+60/60 ordered potential lines and zero incorrect accepted values. The actual
+`dist` application also passed all six routes/refreshes and the real 21-image
+batch through Save and JSON export against a local backend with explicit CORS.
+
+`node --test scripts/ocr-production.test.mjs` tests the real production app;
+`OCR_PRODUCTION=1` switches the existing screenshot harnesses to production
+build/preview. See [reproduction commands, complete audit and limitations](../docs/OCR_IMPLEMENTATION.md#final-branch-and-production-audit-2026-12-15-including-post-122-fixes).
+Do not deploy a build containing the localhost audit API override: rebuild with
+the intended production `VITE_API_BASE_URL`. Live Render headers/CORS/CSP, real
+low-memory devices and unseen-image accuracy remain unverified; use the
+[post-deployment checklist](#ocr-assets-and-render-headers).
+
+Rollback by redeploying the preceding known-good frontend artifact/commit with
+its matching API configuration. Preserve localStorage and any desired exported
+draft; the storage key and JSON format are unchanged. Keep old versioned assets
+available for existing tabs and recheck routes, manual import and Save.

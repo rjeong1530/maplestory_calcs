@@ -67,6 +67,17 @@ async function harness(t, { words = fixture(), recognize, request, context = {} 
   return { pipeline, source, input, calls, requests, canvases, get allocations() { return allocations }, get closes() { return closes }, get cancels() { return cancels } }
 }
 
+test('shoulder flame absence is not an OCR failure', async t => {
+  const shoulder = equipmentChoices('shoulder', 'Hero').find(item => item.config.equipment_level === 200)
+  const h = await harness(t, { words: fixture({ name: shoulder.name, slotType: 'Shoulder Accessory', emptyFlames: true }), context: { slot: 'shoulder' } })
+  const candidate = await h.pipeline.recognize(h.input, { maxRetries: 0, reviewOptions: true })
+  assert.equal(candidate.fields.equipment.value.id, shoulder.id)
+  assert.equal(candidate.fields.flames.status, 'unsupported')
+  assert.equal(candidate.fields.flames.reason, 'enhancement-not-applicable')
+  assert.ok(h.requests.every(request => !request.path.includes('flame_equipment_type')))
+  assert.equal(candidate.updates.currentFlames, undefined)
+})
+
 test('full pipeline returns validated fields and one canonical combined options request', async t => {
   const h = await harness(t)
   const candidate = await h.pipeline.recognize(h.input, { preprocessing: { region: { x: 100, y: 50, width: 600, height: 600 }, scale: 2 } })

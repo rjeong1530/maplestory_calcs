@@ -522,3 +522,118 @@ The existing batch harness now includes a test-only React bridge (`scripts/fixtu
 Ignored diagnostic reports: `benchmark-summary-audit.json` and `benchmark-batch-summary-audit.json`. Reproduce with `node scripts/ocr-benchmark.mjs summary-audit` and `node scripts/ocr-batch.test.mjs batch-summary-audit`, with the local API running. Historical accuracy/performance baselines were not overwritten. Timings and memory samples collected by the existing harness are not promoted to a new performance baseline; extended performance benchmarking was unnecessary.
 
 **Limitations and optional improvements:** accuracy is still measured on development fixtures, with no new unseen-image evidence. Manual assistive-technology review, low-memory-device testing and authorized live-host verification remain optional follow-up/release checks from the prior audit. Automated theme/width/focus checks do not establish full visual or accessibility certification. No physical-RAM or leak-freedom claim is made. Unsupported equipment/enhancements are intentional restrictions. No merge or deployment was performed.
+
+## Batch results UI and automatic preparation (2026-12-14)
+
+Batch upload/drop now starts sequential processing immediately and reads every queued screenshot before offering Review Changes. Clean batches need no per-image approval and no separate Confirm all step. The results view shows compact equipment cards with name/icon, destination, Star Force, flame tiers and potential values. One batch progress indicator replaces internal Tesseract-stage messages; raw OCR evidence, parser status codes and the six-step indicator are removed from the batch preparation view. Evidence remains transient inside the existing pipeline for validation, not exposed in the normal batch UI.
+
+Only exceptions require action: ambiguous rings/pendants, duplicate destinations, failed recognition and missing/partial supported fields. Users can fix an item, retry or remove it after processing finishes. Optional editors reuse existing equipment controls and now have explicitly sized, aligned checkboxes, with focus/scroll moving to the selected editor. Partial flames are labeled incomplete and still require explicit consent. Ready items show their recognized values without expanding the editor. Unsupported enhancements remain excluded and clearly labeled.
+
+`prepareSummary(profile, { all: true })` revalidates every result using retained canonical option snapshots, blocks unfinished screenshots and builds the existing final comparison without per-item confirmation. Replacement approval is deferred to the final comparison; it is not bypassed. Existing partial-import consent, conflict validation, stale-draft protection, atomic application, Save/Discard semantics, worker reuse and all file/memory limits are preserved. Recognition and preprocessing are unchanged.
+
+Validation: **228 frontend tests passed**, including new whole-batch readiness/approval checks; lint, production build and six-page prerender validation passed. Both batch theme browser tests and the single-image browser regression passed. Browser coverage now verifies automatic upload/drop processing, no per-image approval for a clean batch, missing-stat and duplicate-slot blocking, compact checkbox sizing, correction, cancellation, navigation, Save and Discard. Desktop (1200px) and mobile (390px) screenshots were inspected in light/dark themes. Optional test-only captures can be generated with `OCR_UI_SCREENSHOT=1` when running `scripts/ocr-batch-ui.test.mjs`; images are written to the OS temporary directory.
+
+The existing 21-image real-worker batch harness now exercises whole-batch preparation directly. All **21 equipment results** and **156 supported comparisons** remain equal to the reviewed baseline, with **10 unsupported fields excluded**, and summary/Save/JSON export checks pass. Generated local report: `benchmark-batch-results-ui.json` (ignored). No dependency, backend, deployment or recognition changes were made; unseen-image and real mobile-device limitations remain unchanged.
+
+### Combined flame stats in batch results (2026-12-14)
+
+Batch cards now show signed combined flame stats beneath the option/tier list, including percentage units for All stats and other percentage bonuses. Totals use the row's retained canonical item-option response and the same summation helper as the existing equipment editor; dual-stat lines contribute to both stats. No new requests, recognition passes or saved fields are introduced. Partial results explicitly say "recognized lines only"; excluded, unsupported or unresolved flames and missing option lookups do not display invented totals. These are flame bonuses, not the equipment's base stats or Star Force bonuses.
+
+Validation: all 230 frontend tests, both batch theme browser tests, the single review browser test, lint and production build/prerender passed. Focused cases cover overlapping dual-stat lines, order independence, percentages, negative level reduction and unavailable values. Recognition logic is unchanged.
+
+### Review Changes panel styling fix (2026-12-14)
+
+The summary had rendered outside the importer's ContentCard, leaving text directly on the page background. It now owns a themed ContentCard with an opaque surface, padding and bounded comparison layout. Scoped styles reset the workflow list markers (preventing duplicate numbers), add explicit step/action spacing, align count values in responsive tiles, and size summary checkboxes consistently in both single and batch imports. Import/recognition behavior is unchanged.
+
+Both batch theme browser regressions and the single review test passed, including new assertions for a nontransparent summary background, list-marker reset and step spacing. Captured desktop/mobile summaries were visually inspected; lint, production build and six-page prerender validation passed. Optional `OCR_UI_SCREENSHOT=1` captures now target the final summary, saved as `ocr-summary-{theme}-{width}.png` in the OS temporary directory.
+
+### Class-specific equipment rejection messages (2026-12-14)
+
+Known exact/normalized catalog names now distinguish equipment unavailable for the selected class, incompatible destination slots and generally unsupported equipment using existing picker eligibility. When decorative name rows surround a uniquely identified catalog item, the layout adapter preserves that item's rejection rather than discarding it and reporting an ambiguous name. Truly ambiguous/unknown readings still require review; rejected items never become accepted candidates. Single and batch UIs show readable class/slot messages, and low-confidence guidance now says "verify against the screenshot." A known class/slot rejection is not mislabeled as an uncertain equipment reading.
+
+Validation: 231 frontend tests passed, including wrong-family armor, class-specific secondary, incompatible slot and decorative-row rejection cases. Single and both batch theme browser regressions, lint, production build and prerender checks passed. No equipment coverage, enhancement schema or preprocessing changes were made.
+`benchmark-class-rejection-messages.json` also verifies the 21 real screenshots retain all 156 supported comparisons, zero incorrect accepted values and all 10 unsupported fields excluded; this remains development-fixture accuracy.
+
+### Hide numeric OCR confidence (2026-12-14)
+
+Removed the numeric OCR indicator and probability disclaimer from screenshot review. Actionable uncertain-reading warnings remain; confidence data stays internal and recognition/validation is unchanged. Lint and the single-review browser regression passed, including an assertion that the indicator is absent.
+
+### Readable single-image results and identity gating (2026-12-14)
+
+Single-image review now uses a compact equipment card and three responsive stat cards with actual values, combined flame totals, short actionable statuses and aligned import checkboxes. Raw evidence dumps and internal parser-status/reason lists are removed from this normal results view. Existing manual editors and partial-flame consent remain available for supported equipment.
+
+Until equipment identity and destination are resolved, enhancement cards, import toggles, partial-consent controls and enhancement editors are hidden. Rejected items show one equipment-specific reason and recovery guidance. Batch queue cards and editors follow the same identity gate. Recognition, eligibility, semantic validation and storage behavior are unchanged; unsupported identity still produces no item-option request.
+
+Validation: the single-image browser test and both batch-theme browser tests passed, including new incompatible-equipment cases asserting no enhancement stats/checkboxes and no option requests. Desktop/mobile captures of supported and rejected single-image results were inspected. Lint, production build and six-page prerender checks passed. Optional `OCR_SINGLE_SCREENSHOT=1` produces test-only captures in the OS temporary directory.
+
+## Final branch and production audit (2026-12-15, including post-12.2 fixes)
+
+**Decision: READY for controlled frontend deployment.** No confirmed code blocker remains. This covers `ocr` at `c0f5be1` plus the reviewed working-tree changes; those changes must be included in the release. No commit, merge, push, deployment or live configuration change was performed.
+
+### Scope and decisions
+
+- Remote `main` was verified read-only at `5aa9586a2a4f85439892b44d3f78d873aa252397`, matching local `main` and the branch's ancestor. There are no competing production commits to merge or conflict markers/whitespace errors. Both OCR commits and subsequent uncommitted/untracked source files were reviewed. The only backend change is documentation; backend engines, API contracts, requirements, equipment schema/storage/import/export and planner persistence code are unchanged from `main`. A frontend-only release is sufficient against that backend revision; the actual deployed backend revision was not independently inspected.
+- The previously audited responsive guide CSS correction is the only intentional non-OCR runtime change. The tracked `scripts/.tmp-landing-review.mjs` predates this branch, is not imported by production, and was left untouched. Local `.env`, generated diagnostics, browser profiles and audit screenshots are not release assets. No new credentials, machine-specific production paths, debug logging, duplicate OCR implementation or eager OCR import was found.
+- Recent fixes now covered: automatic batch preparation, compact single/batch result cards and identity gating, class-specific rejection messages, theme/checkbox/summary styling, hidden numeric confidence, combined flame stats, collapsed details, batch clipboard paste, and shared enhancement-applicability rules. Unsupported enhancements remain explicitly labeled and absent from accepted updates; they no longer inflate unresolved counts or require attention. The 10 unsupported fixture fields still remain excluded from import even though summary exclusion/problem count is now zero.
+- Confirmed edge-case fix during this audit: a partial-flame consent flag could survive manual identity correction to a ring/other non-flame item. Single review now gates that consent by the matched item's flame support; batch review clears it when revalidation establishes that flames are not applicable. Supported partial flames still require explicit consent. Added unit and single-browser regressions. Recognition heuristics, preprocessing, timeouts, worker protocol and resource limits were not changed.
+- Test tooling: added optional production build/preview mode to the existing real-image harnesses, corrected their obsolete unsupported-status/count expectations without modifying historical baselines, and added `scripts/ocr-production.test.mjs` to exercise the actual application in `dist`. Test fixtures and instrumentation remain outside the production entry graph.
+
+### Final verification
+
+| Check | Result |
+| --- | --- |
+| Complete frontend Node suite | **234 passed** |
+| Complete backend unittest discovery | **185 passed**, no skips, including native parity |
+| Lint | Passed without warnings |
+| Production application build and prerender regression | Passed; **six public pages** |
+| Real OCR protocol/assets/lifecycle browser suite | **2 passed**, including nested base, CSP, MIME, cache and English recognition |
+| Single review and light/dark batch UI browsers | **3 passed**, including paste, corrections, Back, cancellation, consent, Save/Discard and summary totals |
+| Existing Firefox persistence/navigation regression | **1 passed** |
+| Existing Chrome calculator/manual/UI regression | **12 passed** |
+| Actual production application browser | **1 passed**: all six routes and refreshes, no eager OCR downloads, old JSON import/reload, real single shoulder import, all 21 real screenshots through batch UI, explicit five ring/pendant destinations, both themes at 390px, selection/Back, draft isolation, Save and JSON export |
+| Production-built 21-image single harness | IDs **21/21**, supported stars **19/19**, flame option/tier pairs **56/56**, ordered potentials **60/60**, zero incorrect accepted values |
+| Production-built 21-image batch harness | **21/21**, all accepted values/settings preserved, **10 inapplicable fields excluded from updates**, zero unresolved summary fields |
+| Dependency audit | Online `npm audit`: **0 vulnerabilities**; manifest/lockfile and installed dependency tree consistent |
+
+The actual production UI run used the unchanged backend on an isolated local port with explicit CORS origins, not Vite's development proxy or a mocked API. It observed no console exceptions/errors, failed requests or HTTP error responses. All 21 saved/exported equipment values equal the corrected reference after canonical numeric/flame-order comparison; unrelated badge, weights, costs, targets and laddering settings are preserved. Separate existing tests cover replacements, conflicting removals, stale drafts, unresolved/unselected fields and manual calculator contracts.
+
+The initial sandbox could not launch Python or communicate with Chrome; rerunning the authorized tests outside it resolved those prerequisites. New production-test failures during development were test synchronization/storage-format/numeric-comparison assumptions, corrected to use existing contracts. There are no remaining failed local checks. The backend emits the existing Starlette/httpx deprecation notice; isolated fixture builds emit the existing chunk-size advisory.
+
+### Resource, privacy and artifact findings
+
+Production batch measurements: **15.48 seconds** recognition, **462.6 ms** confirmation/summary/application including the summary UI audit, **zero** additional item-option requests for confirmation/summary/application. Maximum **one worker / one decoded source**, both zero at summary/application; queue rows zero after close. Repeated sessions and active cancellation passed. Four Windows process-memory samples failed; no physical-RAM or leak-freedom claim is made. These are targeted regression observations, not a new performance baseline or speedup claim. The final lazy importer is approximately **95.1 kB / 30.3 kB gzip**; its additional UI remains deferred, with no observed eager OCR traffic or functional responsiveness regression.
+
+The engine still accepts only bounded Canvas bytes, transfers them to a local worker, removes worker input scratch data, suppresses raw worker errors and caches only the pinned English language data. Runtime OCR modules have no screenshot/raw-text logging, telemetry or persistent-results path. Backend traffic uses canonical item-option GET parameters; existing saved normalized equipment is the only OCR-derived profile data. Malformed/oversized images, queue/memory limits, cancellation and cleanup remain covered by existing tests.
+
+OCR dependency pins remain `7.0.0 / 7.0.0 / 1.0.0`. All six core variants, English data and required licenses/notices are emitted; no runtime CDN is introduced. Production output was checked for fixture/export/benchmark/raw-result identifiers, scripts, source maps, local paths and secrets. None were bundled. The local audit builds used an explicit localhost API override only for verification; the final ordinary build restores the existing production API default. Do not publish the localhost-configured audit build.
+
+Generated diagnostics are ignored `benchmark-final-production-single.json` and `benchmark-final-production-batch.json`. Historical baseline files were not overwritten. Reproduce from `frontend` in PowerShell (start the backend separately from the repository root):
+
+```powershell
+$env:CORS_ALLOWED_ORIGINS='http://127.0.0.1:4173,http://127.0.0.1:4174'
+.\.venv\Scripts\python.exe -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8001
+```
+
+```powershell
+$env:VITE_API_BASE_URL='http://127.0.0.1:8001'
+npm run build
+node --test scripts/ocr-production.test.mjs
+$env:OCR_PRODUCTION='1'
+node scripts/ocr-benchmark.mjs final-production-single
+node scripts/ocr-batch.test.mjs final-production-batch
+Remove-Item Env:OCR_PRODUCTION
+Remove-Item Env:VITE_API_BASE_URL
+npm run build
+```
+
+### Deployment, remaining limits and rollback
+
+No new Render-specific code/configuration is required beyond the previously documented OCR setup. There is no deployment YAML in this repository. Use repository-root build command `npm --prefix frontend ci && npm --prefix frontend run build`, publish `frontend/dist`, and set `VITE_API_BASE_URL` to the intended API origin before building (default `https://maplestory-calcs-1.onrender.com`). The backend must permit the frontend origin in `CORS_ALLOWED_ORIGINS`.
+
+Verify the existing route rewrites and apply versioned OCR cache headers as described in [frontend deployment instructions](../frontend/README.md#ocr-assets-and-render-headers). Current Render documentation confirms [static files take precedence over rewrites](https://render.com/docs/redirects-rewrites) and [custom header paths support wildcards](https://render.com/docs/static-site-headers). Preserve JavaScript/WASM/gzip MIME types, never return SPA HTML for OCR assets, and merge worker/WASM/same-origin plus API allowances into any existing CSP. Local CSP tests passed; live Render headers/CSP/CORS and deployed backend version remain unverified. No live calculator submissions were made.
+
+After deployment: verify six direct URLs/refreshes; confirm worker/core/English/notices return correct bodies, MIME and caching; check no eager OCR requests; import a supported single tooltip and a batch in both themes, explicitly resolve destinations, inspect totals/selection and test Cancel/Discard/Save/reload/export; check malformed input rejection, network privacy, console errors and cleanup. See the README checklist for exact headers and allowances.
+
+Rollback: export any desired current draft first, redeploy the preceding known-good frontend commit/artifact with its matching build-time API configuration, and repeat route/manual JSON/Save smoke checks. Do not clear localStorage or change backend/schema: storage format and key are unchanged. Old versioned OCR cache entries are inert without the importer and need not be deleted. Keep old versioned assets accessible while older tabs may still reference them.
+
+Remaining non-blocking limits: development-fixture accuracy only; unseen screenshots, real low-memory/mobile hardware and manual assistive-technology coverage are unverified. Combined flame totals show unavailable when no matching canonical options exist (for example, the old item in a replacement). New batch pastes wait until current reading or edits finish. Live hosting checks remain the controlled-deployment smoke gate.

@@ -72,6 +72,15 @@ export function identifyEquipment(input, { equipmentClass, slot, selectionId } =
     if (!eligible.has(choice.id)) eligible.set(choice.id, { item: choice, slots: [] })
     eligible.get(choice.id).slots.push(position)
   }
+  if (['exact', 'normalized'].includes(method) && !matches.some(({ item }) => eligible.has(item.itemid))) {
+    const available = (item, job) => {
+      const position = item.slot === 'overall' ? 'top' : item.slot === 'ring' ? 'ring-1' : item.slot === 'pendant' ? 'pendant-1' : item.slot
+      return slots.includes(position) && equipmentChoices(position, job).some(choice => choice.id === item.itemid)
+    }
+    if (slot && matches.some(({ item }) => available(item, equipmentClass))) return reject('incompatible-slot')
+    if (matches.some(({ item }) => classes.some(job => available(item, job)))) return reject('unsupported-for-class')
+    return reject('unsupported-equipment')
+  }
   const candidates = matches.filter(({ item }) => eligible.has(item.itemid))
     .filter(({ item }) => details.level === null || item.level === details.level)
     .filter(({ item }) => !details.type || details.issues.includes('unreadable-type')
@@ -101,9 +110,15 @@ export function identifyEquipmentFromLayout(layout, context) {
   if (layout.identity.name.status === 'ambiguous') {
     // Decorative stars, trade notices and item categories also occupy name rows.
     // Resolve only a unique catalog-matching row; never choose by destination ID.
-    const matches = layout.identity.name.candidates.map(row => identifyEquipment({ ...input, name: row.text }, context))
-      .filter(result => result.status !== 'rejected')
+    const results = layout.identity.name.candidates.map(row => ({ row, result: identifyEquipment({ ...input, name: row.text }, context) }))
+    const matches = results.map(({ result }) => result).filter(result => result.status !== 'rejected')
     if (matches.length === 1) return matches[0]
+    // Preserve a known item's rejection instead of calling decorative name rows ambiguous.
+    // This only improves diagnostics: rejected identities never become import candidates.
+    if (!matches.length) {
+      const known = results.filter(({ row }) => records.some(record => record.key === normalizeEquipmentText(row.text)))
+      if (known.length === 1) return known[0].result
+    }
     return { status: 'manual-selection', reason: 'ambiguous-name', candidates: [], equipment: null }
   }
   return identifyEquipment(input, context)

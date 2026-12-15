@@ -2,11 +2,12 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ContentCard } from '../ui/layout'
 import { PrimaryButton, SecondaryButton, SelectField } from '../ui/controls'
 import EquipmentIcon from '../components/EquipmentIcon'
-import { FLAME_LABELS, POTENTIAL_LABELS } from '../data/equipmentLines'
+import { FLAME_LABELS, POTENTIAL_LABELS, formatFlameTotals } from '../data/equipmentLines'
 import { applyImportChanges, previewImportChanges, refreshImportReview } from './importChanges'
+import './review-changes.css'
 
 export function ImportSteps({ summary = false, step = 2 }) {
-  return <ol aria-label="Screenshot import steps" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-[var(--text-secondary)]">
+  return <ol aria-label="Screenshot import steps" className="ocr-import-steps">
     {['Upload', 'Recognize', 'Review recognition', 'Review Changes', 'Apply to draft', 'Save equips'].map((label, index) =>
       <li key={label} aria-current={index === (summary ? 3 : step) ? 'step' : undefined}>
         {index + 1}. {label}
@@ -25,8 +26,12 @@ function ValueRow({ label, value, format = value => value == null ? 'None' : Str
 }
 
 function EquipmentChange({ row, onSelect, replacementApproved, onReplacement }) {
-  const [expanded, setExpanded] = useState(row.attention || ['replaced', 'removed'].includes(row.kind))
-  return <ContentCard className="min-w-0 p-3">
+  const totals = item => {
+    if (!item?.currentFlames?.length) return 'None'
+    if (item.id !== row.flameOptions?.equipmentId) return 'Unavailable'
+    return formatFlameTotals({ status: 'accepted', value: item.currentFlames }, row.flameOptions) ?? 'Unavailable'
+  }
+  return <ContentCard className="ocr-change-card min-w-0 p-3">
     <div className="flex flex-wrap items-center gap-2">
       {onSelect && <label className="flex items-center gap-2">
         <input type="checkbox" checked={row.selected} disabled={!row.eligible} onChange={event => onSelect(event.target.checked)} />
@@ -35,7 +40,7 @@ function EquipmentChange({ row, onSelect, replacementApproved, onReplacement }) 
       <strong>{row.slot ?? 'Unresolved destination'} · {row.kind}</strong>
       {!row.eligible && onSelect && <span>Not confirmed — return to recognition review.</span>}
     </div>
-    <details open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}>
+    <details>
       <summary className="cursor-pointer py-2">{row.after?.name ?? row.before?.name ?? row.label} — {row.attention ? 'Requires attention' : 'View changes'}</summary>
       <div className="grid grid-cols-2 gap-3 py-2">
         <div><strong>Current</strong><div className="flex flex-wrap items-center gap-2"><EquipmentIcon item={row.before} /><span>{row.before?.name ?? 'Empty slot'}</span></div></div>
@@ -48,6 +53,11 @@ function EquipmentChange({ row, onSelect, replacementApproved, onReplacement }) 
           <ValueRow label="Star Force" value={row.stars} />
           {row.flames.length ? row.flames.map(line => <ValueRow key={line.option} label={`Flame: ${FLAME_LABELS[line.option] ?? line.option}`} value={line} format={value => value == null ? 'None' : `Tier ${value}`} />)
             : <ValueRow label="Flames" value={{ before: null, after: null, status: 'unchanged' }} />}
+          <tr>
+            <th scope="row" className="p-2 text-left font-normal">Combined flame stats</th>
+            <td className="p-2 align-top break-words">{totals(row.before)}</td>
+            <td className="p-2 align-top break-words">{totals(row.after)}</td>
+          </tr>
           {row.potentials.length ? row.potentials.map(line => <ValueRow key={line.position} label={`Potential line ${line.position}`} value={line} format={formatPotential} />)
             : <ValueRow label="Potential" value={{ before: null, after: null, status: 'unchanged' }} />}
         </tbody>
@@ -80,12 +90,12 @@ export default function ReviewChanges({ review: initialReview, profile, onBack, 
     try { setReview(refreshImportReview(review, latest.current)); setRemovals([]); setReplacements([]); setError('') }
     catch (failure) { setError(failure.message) }
   }
-  return <section aria-label="Review Changes" className="grid gap-4 min-w-0">
+  return <ContentCard aria-label="Review Changes" className="ocr-changes">
     <h2 ref={heading} tabIndex={-1}>Review Changes</h2>
     <ImportSteps summary />
     <p>Applying updates the equipment setup draft. Nothing is saved until you click <strong>Save equips</strong>.</p>
     {stale && <div role="alert"><p>The setup draft changed. Refresh and review the updated comparison before applying.</p><SecondaryButton onClick={refresh}>Refresh changes</SecondaryButton></div>}
-    <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2" aria-label="Import change totals">
+    <dl className="ocr-change-totals" aria-label="Import change totals">
       {Object.entries({ Recognized: preview.counts.recognized, New: preview.counts.added, Updated: preview.counts.updated, Replaced: preview.counts.replaced,
         Unchanged: preview.counts.unchanged, 'Excluded / unresolved fields': preview.counts.excluded, 'Conflict removals': preview.counts.removed }).map(([label, count]) =>
         <div key={label}><dt className="text-sm text-[var(--text-secondary)]">{label}</dt><dd className="font-semibold">{count}</dd></div>)}
@@ -94,11 +104,11 @@ export default function ReviewChanges({ review: initialReview, profile, onBack, 
     <SelectField label="Show equipment changes" value={filter} onChange={event => setFilter(event.target.value)}>
       <option value="all">All equipment</option><option value="changed">Changed equipment</option><option value="attention">Requires attention</option>
     </SelectField>
-    <div className="flex flex-wrap gap-2">
+    <div className="ocr-change-actions">
       <SecondaryButton onClick={() => setSelected(review.entries.filter(entry => entry.accepted).map(entry => entry.id))}>Select all eligible changes</SecondaryButton>
       <SecondaryButton onClick={() => setSelected([])}>Deselect all</SecondaryButton>
     </div>
-    <div className="grid gap-2">
+    <div className="ocr-change-list">
       {visible.map(row => <EquipmentChange key={`${row.id}:${row.kind}`} row={row} onSelect={checked => toggle(setSelected, row.id, checked)}
         replacementApproved={replacements.includes(row.id)} onReplacement={checked => toggle(setReplacements, row.id, checked)} />)}
       {preview.removed.map(row => <div key={row.id} className="grid gap-2">
@@ -109,7 +119,7 @@ export default function ReviewChanges({ review: initialReview, profile, onBack, 
     </div>
     {!!preview.errors.length && <ul role="alert" className="list-disc pl-5">{preview.errors.map(message => <li key={message}>{message}</li>)}</ul>}
     {error && <p role="alert">{error}</p>}
-    <div className="mw-actions flex flex-wrap gap-2">
+    <div className="mw-actions ocr-change-actions">
       <SecondaryButton onClick={() => {
         const host = heading.current.closest('[aria-label="Import screenshot"], [aria-label="Batch screenshot import"]')
         onBack()
@@ -124,5 +134,5 @@ export default function ReviewChanges({ review: initialReview, profile, onBack, 
         } catch (failure) { applied.current = false; setApplying(false); setError(failure.message) }
       }}>Apply Selected Changes</PrimaryButton>
     </div>
-  </section>
+  </ContentCard>
 }

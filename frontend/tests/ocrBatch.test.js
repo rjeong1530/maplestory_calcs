@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createBatchSession, BATCH_LIMITS } from '../src/ocr/batchSession.js'
 import { createScreenshotSession } from '../src/ocr/screenshotSession.js'
 import { createRecognitionPipeline } from '../src/ocr/recognitionPipeline.js'
+import { batchReviewState, batchFieldValue } from '../src/ocr/batchReview.js'
 import { applyImportChanges } from '../src/ocr/importChanges.js'
 import { mergeRecognitionDrafts } from '../src/ocr/importDraft.js'
 import { equipmentChoices } from '../src/data/flameEquipment.js'
@@ -97,6 +98,22 @@ test('repeated ring IDs require explicit destinations and distinct copies may co
   const result = importEquipment(await queue.apply(empty))
   assert.equal(result.equipment['ring-1'].id, ring.id); assert.equal(result.equipment['ring-2'].id, ring.id)
   assert.deepEqual(result.equipment['ring-1'].currentFlames, [], 'unsupported ring flames omitted')
+})
+
+test('changing a partial-flame match to a ring clears inapplicable flame consent', async t => {
+  const { queue } = harness(t)
+  await queue.add([file('partial.png', { partial: true })])
+  await queue.process()
+  const row = queue.snapshot()[0]
+  assert.equal(row.needsPartial, true)
+  await queue.destination(row.id, 'ring-1', ring)
+  const corrected = queue.snapshot()[0]
+  assert.equal(corrected.candidate.fields.flames.reason, 'enhancement-not-applicable')
+  assert.equal(corrected.needsPartial, false)
+  assert.equal(batchReviewState(corrected, [corrected], {}, 'Hero').ready, true)
+  const review = await queue.prepareSummary(empty, { all: true })
+  const result = importEquipment(applyImportChanges(review, empty, [row.id]))
+  assert.deepEqual(result.equipment['ring-1'].currentFlames, [])
 })
 
 test('replacement and partial imports require separate consent; manual edits are semantically revalidated', async t => {
@@ -284,4 +301,40 @@ test('replacement consent carries into summary only for the draft confirmed by t
   assert.equal((await queue.prepareSummary(profile)).entries[0].replacementConfirmed, true)
   const changed = exportEquipment({ hat: { ...other, currentStarForce: 1 } }, 'Hero')
   assert.equal((await queue.prepareSummary(changed)).entries[0].replacementConfirmed, false)
+})
+
+
+test('whole-batch preparation needs no per-image confirmation and defers replacement approval', async t => {
+  const { queue, stats } = harness(t)
+  await queue.add([file('ready.png')])
+  await assert.rejects(queue.prepareSummary(empty, { all: true }), /Finish processing/)
+  await queue.process()
+  const [row] = queue.snapshot(), calls = stats.calls, requests = stats.requests
+  assert.equal(row.confirmed, false)
+  assert.equal(batchReviewState(row, [row], {}).ready, true)
+  assert.equal(batchFieldValue('starForce', row.candidate.fields.starForce), '25 stars')
+  const other = equipmentChoices('hat', 'Hero').find(item => item.id !== hat.id)
+  const profile = exportEquipment({ hat: other }, 'Hero')
+  const summary = await queue.prepareSummary(profile, { all: true })
+  assert.throws(() => applyImportChanges(summary, profile, [row.id]), /Confirm replacement/)
+  assert.equal(importEquipment(applyImportChanges(summary, profile, [row.id], { replacements: [row.id] })).equipment.hat.id, hat.id)
+  assert.equal(stats.calls, calls); assert.equal(stats.requests, requests)
+})
+
+test('whole-batch readiness blocks duplicates, incomplete imports and ambiguous positions', async t => {
+  const { queue } = harness(t)
+  await queue.add([file('a.png', { partial: true }), file('b.png', { copy: 2 })]); await queue.process()
+  let rows = queue.snapshot()
+  assert.ok(rows.every(row => !batchReviewState(row, rows, {}).ready))
+  queue.remove(rows[1].id)
+  await assert.rejects(queue.prepareSummary(empty, { all: true }), /incomplete/)
+  queue.consent(rows[0].id, { incomplete: true, partialFlames: true })
+  rows = queue.snapshot()
+  assert.equal(batchReviewState(rows[0], rows, {}).ready, true)
+  assert.equal((await queue.prepareSummary(empty, { all: true })).entries.length, 1)
+  const rings = harness(t).queue
+  await rings.add([file('ring.png', { name: ring.name })]); await rings.process()
+  rows = rings.snapshot()
+  assert.equal(batchReviewState(rows[0], rows, {}).ready, false)
+  await assert.rejects(rings.prepareSummary(empty, { all: true }), /destination/)
 })

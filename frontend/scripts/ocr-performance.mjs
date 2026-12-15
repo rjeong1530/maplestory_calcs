@@ -157,7 +157,7 @@ export async function performanceMonitor(command, port) {
       while (busy) await new Promise(resolve => setTimeout(resolve, 25))
       await sample(); stopped = true; await Promise.allSettled([...pending]); ws.close()
       return { conditions: { browser: browserVersion, cpu: cpus()[0]?.model, logicalProcessors: cpus().length,
-        hostRamBytes: totalmem(), os: `${platform()} ${release()}`, serving: 'Vite development, localhost API, isolated fresh Chrome profile, no CPU/network throttling' },
+        hostRamBytes: totalmem(), os: `${platform()} ${release()}`, serving: `${process.env.OCR_PRODUCTION === '1' ? 'Vite production preview' : 'Vite development'}, localhost API, isolated fresh Chrome profile, no CPU/network throttling` },
       requests: [...requests.values()].filter(row => /ocr|tesseract|traineddata|wasm|item-options/.test(row.url)),
       processMemory, peakPrivateBytes: Math.max(0, ...processMemory.map(row => row.privateBytes)),
       memoryScope: 'approximately 1s sampled Windows private committed bytes summed across isolated Chrome processes; not physical RAM; working sets include shared pages; sampling can miss peaks', failures }

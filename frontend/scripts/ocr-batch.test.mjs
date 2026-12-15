@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createServer } from 'vite'
+import { auditServer } from './ocr-audit-server.mjs'
 import assert from 'node:assert/strict'
 import { importEquipment } from '../src/data/equipmentSave.js'
 import { performanceMonitor, buildAssetInventory } from './ocr-performance.mjs'
@@ -23,8 +23,7 @@ if (!/^[a-z0-9-]+$/i.test(label)) throw new Error('Invalid report label')
 let server, browser, socket, monitor
 const commands = new Map()
 try {
-  server = await createServer({ root, configFile: join(root, 'vite.config.js'), logLevel: 'error', server: { host: '127.0.0.1', port: 0, open: false } })
-  await server.listen()
+  server = await auditServer(root, temporary, 'ocr-batch.html')
   const profile = join(temporary, 'profile')
   browser = spawn(process.env.CHROME_BINARY || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'google-chrome'),
     ['--headless=new', '--enable-precise-memory-info', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'],
@@ -87,16 +86,21 @@ try {
   const assigned = await evaluate('window.assignBatch(' + JSON.stringify(ambiguous.map(({file,slot})=>({file,slot}))) + ')')
   const baseline = JSON.parse(await readFile(join(directory, '../benchmark-after.json'), 'utf8'))
   for (const row of assigned) {
-    const expected = baseline.results.find(entry => entry.file === row.file).actual.fields
+    const baselineRow = baseline.results.find(entry => entry.file === row.file)
+    const expected = baselineRow.actual.fields
     for (const key of ['equipment','starForce','flames','potential']) {
-      assert.equal(row.fields[key].status, expected[key].status, row.file + ':' + key)
+      if (!baselineRow.supported[key]) {
+        assert.equal(row.fields[key].status, 'unsupported', row.file + ':' + key)
+        assert.equal(row.fields[key].reason, 'enhancement-not-applicable', row.file + ':' + key)
+      } else assert.equal(row.fields[key].status, expected[key].status, row.file + ':' + key)
       const canonical = value => key === 'flames' ? [...value].sort((a,b)=>a.option.localeCompare(b.option)) : value
       assert.deepEqual(canonical(row.fields[key].value), canonical(expected[key].value), row.file + ':' + key)
     }
   }
   const finished = await evaluate('window.finishBatch(' + JSON.stringify(profileText) + ')')
   assert.equal(finished.summaryCounts.recognized, 21)
-  assert.equal(finished.summaryCounts.excluded, 10)
+  assert.equal(finished.summaryCounts.excluded, 0, 'Unsupported fields are inapplicable, not unresolved')
+  assert.equal(assigned.reduce((count, row) => count + Object.values(row.fields).filter(field => field.reason === 'enhancement-not-applicable').length, 0), 10)
   assert.equal(finished.apiRequests, 0, 'Summary and application reuse canonical options')
   assert.deepEqual(finished.summaryUi, { cards: 21, themes: 2, applications: 1, savedExportMatches: true })
   const parsed = importEquipment(finished.text)

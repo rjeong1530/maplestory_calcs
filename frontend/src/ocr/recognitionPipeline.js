@@ -7,6 +7,7 @@ import { extractFlamesFromLayout } from './flameExtraction.js'
 import { extractPotentialFromLayout } from './potentialExtraction.js'
 import { CLASS_STATS } from '../data/classStats.js'
 import { FLAME_SLOTS, potentialEquipmentType } from '../data/flameEquipment.js'
+import { enhancementSupport } from '../data/enhancementSupport.js'
 import { mapRecognitionToOriginal, retryCrop, reconcileLayoutRetry } from './recognitionCoordinates.js'
 import { createRecognitionOptions } from './recognitionOptions.js'
 
@@ -128,6 +129,13 @@ export function createRecognitionPipeline({ createOcr = createOcrSession, reques
     starForce = block(starForce, 'starForce')
     flames = block(flames, 'bonusStats', options.errors.flame)
     potential = block(potential, 'mainPotential', options.errors.potential)
+    const supported = enhancementSupport(equipment?.item, equipment?.slot)
+    const applicable = (name, details) => supported[name] ? details : {
+      ...details, status: 'unsupported', reason: 'enhancement-not-applicable', updates: {},
+    }
+    starForce = applicable('starForce', starForce)
+    flames = applicable('flames', flames)
+    potential = applicable('potential', potential)
     const field = (name, details, value, evidence, originalEvidence) => ({ status: details.status, reason: details.reason ?? null,
       value, confidence: record.manual.includes(name) ? null : confidence(evidence),
       evidence: { source: record.manual.includes(name) ? 'manual' : 'ocr', rows: evidence, originalRows: originalEvidence }, details })
@@ -141,7 +149,7 @@ export function createRecognitionPipeline({ createOcr = createOcrSession, reques
     const updates = equipment ? { ...starForce.updates, ...flames.updates, ...potential.updates } : {}
     record.options = options
     const candidate = structuredClone({ status: identification.status === 'rejected' ? 'rejected' : !equipment ? 'needs-review'
-      : [starForce, flames, potential].every(value => value.status === 'accepted') ? 'ready' : 'partial',
+      : [starForce, flames, potential].every(value => value.status === 'accepted' || value.reason === 'enhancement-not-applicable') ? 'ready' : 'partial',
     fields, updates, retries: record.retries, confidenceMeaning: 'OCR indicator only; not a correctness probability.' })
     records.set(candidate, record)
     return candidate

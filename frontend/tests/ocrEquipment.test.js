@@ -46,6 +46,23 @@ test('secondary-specific job eligibility and weapon eligibility come from existi
   assert.equal(identifyEquipment({ name: staff.name }, hero).status, 'rejected')
 })
 
+test('known incompatible items retain specific rejection reasons through decorative name rows', () => {
+  assert.equal(identifyEquipment({ name }, { equipmentClass: 'Bishop' }).reason, 'unsupported-for-class')
+  assert.equal(identifyEquipment({ name: 'Deimos Shadow Shield' }, hero).reason, 'unsupported-for-class')
+  assert.equal(identifyEquipment({ name }, { ...hero, slot: 'hat' }).reason, 'incompatible-slot')
+  const layout = detectTooltipLayout(tooltipFixture())
+  layout.identity.name = { status: 'ambiguous', candidates: [{ text: name }, { text: 'Untradeable' }] }
+  layout.identity.requiredJob = { status: 'missing', candidates: [] }
+  const result = identifyEquipmentFromLayout(layout, { equipmentClass: 'Bishop' })
+  assert.equal(result.reason, 'unsupported-for-class')
+  assert.equal(result.equipment, null)
+  assert.deepEqual(result.candidates, [])
+  layout.identity.requiredJob = { status: 'candidate', candidates: [{ text: 'Warrior' }] }
+  assert.equal(identifyEquipmentFromLayout(layout, { equipmentClass: 'Bishop' }).reason, 'class-conflict')
+  layout.identity.name.candidates = [{ text: 'Unknown item alpha' }, { text: 'Unknown item beta' }]
+  assert.equal(identifyEquipmentFromLayout(layout, hero).reason, 'ambiguous-name')
+})
+
 test('repeated slots require position selection; fixed and unavailable slots reject', () => {
   const ring = equipmentChoices('ring-1', 'Hero')[0]
   const found = identifyEquipment({ name: ring.name }, hero)

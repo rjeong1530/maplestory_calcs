@@ -4,7 +4,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createServer } from 'vite'
+import { auditServer } from './ocr-audit-server.mjs'
 import assert from 'node:assert/strict'
 import { importEquipment } from '../src/data/equipmentSave.js'
 import { compareRecognition, summarizeRecognition } from '../tests/fixtures/ocr/comparison.js'
@@ -25,8 +25,7 @@ const results = []
 let server, browser, socket, monitor
 const commands = new Map()
 try {
-  server = await createServer({ root, configFile: join(root, 'vite.config.js'), logLevel: 'error', server: { host: '127.0.0.1', port: 0, open: false } })
-  await server.listen()
+  server = await auditServer(root, temporary, 'ocr-benchmark.html')
   const profile = join(temporary, 'profile')
   browser = spawn(process.env.CHROME_BINARY || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'google-chrome'),
     ['--headless=new', '--enable-precise-memory-info', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'],

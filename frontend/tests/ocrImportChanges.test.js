@@ -126,7 +126,8 @@ test('all 21 reviewed fixture results produce the corrected export and preserve 
   const review = createImportReview(text, entries), ids = entries.map(entry => entry.id)
   const preview = previewImportChanges(review, ids)
   assert.equal(preview.counts.recognized, 21)
-  assert.equal(preview.counts.excluded, 10)
+  assert.equal(preview.counts.excluded, 0, 'inapplicable enhancements are not unresolved fields')
+  assert.ok(preview.rows.every(row => !row.attention))
   const after = importEquipment(applyImportChanges(review, text, ids))
   assert.ok(diffEquipment(original.equipment, after.equipment).every(row => row.kind === 'unchanged'))
   for (const { slot } of mapping.fixtures) {
@@ -134,6 +135,31 @@ test('all 21 reviewed fixture results produce the corrected export and preserve 
     assert.deepEqual(omitRolls(after.equipment[slot]), omitRolls(original.equipment[slot]))
   }
   assert.deepEqual(after.scoreWeights, original.scoreWeights)
+})
+
+test('unsupported enhancements do not flag shoulders, emblems, pockets or secondary weapons', () => {
+  for (const [slot, unsupported] of [['shoulder', ['flames']], ['emblem', ['starForce', 'flames']],
+    ['pocket', ['starForce', 'potential']], ['secondary', ['starForce', 'flames']]]) {
+    const item = equipmentChoices(slot, 'Hero').find(item => slot !== 'secondary' || !/^(Astra|Deimos)\b| Talisman$/i.test(item.name))
+    assert.ok(item, slot)
+    const updates = {}, candidate = { fields: { equipment: { value: { id: item.id, slot, item } } } }
+    for (const [name, key, value] of [['starForce', 'currentStarForce', 17], ['flames', 'currentFlames', [{ option: 'STR', stage: 4 }]],
+      ['potential', 'currentPotential', [{ effect: 'STR_PCT', value: 12 }]]]) {
+      candidate.fields[name] = { status: unsupported.includes(name) ? 'missing' : 'accepted' }
+      if (!unsupported.includes(name)) updates[key] = value
+    }
+    const baseline = exportEquipment({ [slot]: item }, 'Hero')
+    const review = createImportReview(baseline, [entry('item', item, slot, updates, candidate)])
+    const preview = previewImportChanges(review, ['item'])
+    assert.equal(preview.rows[0].attention, false, slot)
+    assert.equal(preview.counts.excluded, 0, slot)
+    assert.deepEqual(preview.rows[0].fields.filter(field => !field.applicable).map(field => field.name), unsupported)
+    // An unreadable supported enhancement must still be flagged.
+    const supported = Object.keys(candidate.fields).find(name => name !== 'equipment' && !unsupported.includes(name))
+    candidate.fields[supported].status = 'unresolved'
+    const incomplete = createImportReview(baseline, [entry('item', item, slot, updates, candidate)])
+    assert.equal(previewImportChanges(incomplete, ['item']).rows[0].attention, true, slot)
+  }
 })
 
 

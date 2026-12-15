@@ -51,9 +51,8 @@ window.assignBatch = async selections => {
 window.finishBatch = async profile => {
   const start = probe.mark()
   const ids = queue.snapshot().map(row => row.id)
-  await queue.confirm(ids, profile)
-  if (!queue.snapshot().every(row => row.confirmed)) throw new Error('Bulk confirmation incomplete.')
-  const summary = await queue.prepareSummary(profile)
+  const summary = await queue.prepareSummary(profile, { all: true })
+  if (!queue.snapshot().every(row => row.confirmed)) throw new Error('Batch preparation incomplete.')
   const preview = previewImportChanges(summary, ids)
   const text = applyImportChanges(summary, profile, ids)
   if (stats.activeWorkers) throw new Error('Summary retained worker')

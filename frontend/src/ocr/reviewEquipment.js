@@ -1,5 +1,13 @@
 import { EQUIPMENT_SLOTS, FIXED_RING_SLOT, equipmentChoices } from '../data/flameEquipment.js'
 
+export function equipmentIssue(reason, equipmentClass) {
+  if (reason === 'unsupported-for-class') return `This equipment is not supported for ${equipmentClass}.`
+  if (reason === 'class-conflict') return `The screenshot's required job does not match ${equipmentClass}.`
+  if (reason === 'incompatible-slot') return 'This equipment does not fit the selected destination slot.'
+  if (reason === 'unsupported-equipment') return 'This equipment is not supported by the importer.'
+  return reason?.replaceAll('-', ' ') ?? ''
+}
+
 // Reuse picker eligibility; repeated positions share one manual identity choice.
 export function reviewEquipmentChoices(equipmentClass) {
   const choices = new Map()

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -68,7 +68,7 @@ test('screenshot review corrects, confirms, discards and saves same-ID stats wit
   await command('Page.navigate', { url: `http://127.0.0.1:${server.httpServer.address().port}/scripts/fixtures/ocr-review.html` })
   for (let i = 0; i < 100 && !await evaluate('!!window.reviewPlanner'); i++) await sleep(50)
   assert.equal(requests.some(url => /ScreenshotImport|recognitionPipeline|\/ocr\//.test(url)), false, 'no eager OCR assets')
-  const result = await evaluate(`(async () => {
+  const scenario = evaluate(`(async () => {
     const wait = async (fn, label) => { await new Promise(r=>setTimeout(r,20)); for (let i=0;i<300;i++) { if(fn()) return; await new Promise(r=>setTimeout(r,10)); } throw new Error(label + ': ' + document.body.innerText.slice(-2500)); };
     const button = text => [...document.querySelectorAll('button')].find(b=>b.textContent.trim()===text);
     const click = text => { const b=button(text); if(!b || b.disabled) throw new Error('Unavailable: '+text); b.click(); };
@@ -85,6 +85,7 @@ test('screenshot review corrects, confirms, discards and saves same-ID stats wit
       window.reviewPending=pending; click('Recognize screenshot');
       if(pending) { await wait(()=>review().querySelector('progress'),'pending recognition'); return; }
       await wait(()=>button('Review Changes'),'recognized');
+      if(review().textContent.includes('OCR indicator'))throw new Error('Internal confidence score exposed');
       if(!review().querySelector('[aria-current=step]')?.textContent.includes('Review recognition'))throw new Error('Missing active review step');
     };
     const consent = async () => { const label=[...review().querySelectorAll('label')].find(l=>l.textContent.includes('explicitly accept')); label.querySelector('input').click(); await new Promise(r=>setTimeout(r,0)); };
@@ -92,6 +93,12 @@ test('screenshot review corrects, confirms, discards and saves same-ID stats wit
       const before=window.reviewPlanner.exportEquipmentJson();
       const calls=window.reviewRecognitions, requests=window.reviewRequests.length;
       click('Review Changes'); await wait(()=>button('Apply Selected Changes'),'summary');
+      const changes = review().querySelector('[aria-label="Review Changes"]');
+      if(changes.querySelector('details[open]'))throw new Error('Change details opened automatically');
+      changes.querySelector('summary').click();
+      await wait(()=>changes.querySelector('details[open]'),'details expanded');
+      const totalsRow=[...changes.querySelectorAll('tr')].find(row=>row.textContent.includes('Combined flame stats'));
+      if(!totalsRow || !totalsRow.lastElementChild.textContent.includes('STR'))throw new Error('Combined flame stats missing');
       if(document.activeElement.textContent!=='Review Changes')throw new Error('Summary heading lacks focus: '+document.activeElement.outerHTML.slice(0,350));
       if(review().getBoundingClientRect().right>innerWidth+1)throw new Error('Summary overflow');
       if(window.reviewPlanner.exportEquipmentJson()!==before)throw new Error('Summary mutated draft');
@@ -121,6 +128,9 @@ test('screenshot review corrects, confirms, discards and saves same-ID stats wit
     document.documentElement.classList.add('dark');
     await new Promise(r=>setTimeout(r,200));
     if(getComputedStyle(review().querySelector('button')).color===light) throw new Error('Theme tokens did not change');
+    if(review().textContent.includes('Recognized evidence'))throw new Error('Raw OCR diagnostics exposed');
+    if(review().querySelector('.ocr-recognized-stat input').getBoundingClientRect().width>24)throw new Error('Import checkbox stretched');
+    if (${Boolean(process.env.OCR_SINGLE_SCREENSHOT)}) { window.singleVisual='supported';await new Promise(resolve=>window.singleResume=resolve); }
     if(!button('Review Changes').disabled) throw new Error('Partial flames need consent');
     if(review().querySelectorAll('.current-stat-row').length!==3) throw new Error('Potential positions lost');
     const star=review().querySelector('[aria-label="Current Star Force"] input') || review().querySelector('input[aria-label="Current Star Force"]');
@@ -159,12 +169,38 @@ test('screenshot review corrects, confirms, discards and saves same-ID stats wit
     await choose('Destination slot','ring-2');
     await wait(()=>!destination.disabled,'ring revalidation');
     if(destination.value!=='ring-2')throw new Error('Ring destination was not retained');
+      if(button('Review Changes').disabled)throw new Error('Unsupported ring flames retained partial-flame consent');
+      if([...review().querySelectorAll('label')].some(label=>label.textContent.includes('explicitly accept')))throw new Error('Unsupported ring flames still require consent');
     click('Cancel screenshot import');await wait(()=>!review(),'ring cancelled');
+    const originalLines=window.reviewLines;
+    window.reviewLines=['Arcane Umbra Staff','(Legendary Item)','REQ JOB : Magician','REQ LEV : 200','Equipment Type: Staff','Star Force: 22 Stars','Bonus Stats','INT +44 (Tier 4)','Potential: Legendary','INT +13%'];
+    const requestsBefore=window.reviewRequests.length;
+    await load();
+    if(!review().textContent.includes('Equipment not supported'))throw new Error('Missing equipment rejection');
+    if(review().querySelector('.ocr-recognized-stats')||review().querySelector('.current-stat-row')||review().querySelector('input[type=checkbox]'))throw new Error('Unsupported equipment displayed enhancement controls');
+    if(window.reviewRequests.length!==requestsBefore)throw new Error('Unsupported equipment requested options');
+    if (${Boolean(process.env.OCR_SINGLE_SCREENSHOT)}) { window.singleVisual='unsupported';await new Promise(resolve=>window.singleResume=resolve); }
+    click('Cancel screenshot import');await wait(()=>!review(),'unsupported cancelled');window.reviewLines=originalLines;
     await load(true); window.setReviewActive(false); await wait(()=>!review(),'hidden cleanup during recognition'); window.setReviewActive(true);
     return {stars:saved.equipment.hat.current_star_force, requests:window.reviewRequests, recognitions:window.reviewRecognitions};
   })()`)
+  if (process.env.OCR_SINGLE_SCREENSHOT) {
+    for (const state of ['supported','unsupported']) {
+      for(let i=0;i<100&&await evaluate('window.singleVisual')!==state;i++)await sleep(50)
+      for (const width of [390,1200]) {
+        await command('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false})
+        await evaluate('document.querySelector(".ocr-equipment-result").scrollIntoView()')
+        await sleep(100)
+        const shot=await command('Page.captureScreenshot',{format:'png'})
+        await writeFile(join(tmpdir(),'ocr-single-'+state+'-'+width+'.png'),Buffer.from(shot.data,'base64'))
+      }
+      await command('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false})
+      await evaluate('window.singleResume()')
+    }
+  }
+  const result = await scenario
   assert.equal(result.stars, 25)
-  assert.equal(result.recognitions, 6)
+  assert.equal(result.recognitions, 7)
   assert.ok(result.requests.every(request => request.method === 'GET' && request.url.includes('/api/item-options?')))
   assert.equal(result.requests.length, 6, 'options reused within each review; changing hat to ring loads its own canonical options')
   assert.deepEqual(errors, [])

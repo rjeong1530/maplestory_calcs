@@ -1,7 +1,7 @@
 import { LoadingPlaceholder } from '../ui/loading'
 import { useEffect, useState } from 'react'
 import { apiRequest } from '../api'
-import { POTENTIAL_LABELS, FLAME_LABELS } from '../data/equipmentLines'
+import { POTENTIAL_LABELS, FLAME_LABELS, sumFlameStats } from '../data/equipmentLines'
 import { FLAME_SLOTS, potentialEquipmentType } from '../data/flameEquipment'
 import { maxStarForceForEquipment, supportsStarForce, replacementCostForEquipment } from '../data/starforce'
 import EquipmentLaddering from './EquipmentLaddering'
@@ -31,14 +31,7 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
   const flameLines = item.currentFlames || []
   const potentialValuesByLine = availableOptions?.potential.values_by_line || []
   const flameValues = availableOptions?.flame_values || []
-  const flameTotals = {}
-  for (const line of flameLines) {
-    const option = flameValues.find(row => row.option === line.option)
-    const stageValues = option?.values.find(value => Number(value.stage) === Number(line.stage))
-    for (const { stat, value } of stageValues?.values || []) {
-      flameTotals[stat] = (flameTotals[stat] || 0) + Number(value)
-    }
-  }
+  const flameTotals = sumFlameStats(flameLines, flameValues)
   const orderedFlameValues = Object.keys(FLAME_LABELS)
     .flatMap(option => flameValues.filter(row => row.option === option))
 

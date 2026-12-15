@@ -5,8 +5,9 @@ import { PrimaryButton, SecondaryButton, SelectField } from '../ui/controls'
 import { useWorkshopMotion } from '../ui/motion'
 import { reviewEquipmentChoices, reviewDestinations } from './reviewEquipment'
 import { CLASS_STATS } from '../data/classStats'
+import { enhancementSupport } from '../data/enhancementSupport'
 import EquipmentAnalysis from '../components/EquipmentAnalysis'
-import EquipmentIcon from '../components/EquipmentIcon'
+import RecognitionResult from './RecognitionResult'
 import ScreenshotInput from './ScreenshotInput'
 import { useOcrSession } from './useOcrSession'
 import { bindOcrLifecycle } from './lifecycle'
@@ -17,7 +18,7 @@ import ReviewChanges, { ImportSteps } from './ReviewChanges'
 import { tooltipPreprocessing } from './preprocess'
 import BatchScreenshotImport from './BatchScreenshotImport'
 
-const names = { equipment: 'Equipment', starForce: 'Star Force', flames: 'Flames', potential: 'Main Potential' }
+
 
 export default function ScreenshotImport(props) {
   const [batch, setBatch] = useState(false)
@@ -88,10 +89,10 @@ function SingleScreenshotImport({ open, active, equipmentClass, profile, onImpor
   const canPotential = candidate?.fields.potential.details.rank === 'legendary' && candidate.fields.potential.status !== 'unsupported'
   const item = matched ? { ...matched.item, currentStarForce: candidate.fields.starForce.value ?? '',
     currentFlames: candidate.fields.flames.value ?? [],
-    // Invalid rows remain in position, represented by empty editor controls plus evidence below.
+    // Invalid rows remain in position, represented by empty editor controls for correction.
     currentPotential: candidate.fields.potential.details.lines.map(line => ({ effect: line.effect ?? '', value: line.value ?? '' })), ...patch } : null
-  const incomplete = needsFlameConsent || candidate?.fields.flames.status === 'partial'
-    || (patch.currentFlames && patch.currentFlames.length < (candidate?.fields.flames.details.lines.length ?? 0))
+  const incomplete = enhancementSupport(matched?.item, matched?.slot).flames && (needsFlameConsent || candidate?.fields.flames.status === 'partial'
+    || (patch.currentFlames && patch.currentFlames.length < (candidate?.fields.flames.details.lines.length ?? 0)))
 
   function changeIdentity(id) {
     const choice = choices.find(entry => entry.item.id === Number(id))?.item
@@ -111,10 +112,10 @@ function SingleScreenshotImport({ open, active, equipmentClass, profile, onImpor
     const accepted = await owner().accept(result, { fields: selectedFields, acceptPartialFlames: partial, seeds: owner().getOptions(result) })
     if (!current()) return
     setCandidate(accepted.candidate); setSnapshots(owner().getOptions(accepted.candidate))
-    setSummary(createImportReview(profile, [importReviewEntry('single', accepted, accepted.candidate, { selectedFields })]))
+    setSummary(createImportReview(profile, [importReviewEntry('single', accepted, accepted.candidate, { selectedFields, flameOptions: owner().getOptions(accepted.candidate)?.flame?.data })]))
     image.source.releaseImage(); ocr.cancel()
   }
-  return <motion.section ref={hostRef} {...entrance} transition={transition} aria-label="Import screenshot" onKeyDown={event => {
+  return <motion.section ref={hostRef} {...entrance} transition={transition} aria-label="Import screenshot" className="ocr-single" onKeyDown={event => {
     if (event.key === 'Escape') { stop(); onClose() }
   }}>
     {summary && <ReviewChanges review={summary} profile={profile} onBack={() => setSummary(null)}
@@ -144,24 +145,15 @@ function SingleScreenshotImport({ open, active, equipmentClass, profile, onImpor
             <option value="">Choose supported equipment</option>
             {choices.map(({ item: choice }) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}
           </SelectField>
-          {matched && <div className="flex items-center gap-3"><EquipmentIcon item={matched.item} /><strong>{matched.item.name}</strong><span>{matched.slot}</span></div>}
-          <div aria-live="polite" className="grid gap-2">
-            {Object.entries(candidate.fields).map(([key, field]) => <div key={key}>
-              <strong>{names[key]}: {field.status}</strong>{field.reason && <span> — {field.reason.replaceAll('-', ' ')}</span>}
-              {field.confidence !== null && field.confidence < 60 && <strong> · Uncertain reading; verify against the preview.</strong>}
-              {field.confidence !== null && <span> · OCR indicator {Math.round(field.confidence)}/100 (not a correctness probability)</span>}
-              {key !== 'equipment' && <label className="flex gap-2 items-center"><input type="checkbox" checked={selectedFields.includes(key)} onChange={event => setSelectedFields(previous => event.target.checked ? [...previous, key] : previous.filter(value => value !== key))} />Include {names[key]} if valid</label>}
-              <details><summary>Recognized evidence</summary>{field.evidence.rows.map((row, index) => <p key={index}>{row.text}</p>)}</details>
-              {field.details.lines?.filter(line => line.reason).map((line, index) => <p key={index} className="mw-help">{line.position ? `Line ${line.position}: ` : ''}{line.text} — {line.reason.replaceAll('-', ' ')}</p>)}
-            </div>)}
-          </div>
-          <p className="mw-help">Missing, unsupported and invalid fields stay unchanged. Bonus Potential is never imported. {canPotential ? 'Potential row positions are preserved.' : 'Potential editing is unavailable without supported Legendary main-potential evidence.'}</p>
+          <RecognitionResult candidate={candidate} equipmentClass={equipmentClass} selectedFields={selectedFields}
+            flameOptions={snapshots?.flame?.data} onSelect={(key, checked) => setSelectedFields(previous => checked ? [...previous, key] : previous.filter(value => value !== key))} />
+          {matched && <p className="mw-help">Only selected, supported stats are imported. Missing stats stay unchanged for the same equipment. Bonus Potential is excluded.</p>}
           {item && <EquipmentAnalysis key={matched.id} slot={matched.slot} item={item} offenseStat={CLASS_STATS[equipmentClass].offense}
             secondCopy reviewOptions={data} potentialReadOnly={!canPotential}
             onChange={changes => { setPatch(previous => ({ ...previous, ...changes })); setPartial(false) }} />}
-          {incomplete && <label className="flex gap-2 items-center"><input type="checkbox" checked={partial} onChange={event => setPartial(event.target.checked)} />I explicitly accept only the valid flame lines; omitted lines will not be imported.</label>}
+          {matched && incomplete && <label className="flex gap-2 items-center"><input type="checkbox" checked={partial} onChange={event => setPartial(event.target.checked)} />I explicitly accept only the valid flame lines; omitted lines will not be imported.</label>}
           <div className="mw-actions flex flex-wrap gap-2">
-            <SecondaryButton onClick={() => void run(current => validate(current, false))}>Validate corrections</SecondaryButton>
+            {matched && <SecondaryButton onClick={() => void run(current => validate(current, false))}>Validate corrections</SecondaryButton>}
             <PrimaryButton disabled={!matched || Object.keys(patch).length > 0 || (incomplete && selectedFields.includes('flames') && !partial)} onClick={() => void run(current => validate(current, true))}>Review Changes</PrimaryButton>
           </div>
         </>}

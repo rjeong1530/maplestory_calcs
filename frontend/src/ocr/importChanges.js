@@ -1,4 +1,6 @@
 import { importEquipment } from '../data/equipmentSave.js'
+import { equipmentChoices } from '../data/flameEquipment.js'
+import { enhancementSupport } from '../data/enhancementSupport.js'
 import { mergeRecognitionDrafts, recognitionConflictRemovals } from './importDraft.js'
 
 const fieldKeys = { starForce: 'currentStarForce', flames: 'currentFlames', potential: 'currentPotential' }
@@ -32,10 +34,11 @@ export function diffEquipment(current, proposed) {
 }
 
 // Compact only validated values and field dispositions. Never retain raw evidence here.
-export function importReviewEntry(id, accepted, candidate, { label = '', selectedFields = Object.keys(fieldKeys), replacementConfirmed = false } = {}) {
+export function importReviewEntry(id, accepted, candidate, { label = '', selectedFields = Object.keys(fieldKeys), replacementConfirmed = false, flameOptions } = {}) {
   return { id, label, slot: accepted?.equipment.slot ?? candidate?.fields.equipment.value?.slot ?? null,
     accepted: accepted ? { equipment: { id: accepted.equipment.id, slot: accepted.equipment.slot }, updates: accepted.updates } : null,
     replacementConfirmed,
+    flameOptions: flameOptions ? { equipmentId: candidate?.fields.equipment.value?.id, flame_values: flameOptions.flame_values } : null,
     fields: Object.entries(fieldKeys).map(([name, key]) => ({ name, key,
       status: !selectedFields.includes(name) ? 'excluded' : candidate?.fields[name]?.status ?? 'unresolved',
       imported: Boolean(accepted && Object.hasOwn(accepted.updates, key)),
@@ -73,11 +76,15 @@ export function previewImportChanges(review, selectedIds, { removals = [], repla
   const rows = review.entries.map(entry => {
     const diff = diffs.find(row => row.slot === entry.slot)
     const included = selected.has(entry.id)
+    const item = entry.slot && equipmentChoices(entry.slot, review.equipmentClass).find(item => item.id === entry.accepted?.equipment.id)
+    const supported = enhancementSupport(item, entry.slot)
     const fields = entry.fields.map(field => ({ ...field,
+      applicable: supported[field.name],
+      status: supported[field.name] ? field.status : 'not applicable',
       imported: included && !invalidSelection && field.imported,
-      disposition: !included ? 'This screenshot is not applied; the comparison shows the final state from selected imports.' : invalidSelection ? 'Not applied until selection conflicts are resolved.' : field.imported ? field.status === 'partial' ? 'Only explicitly accepted valid lines are imported.' : 'Validated import.'
+      disposition: !supported[field.name] ? 'This equipment does not support this enhancement.' : !included ? 'This screenshot is not applied; the comparison shows the final state from selected imports.' : invalidSelection ? 'Not applied until selection conflicts are resolved.' : field.imported ? field.status === 'partial' ? 'Only explicitly accepted valid lines are imported.' : 'Validated import.'
         : current.equipment[entry.slot]?.id === entry.accepted?.equipment.id ? 'Not imported; current value is preserved.' : 'Not imported; new equipment uses its default value.' }))
-    const excluded = fields.filter(field => !field.imported || field.status !== 'accepted')
+    const excluded = fields.filter(field => field.applicable && (!field.imported || field.status !== 'accepted'))
     const replacement = included && diff?.kind === 'replaced'
     if (replacement && !entry.replacementConfirmed && !replacements.includes(entry.id)) errors.push(`Confirm replacement in ${entry.slot}.`)
     return { ...entry, ...(diff ?? { kind: entry.slot && entry.accepted && !included ? 'unchanged' : 'unresolved', before: null, after: null, stars: change(null, null), flames: [], potentials: [] }),

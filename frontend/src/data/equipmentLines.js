@@ -19,6 +19,18 @@ export const FLAME_LABELS = {
   MOVE_SPEED: 'Movement speed', JUMP: 'Jump',
 }
 
+export function sumFlameStats(lines, flameValues) {
+  const totals = {}
+  for (const line of lines) {
+    const option = flameValues.find(row => row.option === line.option)
+    const stage = option?.values.find(row => Number(row.stage) === Number(line.stage))
+    for (const { stat, value } of stage?.values || []) {
+      totals[stat] = (totals[stat] || 0) + Number(value)
+    }
+  }
+  return totals
+}
+
 export const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 export const isFiniteNumeric = value => (typeof value === 'number' || typeof value === 'string')
   && String(value).trim() !== '' && Number.isFinite(Number(value))
@@ -57,4 +69,18 @@ export function restoreEquipmentLines(lines, key) {
     }
     return true
   }).slice(0, LINE_FIELDS[key].limit)
+}
+
+export function formatFlameTotals(field, options) {
+  const values = options?.flame_values
+  if (!['accepted', 'partial'].includes(field.status) || !field.value?.length || !values) return null
+  // Do not present an incomplete lookup as a full total or invent missing values.
+  if (field.value.some(line => !values.find(option => option.option === line.option)?.values
+    .some(stage => Number(stage.stage) === Number(line.stage) && stage.values.length))) return null
+  const totals = sumFlameStats(field.value, values)
+  return Object.keys(FLAME_LABELS).filter(stat => Object.hasOwn(totals, stat)).map(stat => {
+    const value = Number(totals[stat].toFixed(2))
+    const label = FLAME_LABELS[stat].replace(/\s*%$/, '')
+    return `${value >= 0 ? '+' : ''}${value}${stat.endsWith('_PCT') ? '%' : ''} ${label}`
+  }).join(', ')
 }

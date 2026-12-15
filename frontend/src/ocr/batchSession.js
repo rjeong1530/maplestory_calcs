@@ -5,8 +5,7 @@ import { createScreenshotSession } from './screenshotSession.js'
 import { inspectScreenshot, MAX_SCREENSHOT_BYTES } from './screenshot.js'
 import { tooltipPreprocessing } from './preprocess.js'
 import { importEquipment } from '../data/equipmentSave.js'
-import { supportsStarForce } from '../data/starforce.js'
-import { FLAME_SLOTS, potentialEquipmentType } from '../data/flameEquipment.js'
+import { enhancementSupport } from '../data/enhancementSupport.js'
 import { editorCorrections, mergeRecognitionDrafts } from './importDraft.js'
 import { createImportReview, importReviewEntry } from './importChanges.js'
 
@@ -18,8 +17,7 @@ const hashFile = async bytes => Array.from(new Uint8Array(await crypto.subtle.di
 export function batchRequirements(candidate, selectedFields, equipment, partialFlames = false) {
   const match = candidate?.fields.equipment.value
   if (!match) return { unresolved: true, replacement: false, incomplete: true }
-  const supported = { starForce: supportsStarForce(match.item, match.slot), flames: FLAME_SLOTS.has(match.item.slot),
-    potential: Boolean(potentialEquipmentType(match.slot, match.item)) }
+  const supported = enhancementSupport(match.item, match.slot)
   return { unresolved: false, replacement: Boolean(equipment[match.slot] && equipment[match.slot].id !== match.id),
     incomplete: fields.some(key => supported[key] && (!selectedFields.includes(key) || candidate.fields[key].status !== 'accepted')),
     partialFlames: candidate.fields.flames.status === 'partial' && selectedFields.includes('flames') && partialFlames }
@@ -73,7 +71,8 @@ export function createBatchSession({ equipmentClass, onChange = () => {}, create
     row.slot = candidate.fields.equipment.value?.slot ?? row.slot
     row.status = candidate.fields.equipment.value ? 'review' : candidate.status === 'rejected' ? 'rejected' : 'needs-destination'
     row.confirmed = false
-    row.needsPartial ||= candidate.fields.flames.status === 'partial'
+    if (candidate.fields.flames.reason === 'enhancement-not-applicable') row.needsPartial = row.partialFlames = false
+    else row.needsPartial ||= candidate.fields.flames.status === 'partial'
     emit()
   }
   async function exclusive(work) {
@@ -114,19 +113,19 @@ export function createBatchSession({ equipmentClass, onChange = () => {}, create
     check(token); capture(row, candidate); active = null
     return candidate
   }
-  function requireConsent(row, profile) {
+  function requireConsent(row, profile, deferReplacement = false) {
     const needs = batchRequirements(row.candidate, row.fields, profile.equipment, row.partialFlames)
     if (needs.unresolved) throw new Error(`${row.name}: choose supported equipment and an explicit destination.`)
-    if (needs.replacement && !row.replace) throw new Error(`${row.name}: explicitly confirm equipment replacement.`)
+    if (!deferReplacement && needs.replacement && !row.replace) throw new Error(`${row.name}: explicitly confirm equipment replacement.`)
     if ((needs.incomplete || row.needsPartial) && !row.incomplete) throw new Error(`${row.name}: explicitly confirm incomplete enhancement import.`)
     return needs
   }
-  async function acceptedRows(ids, profileText, token, { summary = false, removeConflicts = false } = {}) {
+  async function acceptedRows(ids, profileText, token, { summary = false, removeConflicts = false, deferReplacement = false } = {}) {
     const profile = importEquipment(profileText)
     if (profile.equipmentClass !== equipmentClass) throw new Error('Equipment class changed; reopen screenshot import.')
     if (!ids.length || new Set(ids).size !== ids.length) throw new Error('Choose distinct screenshots to confirm.')
     const selected = ids.map(entry)
-    for (const row of selected) requireConsent(row, profile)
+    for (const row of selected) requireConsent(row, profile, deferReplacement)
     // Duplicate destinations and overall/bottom conflicts are rejected atomically.
     if (!summary) mergeRecognitionDrafts(profileText, selected.map(row => ({ equipment: row.candidate.fields.equipment.value, updates: {} })), { removeConflicts })
     const accepted = []
@@ -137,7 +136,7 @@ export function createBatchSession({ equipmentClass, onChange = () => {}, create
       check(token)
       active = row
       const value = await row.pipeline.accept(row.candidate, { fields: row.fields, acceptPartialFlames: row.partialFlames, seeds: row.snapshots })
-      check(token); capture(row, value.candidate); requireConsent(row, profile)
+      check(token); capture(row, value.candidate); requireConsent(row, profile, deferReplacement)
       if (!Object.keys(value.updates).length) throw new Error(`${row.name}: no supported enhancements selected.`)
       accepted.push(value)
     }
@@ -211,14 +210,15 @@ export function createBatchSession({ equipmentClass, onChange = () => {}, create
       const result = await acceptedRows(ids, profile, token)
       check(token); return result.text // Caller performs exactly one imported-draft update.
     }) },
-    prepareSummary(profile) { return exclusive(async token => {
-      const ids = [...rows.values()].filter(row => row.confirmed).map(row => row.id)
-      const result = await acceptedRows(ids, profile, token, { summary: true })
+    prepareSummary(profile, { all = false } = {}) { return exclusive(async token => {
+      const ids = [...rows.values()].filter(row => all || row.confirmed).map(row => row.id)
+      if (all && [...rows.values()].some(row => ['queued', 'recognizing', 'cancelled'].includes(row.status))) throw new Error('Finish processing every screenshot before reviewing changes.')
+      const result = await acceptedRows(ids, profile, token, { summary: true, deferReplacement: all })
       check(token)
       const accepted = new Map(result.selected.map((row, index) => [row.id, result.accepted[index]]))
       for (const row of result.selected) row.confirmed = true
       const review = createImportReview(profile, [...rows.values()].map(row => importReviewEntry(row.id, accepted.get(row.id), row.candidate,
-        { label: row.name, selectedFields: row.fields, replacementConfirmed: row.replace && replacementApprovals.get(row) === profile })))
+        { label: row.name, selectedFields: row.fields, flameOptions: row.snapshots?.flame?.data, replacementConfirmed: row.replace && replacementApprovals.get(row) === profile })))
       releasePreview(); ocr?.cancel()
       return review
     }) },
