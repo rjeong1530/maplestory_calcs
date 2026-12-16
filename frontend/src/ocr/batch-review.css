@@ -1,0 +1,25 @@
+.mw-theme .ocr-batch { min-width: 0; }
+.mw-theme .ocr-batch .ocr-queue { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.mw-theme .ocr-batch .ocr-queue-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 12px; background: var(--surface-input); min-width: 0; }
+.mw-theme .ocr-batch .ocr-item-heading { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mw-theme .ocr-batch .ocr-item-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mw-theme .ocr-batch .ocr-item-title strong { display: block; }
+.mw-theme .ocr-batch .ocr-item-title small { color: var(--text-secondary); }
+.mw-theme .ocr-batch .ocr-item-state { color: var(--text-secondary); font-size: .85rem; }
+.mw-theme .ocr-batch .ocr-item-state[data-ready="true"] { color: var(--success-ink); }
+.mw-theme .ocr-batch .ocr-stat-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.mw-theme .ocr-batch .ocr-stat-list dt { color: var(--text-secondary); font-size: .8rem; margin-bottom: 4px; }
+.mw-theme .ocr-batch .ocr-stat-list dd { margin: 0; font-size: .875rem; overflow-wrap: anywhere; }
+.mw-theme .ocr-batch .ocr-flame-totals { margin-top: 6px; }
+.mw-theme .ocr-batch label:has(> input[type="checkbox"]) { display: flex; flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 8px; margin: 0; text-align: left; font-size: .9rem; }
+.mw-theme .ocr-batch input[type="checkbox"] { width: 16px; height: 16px; min-width: 16px; flex: 0 0 16px; margin: 3px 0 0; padding: 0; }
+.mw-theme .ocr-batch .ocr-field-choice { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.mw-theme .ocr-batch .ocr-field-choice p { margin: 0 0 0 24px; font-size: .875rem; color: var(--text-secondary); }
+.mw-theme .ocr-batch .ocr-review-editor { padding: 16px; border: 1px solid var(--border); border-radius: 12px; min-width: 0; }
+.mw-theme .ocr-batch .ocr-batch-progress { display: grid; gap: 8px; }
+.mw-theme .ocr-batch .ocr-batch-progress progress { width: 100%; }
+@media (max-width: 640px) {
+  .mw-theme .ocr-batch .ocr-stat-list { grid-template-columns: 1fr; gap: 8px; }
+  .mw-theme .ocr-batch .ocr-item-heading { flex-wrap: wrap; }
+  .mw-theme .ocr-batch .ocr-item-state { flex-basis: 100%; }
+}

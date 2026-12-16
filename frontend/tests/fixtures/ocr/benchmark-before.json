@@ -1,0 +1,1303 @@
+{
+  "label": "before",
+  "settings": {},
+  "fixtureType": "development",
+  "summary": {
+    "count": 21,
+    "fields": {
+      "equipment": {
+        "exact": 0,
+        "incorrect-accepted": 0,
+        "unresolved": 21,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "starForce": {
+        "exact": 0,
+        "incorrect-accepted": 0,
+        "unresolved": 21,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "flames": {
+        "exact": 0,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 0,
+        "missing": 21
+      },
+      "potential": {
+        "exact": 0,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 0,
+        "missing": 21
+      }
+    },
+    "complete": 0,
+    "supportedTotals": {
+      "equipment": 21,
+      "starForce": 19,
+      "flames": 14,
+      "potential": 20
+    },
+    "completeSupportedAgainstExport": 0,
+    "verifiedSourceDiscrepancyFields": 0,
+    "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+    "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 21,
+    "manualCorrectionRate": 1,
+    "manualReviewEquipment": 21,
+    "flameOptions": 0,
+    "flamePairs": 0,
+    "flameTotal": 56,
+    "potentialLines": 0,
+    "potentialTotal": 60,
+    "meanLatencyMs": 653.9999999992904,
+    "retries": 19,
+    "imagesWithRetry": 15
+  },
+  "results": [
+    {
+      "file": "astraforceshield.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 796.5999999940395,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "level"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "berserked.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [
+        {
+          "field": "potential",
+          "screenshot": [
+            {
+              "effect": "STR_PCT",
+              "value": 13
+            },
+            {
+              "effect": "STR_PCT",
+              "value": 13
+            },
+            {
+              "effect": "STR_PCT",
+              "value": 10
+            }
+          ],
+          "note": "Visually verified: screenshot lines 13/13/10 STR; export 13/10/13."
+        }
+      ],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 675,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "level"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "commandingforceearring.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [
+        {
+          "field": "flames",
+          "screenshot": [
+            {
+              "option": "STR",
+              "stage": 6
+            },
+            {
+              "option": "STR+DEX",
+              "stage": 5
+            },
+            {
+              "option": "STR+LUK",
+              "stage": 5
+            },
+            {
+              "option": "ALL_STAT_PCT",
+              "stage": 6
+            }
+          ],
+          "note": "Visually verified: screenshot STR+LUK tier 5; export STR+INT tier 5."
+        }
+      ],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 728.5,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "level"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "cursedspellbook.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 0,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 517.5,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "level"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": false,
+        "flames": true,
+        "potential": false
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "destinyaxe.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 756.0999999940395,
+        "retries": []
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "dreamybelt.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 684.5999999940395,
+        "retries": []
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "endlessterror.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [
+        {
+          "field": "potential",
+          "screenshot": [
+            {
+              "effect": "STR_PCT",
+              "value": 13
+            },
+            {
+              "effect": "STR_PCT",
+              "value": 10
+            },
+            {
+              "effect": "STR_PCT",
+              "value": 13
+            }
+          ],
+          "note": "Visually verified: screenshot STR 13/10/13; export STR 13, STR 13, All Stats 10."
+        }
+      ],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 605.0999999940395,
+        "retries": []
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "eternalknighpants.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 648.4000000059605,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "requiredJob"
+          },
+          {
+            "decision": "agreed",
+            "kind": "level"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "eternalknightarmor.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 656.7999999970198,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "level"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "eternalknightcape.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 593.5999999940395,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "requiredJob"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "eternalknightgloves.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "invalid",
+            "reason": "targeted-evidence-conflict",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 632.3999999910593,
+        "retries": [
+          {
+            "decision": "conflict",
+            "kind": "starForce"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "eternalknighthelm.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 671.6000000089407,
+        "retries": []
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "eternalknightshoes.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "invalid",
+            "reason": "targeted-evidence-conflict",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 718.3999999910593,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "requiredJob"
+          },
+          {
+            "decision": "conflict",
+            "kind": "starForce"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "eternalknightshoulder.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "targeted-evidence-conflict",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 595.4000000059605,
+        "retries": [
+          {
+            "decision": "conflict",
+            "kind": "level"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "magiceyepatch.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 696.6000000089407,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "level"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "mitrasragewarrior.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 447,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "requiredJob"
+          },
+          {
+            "decision": "agreed",
+            "kind": "level"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": false,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "oathofdeath.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "targeted-evidence-conflict",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 731,
+        "retries": [
+          {
+            "decision": "conflict",
+            "kind": "requiredJob"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "sourceofsuffering.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 699,
+        "retries": []
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "superiorgolluxring.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 649.2999999970198,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "level"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "totalcontrol.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "targeted-evidence-conflict",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 679.6000000089407,
+        "retries": [
+          {
+            "decision": "conflict",
+            "kind": "requiredJob"
+          },
+          {
+            "decision": "agreed",
+            "kind": "level"
+          }
+        ]
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    },
+    {
+      "file": "whisperofthesource.png",
+      "comparison": {
+        "equipment": "unresolved",
+        "starForce": "unresolved",
+        "flames": "missing",
+        "potential": "missing"
+      },
+      "discrepancies": [
+        {
+          "field": "potential",
+          "screenshot": [
+            {
+              "effect": "STR_PCT",
+              "value": 13
+            },
+            {
+              "effect": "STR_PCT",
+              "value": 13
+            },
+            {
+              "effect": "STR_PCT",
+              "value": 10
+            }
+          ],
+          "note": "Visually verified: screenshot STR 13/13/10; export STR 13/10/13."
+        }
+      ],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 0,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "manual-selection",
+            "reason": "ambiguous-name",
+            "value": null
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unresolved-equipment",
+            "value": null
+          },
+          "flames": {
+            "status": "unresolved",
+            "reason": "bonus-stats-missing",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "missing",
+            "reason": "main-potential-missing",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": null,
+        "elapsedMs": 551.5,
+        "retries": []
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": []
+    }
+  ]
+}

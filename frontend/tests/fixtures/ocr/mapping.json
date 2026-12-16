@@ -1,0 +1,182 @@
+{
+  "export": "screenshots/maplestory-equipment-demon-slayer(4).json",
+  "fixtures": [
+    {
+      "file": "astraforceshield.png",
+      "slot": "secondary",
+      "id": 1099023,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "berserked.png",
+      "slot": "face",
+      "id": 1012632,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent",
+      "exportCorrection": "Current potential corrected to visually verified screenshot at user request."
+    },
+    {
+      "file": "commandingforceearring.png",
+      "slot": "earring",
+      "id": 1032316,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent",
+      "exportCorrection": "Current flame STR+INT tier 5 corrected to visually verified STR+LUK tier 5 at user request."
+    },
+    {
+      "file": "cursedspellbook.png",
+      "slot": "pocket",
+      "id": 1162080,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "destinyaxe.png",
+      "slot": "weapon",
+      "id": 1312226,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "dreamybelt.png",
+      "slot": "belt",
+      "id": 1132308,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "endlessterror.png",
+      "slot": "ring-3",
+      "id": 1113306,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent",
+      "exportCorrection": "Current potential corrected to visually verified screenshot at user request."
+    },
+    {
+      "file": "eternalknighpants.png",
+      "slot": "bottom",
+      "id": 1062285,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "eternalknightarmor.png",
+      "slot": "top",
+      "id": 1042433,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "eternalknightcape.png",
+      "slot": "cape",
+      "id": 1103433,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "eternalknightgloves.png",
+      "slot": "gloves",
+      "id": 1082760,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "eternalknighthelm.png",
+      "slot": "hat",
+      "id": 1005980,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "eternalknightshoes.png",
+      "slot": "shoes",
+      "id": 1073629,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "eternalknightshoulder.png",
+      "slot": "shoulder",
+      "id": 1152212,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "magiceyepatch.png",
+      "slot": "eye",
+      "id": 1022278,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "mitrasragewarrior.png",
+      "slot": "emblem",
+      "id": 1190555,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "oathofdeath.png",
+      "slot": "pendant-2",
+      "id": 1122447,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "sourceofsuffering.png",
+      "slot": "pendant-1",
+      "id": 1122430,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "superiorgolluxring.png",
+      "slot": "ring-1",
+      "id": 1113075,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "totalcontrol.png",
+      "slot": "heart",
+      "id": 1672095,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent"
+    },
+    {
+      "file": "whisperofthesource.png",
+      "slot": "ring-2",
+      "id": 1113341,
+      "status": "matched",
+      "discrepancies": [],
+      "stateReview": "visually-consistent",
+      "exportCorrection": "Current potential corrected to visually verified screenshot at user request."
+    }
+  ],
+  "unmatchedExportSlots": [
+    "badge",
+    "ring-4"
+  ],
+  "slotResolution": "Unique ID in validated export determines explicit destination; three different ring IDs and two different pendant IDs. No duplicate-ID ambiguity in supplied fixtures. ring-4 fixed and omitted from export."
+}

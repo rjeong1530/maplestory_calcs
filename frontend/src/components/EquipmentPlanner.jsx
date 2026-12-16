@@ -17,7 +17,7 @@ export default function EquipmentPlanner({ activeTab, onNavigate }) {
   return <>
     {planner.saveError && <p className="error text-[var(--danger-ink)] bg-[var(--danger-bg)] p-3.5 rounded-sm [overflow-wrap:anywhere]" role="alert">{planner.saveError}</p>}
     <DeferredPage active={activeTab === 'equipment'} loadingVariant="equipment">
-      <EquipmentPage planner={planner} busy={calculation.busy}
+      <EquipmentPage planner={planner} busy={calculation.busy} active={activeTab === 'equipment'}
         onOpenApproaches={() => {
           setStarforceView('strategies')
           onNavigate('starforce')

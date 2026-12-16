@@ -1,0 +1,3171 @@
+{
+  "label": "after",
+  "settings": null,
+  "fixtureType": "development",
+  "summary": {
+    "count": 21,
+    "fields": {
+      "equipment": {
+        "exact": 21,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "starForce": {
+        "exact": 19,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 2,
+        "missing": 0
+      },
+      "flames": {
+        "exact": 14,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 7,
+        "missing": 0
+      },
+      "potential": {
+        "exact": 20,
+        "incorrect-accepted": 0,
+        "unresolved": 0,
+        "unsupported": 1,
+        "missing": 0
+      }
+    },
+    "complete": 13,
+    "supportedTotals": {
+      "equipment": 21,
+      "starForce": 19,
+      "flames": 14,
+      "potential": 20
+    },
+    "completeSupportedAgainstExport": 21,
+    "verifiedSourceDiscrepancyFields": 0,
+    "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+    "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 0,
+    "manualCorrectionRate": 0,
+    "manualReviewEquipment": 8,
+    "flameOptions": 56,
+    "flamePairs": 56,
+    "flameTotal": 56,
+    "potentialLines": 60,
+    "potentialTotal": 60,
+    "meanLatencyMs": 827.5333333348945,
+    "retries": 37,
+    "imagesWithRetry": 21
+  },
+  "results": [
+    {
+      "file": "astraforceshield.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "unsupported",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1099023,
+              "slot": "secondary"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 25
+          },
+          "flames": {
+            "status": "unsupported",
+            "reason": "flames-unsupported",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "ATT_PCT",
+                "value": 13
+              },
+              {
+                "effect": "ATT_PCT",
+                "value": 10
+              },
+              {
+                "effect": "ATT_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "ATT_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "ATT_PCT",
+                "value": 10,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "ATT_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1099023,
+          "updates": {
+            "currentStarForce": 25,
+            "currentPotential": [
+              {
+                "effect": "ATT_PCT",
+                "value": 13
+              },
+              {
+                "effect": "ATT_PCT",
+                "value": 10
+              },
+              {
+                "effect": "ATT_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 941.7999999970198,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "mainPotential"
+          },
+          {
+            "decision": "unresolved",
+            "kind": "requiredJob"
+          }
+        ]
+      }
+    },
+    {
+      "file": "berserked.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1012632,
+              "slot": "face"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 23
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "STR+INT",
+                "stage": 4
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 5
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR+INT",
+                "stage": 4
+              },
+              {
+                "status": "accepted",
+                "option": "STR+DEX",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1012632,
+          "updates": {
+            "currentStarForce": 23,
+            "currentFlames": [
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "STR+INT",
+                "stage": 4
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 5
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 896.2999999970198,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "unresolved",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "commandingforceearring.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1032316,
+              "slot": "earring"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 23
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "STR+DEX",
+                "stage": 5
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "option": "STR",
+                "stage": 6
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "STR+DEX",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 6
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "ALL_STAT_PCT",
+                "value": 10
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "ALL_STAT_PCT",
+                "value": 10,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1032316,
+          "updates": {
+            "currentStarForce": 23,
+            "currentFlames": [
+              {
+                "option": "STR+DEX",
+                "stage": 5
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "option": "STR",
+                "stage": 6
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "ALL_STAT_PCT",
+                "value": 10
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 929.7000000029802,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "unresolved",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "cursedspellbook.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "unsupported",
+        "flames": "exact",
+        "potential": "unsupported"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": false,
+        "flames": true,
+        "potential": false
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 0,
+      "potentialTotal": 0,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1162080,
+              "slot": "pocket"
+            }
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unsupported-starforce",
+            "value": null
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 6
+              },
+              {
+                "option": "STR",
+                "stage": 6
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR+DEX",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 6
+              }
+            ]
+          },
+          "potential": {
+            "status": "unsupported",
+            "reason": "potential-unsupported",
+            "value": [],
+            "lines": []
+          }
+        },
+        "imported": {
+          "id": 1162080,
+          "updates": {
+            "currentFlames": [
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 6
+              },
+              {
+                "option": "STR",
+                "stage": 6
+              }
+            ]
+          }
+        },
+        "elapsedMs": 603.7999999970198,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "bonusStats"
+          }
+        ]
+      }
+    },
+    {
+      "file": "destinyaxe.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1312226,
+              "slot": "weapon"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 22
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "BOSS_DAMAGE_PCT",
+                "stage": 5
+              },
+              {
+                "option": "STR+INT",
+                "stage": 6
+              },
+              {
+                "option": "ATT",
+                "stage": 7
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "BOSS_DAMAGE_PCT",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR+INT",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "ATT",
+                "stage": 7
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "ATT_PCT",
+                "value": 13
+              },
+              {
+                "effect": "BOSS_DAMAGE_PCT",
+                "value": 35
+              },
+              {
+                "effect": "ATT_PCT",
+                "value": 13
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "ATT_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "BOSS_DAMAGE_PCT",
+                "value": 35,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "ATT_PCT",
+                "value": 13,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1312226,
+          "updates": {
+            "currentStarForce": 22,
+            "currentFlames": [
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "BOSS_DAMAGE_PCT",
+                "stage": 5
+              },
+              {
+                "option": "STR+INT",
+                "stage": 6
+              },
+              {
+                "option": "ATT",
+                "stage": 7
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "ATT_PCT",
+                "value": 13
+              },
+              {
+                "effect": "BOSS_DAMAGE_PCT",
+                "value": 35
+              },
+              {
+                "effect": "ATT_PCT",
+                "value": 13
+              }
+            ]
+          }
+        },
+        "elapsedMs": 1036.199999988079,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "unresolved",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "dreamybelt.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1132308,
+              "slot": "belt"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 23
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "option": "STR+INT",
+                "stage": 5
+              },
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR+INT",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR+LUK",
+                "stage": 5
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1132308,
+          "updates": {
+            "currentStarForce": 23,
+            "currentFlames": [
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "option": "STR+INT",
+                "stage": 5
+              },
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 939.7000000029802,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "agreed",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "endlessterror.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "unsupported",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1113306,
+              "slot": "ring-3"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 24
+          },
+          "flames": {
+            "status": "unsupported",
+            "reason": "flames-unsupported",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1113306,
+          "updates": {
+            "currentStarForce": 24,
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              }
+            ]
+          }
+        },
+        "elapsedMs": 703.6000000089407,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "eternalknighpants.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1062285,
+              "slot": "bottom"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 25
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "option": "STR+LUK",
+                "stage": 6
+              },
+              {
+                "option": "STR+INT",
+                "stage": 4
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR+LUK",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR+INT",
+                "stage": 4
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "ALL_STAT_PCT",
+                "value": 10
+              },
+              {
+                "effect": "ALL_STAT_PCT",
+                "value": 10
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "ALL_STAT_PCT",
+                "value": 10,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "ALL_STAT_PCT",
+                "value": 10,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1062285,
+          "updates": {
+            "currentStarForce": 25,
+            "currentFlames": [
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "option": "STR+LUK",
+                "stage": 6
+              },
+              {
+                "option": "STR+INT",
+                "stage": 4
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "ALL_STAT_PCT",
+                "value": 10
+              },
+              {
+                "effect": "ALL_STAT_PCT",
+                "value": 10
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              }
+            ]
+          }
+        },
+        "elapsedMs": 826,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "agreed",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "eternalknightarmor.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1042433,
+              "slot": "top"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 24
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "option": "STR",
+                "stage": 5
+              },
+              {
+                "option": "STR+INT",
+                "stage": 6
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR+INT",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "ALL_STAT_PCT",
+                "value": 7
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "ALL_STAT_PCT",
+                "value": 7,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1042433,
+          "updates": {
+            "currentStarForce": 24,
+            "currentFlames": [
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "option": "STR",
+                "stage": 5
+              },
+              {
+                "option": "STR+INT",
+                "stage": 6
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "ALL_STAT_PCT",
+                "value": 7
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              }
+            ]
+          }
+        },
+        "elapsedMs": 838.9000000059605,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "agreed",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "eternalknightcape.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1103433,
+              "slot": "cape"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 23
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "option": "STR+INT",
+                "stage": 5
+              },
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 5
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR+INT",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR+DEX",
+                "stage": 5
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "ALL_STAT_PCT",
+                "value": 10
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "ALL_STAT_PCT",
+                "value": 10,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1103433,
+          "updates": {
+            "currentStarForce": 23,
+            "currentFlames": [
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "option": "STR+INT",
+                "stage": 5
+              },
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 5
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "ALL_STAT_PCT",
+                "value": 10
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 828.1000000089407,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "agreed",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "eternalknightgloves.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1082760,
+              "slot": "gloves"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 22
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "STR+LUK",
+                "stage": 6
+              },
+              {
+                "option": "STR",
+                "stage": 5
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "option": "STR+INT",
+                "stage": 6
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "STR+LUK",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR+INT",
+                "stage": 6
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "CRIT_DAMAGE_PCT",
+                "value": 8
+              },
+              {
+                "effect": "CRIT_DAMAGE_PCT",
+                "value": 8
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "CRIT_DAMAGE_PCT",
+                "value": 8,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "CRIT_DAMAGE_PCT",
+                "value": 8,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1082760,
+          "updates": {
+            "currentStarForce": 22,
+            "currentFlames": [
+              {
+                "option": "STR+LUK",
+                "stage": 6
+              },
+              {
+                "option": "STR",
+                "stage": 5
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "option": "STR+INT",
+                "stage": 6
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "CRIT_DAMAGE_PCT",
+                "value": 8
+              },
+              {
+                "effect": "CRIT_DAMAGE_PCT",
+                "value": 8
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 851.5,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "agreed",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "eternalknighthelm.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1005980,
+              "slot": "hat"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 25
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "STR+INT",
+                "stage": 5
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 4
+              },
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "STR+INT",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR+DEX",
+                "stage": 4
+              },
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "COOLDOWN_SEC",
+                "value": -2
+              },
+              {
+                "effect": "COOLDOWN_SEC",
+                "value": -2
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "COOLDOWN_SEC",
+                "value": -2,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "COOLDOWN_SEC",
+                "value": -2,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1005980,
+          "updates": {
+            "currentStarForce": 25,
+            "currentFlames": [
+              {
+                "option": "STR+INT",
+                "stage": 5
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 4
+              },
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "COOLDOWN_SEC",
+                "value": -2
+              },
+              {
+                "effect": "COOLDOWN_SEC",
+                "value": -2
+              }
+            ]
+          }
+        },
+        "elapsedMs": 895.2000000029802,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "agreed",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "eternalknightshoes.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1073629,
+              "slot": "shoes"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 23
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 6
+              },
+              {
+                "option": "STR",
+                "stage": 5
+              },
+              {
+                "option": "STR+INT",
+                "stage": 7
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR+DEX",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR+INT",
+                "stage": 7
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1073629,
+          "updates": {
+            "currentStarForce": 23,
+            "currentFlames": [
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 6
+              },
+              {
+                "option": "STR",
+                "stage": 5
+              },
+              {
+                "option": "STR+INT",
+                "stage": 7
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 826.5,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "agreed",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "eternalknightshoulder.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "unsupported",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1152212,
+              "slot": "shoulder"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 24
+          },
+          "flames": {
+            "status": "unsupported",
+            "reason": "flames-unsupported",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1152212,
+          "updates": {
+            "currentStarForce": 24,
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              }
+            ]
+          }
+        },
+        "elapsedMs": 745.9000000059605,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "mainPotential"
+          },
+          {
+            "decision": "agreed",
+            "kind": "level"
+          }
+        ]
+      }
+    },
+    {
+      "file": "magiceyepatch.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1022278,
+              "slot": "eye"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 24
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "option": "STR+INT",
+                "stage": 6
+              },
+              {
+                "option": "STR",
+                "stage": 5
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR+INT",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 5
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1022278,
+          "updates": {
+            "currentStarForce": 24,
+            "currentFlames": [
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "option": "STR+INT",
+                "stage": 6
+              },
+              {
+                "option": "STR",
+                "stage": 5
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 880.5999999940395,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "agreed",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "mitrasragewarrior.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "unsupported",
+        "flames": "unsupported",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": false,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1190555,
+              "slot": "emblem"
+            }
+          },
+          "starForce": {
+            "status": "rejected",
+            "reason": "unsupported-starforce",
+            "value": null
+          },
+          "flames": {
+            "status": "unsupported",
+            "reason": "flames-unsupported",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "ATT_PCT",
+                "value": 13
+              },
+              {
+                "effect": "ATT_PCT",
+                "value": 13
+              },
+              {
+                "effect": "ATT_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "ATT_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "ATT_PCT",
+                "value": 13,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "ATT_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1190555,
+          "updates": {
+            "currentPotential": [
+              {
+                "effect": "ATT_PCT",
+                "value": 13
+              },
+              {
+                "effect": "ATT_PCT",
+                "value": 13
+              },
+              {
+                "effect": "ATT_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 525.6000000089407,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "oathofdeath.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1122447,
+              "slot": "pendant-2"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 23
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 5
+              },
+              {
+                "option": "STR",
+                "stage": 5
+              },
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR+DEX",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR+LUK",
+                "stage": 5
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1122447,
+          "updates": {
+            "currentStarForce": 23,
+            "currentFlames": [
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 6
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 5
+              },
+              {
+                "option": "STR",
+                "stage": 5
+              },
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 957.6000000089407,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "unresolved",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "sourceofsuffering.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "exact",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": true,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1122430,
+              "slot": "pendant-1"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 24
+          },
+          "flames": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 6
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "status": "accepted",
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "status": "accepted",
+                "option": "STR+DEX",
+                "stage": 6
+              }
+            ]
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1122430,
+          "updates": {
+            "currentStarForce": 24,
+            "currentFlames": [
+              {
+                "option": "STR",
+                "stage": 6
+              },
+              {
+                "option": "STR+LUK",
+                "stage": 5
+              },
+              {
+                "option": "ALL_STAT_PCT",
+                "stage": 5
+              },
+              {
+                "option": "STR+DEX",
+                "stage": 6
+              }
+            ],
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 918,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "bonusStats"
+          },
+          {
+            "decision": "unresolved",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "superiorgolluxring.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "unsupported",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1113075,
+              "slot": "ring-1"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 25
+          },
+          "flames": {
+            "status": "unsupported",
+            "reason": "flames-unsupported",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 12
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 9
+              },
+              {
+                "effect": "ALL_STAT_PCT",
+                "value": 9
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 12,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 9,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "ALL_STAT_PCT",
+                "value": 9,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1113075,
+          "updates": {
+            "currentStarForce": 25,
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 12
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 9
+              },
+              {
+                "effect": "ALL_STAT_PCT",
+                "value": 9
+              }
+            ]
+          }
+        },
+        "elapsedMs": 770.4000000059605,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    },
+    {
+      "file": "totalcontrol.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "unsupported",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1672095,
+              "slot": "heart"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 23
+          },
+          "flames": {
+            "status": "unsupported",
+            "reason": "flames-unsupported",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1672095,
+          "updates": {
+            "currentStarForce": 23,
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 767.1999999880791,
+        "retries": [
+          {
+            "decision": "agreed",
+            "kind": "mainPotential"
+          },
+          {
+            "decision": "agreed",
+            "kind": "starForce"
+          }
+        ]
+      }
+    },
+    {
+      "file": "whisperofthesource.png",
+      "comparison": {
+        "equipment": "exact",
+        "starForce": "exact",
+        "flames": "unsupported",
+        "potential": "exact"
+      },
+      "supported": {
+        "equipment": true,
+        "starForce": true,
+        "flames": false,
+        "potential": true
+      },
+      "sourceDiscrepancies": [],
+      "discrepancies": [],
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 0,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "actual": {
+        "fields": {
+          "equipment": {
+            "status": "resolved",
+            "reason": null,
+            "value": {
+              "id": 1113341,
+              "slot": "ring-2"
+            }
+          },
+          "starForce": {
+            "status": "accepted",
+            "reason": null,
+            "value": 23
+          },
+          "flames": {
+            "status": "unsupported",
+            "reason": "flames-unsupported",
+            "value": [],
+            "lines": []
+          },
+          "potential": {
+            "status": "accepted",
+            "reason": null,
+            "value": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ],
+            "lines": [
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 1
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 13,
+                "position": 2
+              },
+              {
+                "status": "accepted",
+                "effect": "STR_PCT",
+                "value": 10,
+                "position": 3
+              }
+            ]
+          }
+        },
+        "imported": {
+          "id": 1113341,
+          "updates": {
+            "currentStarForce": 23,
+            "currentPotential": [
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 13
+              },
+              {
+                "effect": "STR_PCT",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "elapsedMs": 695.6000000089407,
+        "retries": [
+          {
+            "decision": "unresolved",
+            "kind": "mainPotential"
+          }
+        ]
+      }
+    }
+  ]
+}

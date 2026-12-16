@@ -272,7 +272,7 @@
   .mw-theme .page-guide-related {
     grid-template-columns: 1fr;
   }
-  .mw-theme .page-guide-sections[data-count="5"] > .page-guide-card {
+  .mw-theme .page-guide-sections[data-count="5"] > .page-guide-card:nth-child(n) {
     grid-column: auto;
   }
   .mw-theme .page-guide-sections[data-tail-layout="double"] > .page-guide-card,
@@ -292,7 +292,7 @@
   .mw-theme .page-guide-sections[data-count="5"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .mw-theme .page-guide-sections[data-count="5"] > .page-guide-card {
+  .mw-theme .page-guide-sections[data-count="5"] > .page-guide-card:nth-child(n) {
     grid-column: auto;
   }
   .mw-theme .page-guide-sections[data-tail-layout="single"] > .page-guide-card:last-child {

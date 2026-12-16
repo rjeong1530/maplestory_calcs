@@ -1,0 +1,15 @@
+.mw-theme .ocr-single .ocr-recognition-result { display: grid; gap: 12px; min-width: 0; }
+.mw-theme .ocr-single .ocr-equipment-result { padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-input); }
+.mw-theme .ocr-single .ocr-equipment-result p { margin: 6px 0 0; }
+.mw-theme .ocr-single .ocr-equipment-match { display: flex; align-items: center; gap: 12px; }
+.mw-theme .ocr-single .ocr-equipment-match p { color: var(--text-secondary); font-size: .85rem; }
+.mw-theme .ocr-single .ocr-recognized-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mw-theme .ocr-single .ocr-recognized-stat { display: grid; align-content: start; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-input); min-width: 0; overflow-wrap: anywhere; }
+.mw-theme .ocr-single .ocr-recognized-stat p { margin: 0; font-size: .9rem; }
+.mw-theme .ocr-single .ocr-stat-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.mw-theme .ocr-single .ocr-stat-heading span { color: var(--text-secondary); font-size: .8rem; }
+.mw-theme .ocr-single label:has(> input[type="checkbox"]) { display: flex; flex-direction: row; align-items: flex-start; justify-content: flex-start; gap: 8px; margin: 0; text-align: left; }
+.mw-theme .ocr-single input[type="checkbox"] { width: 16px; height: 16px; min-width: 16px; flex: 0 0 16px; margin: 3px 0 0; padding: 0; }
+@media (max-width: 800px) {
+  .mw-theme .ocr-single .ocr-recognized-stats { grid-template-columns: 1fr; }
+}

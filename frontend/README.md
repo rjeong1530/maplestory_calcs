@@ -36,6 +36,89 @@ JavaScript, so never place secrets in it. Configure the backend's
 Use the route rewrites in [routing and requests](#routing-and-requests) to serve
 each prerendered document before the SPA fallback.
 
+### OCR assets and Render headers
+
+OCR runs locally and loads only when screenshot import is used. Deploy the whole
+`dist/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/` directory, including licenses.
+Keep `tesseract.js` and `tesseract.js-core` at **7.0.0**, and
+`@tesseract.js-data/eng` at **1.0.0**. Use `npm ci` with the committed lockfile;
+the build needs dev dependencies (Vite), not a production-only install.
+
+In Render's [static-site header settings](https://render.com/docs/static-site-headers):
+
+- Set `Cache-Control: public, max-age=31536000, immutable` for
+  `/ocr/tesseract-7.0.0-core-7.0.0-eng-1.0.0/*`. Do not apply this to HTML.
+- Preserve JavaScript MIME types for worker and `.wasm.js` files,
+  `application/wasm` for `.wasm`, and `application/gzip` or
+  `application/octet-stream` for `.traineddata.gz`. Do not manually add
+  `Content-Encoding: gzip` merely because the filename ends in `.gz`.
+- Merge OCR requirements into any existing CSP: `worker-src 'self'`,
+  `script-src 'self' 'wasm-unsafe-eval'`, and `connect-src 'self'` plus the
+  configured API origin (default `https://maplestory-calcs-1.onrender.com`).
+  Apply the policy to worker responses as well as HTML. OCR needs neither
+  a CDN nor general JavaScript `'unsafe-eval'`. Preserve other application
+  allowances, including inline styles used by the UI and equipment images
+  from `https://maplestory.io`; these are not OCR uploads.
+
+Render serves [existing static files before rewrite rules](https://render.com/docs/redirects-rewrites).
+An expected worker, core or language URL must return its actual asset, never
+the SPA HTML. Keep the existing prerender route rewrites above the catch-all.
+Local browser tests verify MIME, cache headers, nested base URLs and real OCR
+with CSP applied to page and worker responses; they do not configure Render.
+
+After an authorized deployment, check:
+
+1. Expected OCR URLs return 200 with the right MIME/body and versioned cache
+   headers; notices are accessible and no asset response is SPA HTML.
+2. A fresh page has no OCR asset traffic before opening/using import. First
+   recognition works without CSP violations; a later session reuses language
+   caching and stays on the configured origins.
+3. Single and multiple imports require review, ambiguous slot selection and
+   applicable consent; Apply changes only the draft, Save persists, and
+   Discard/cancel/navigation preserve saved equipment.
+4. Test one supported tooltip and an unsupported/malformed input on desktop
+   and mobile. Check both themes, focus/progress/errors and cleanup. Network
+   requests contain only canonical option parameters, never image/OCR data.
+
+No OCR deployment was authorized or inspected during the release audit.
+Do not use `test:deployed` against production until its live form submissions
+are explicitly authorized.
+
+### OCR maintenance and local verification
+
+The engine owns a native worker immediately so cancellation works during
+initialization. It uses Tesseract's **internal** `load`, `loadLanguage`,
+`initialize`, `recognize` and `FS` message protocol, not a stable public API.
+For any OCR package upgrade, review that protocol and transferable buffers,
+bump the versioned asset/language-cache namespace, update distribution notices,
+and rerun protocol, cancellation and real-image tests before release.
+The English npm package declares MIT metadata, while its distributed traineddata
+repository uses Apache-2.0; the emitted `THIRD_PARTY.txt` records this distinction
+and includes core/worker dependency notices. Do not remove those assets.
+
+The local API must be running for real equipment validation. From the repo root:
+`python -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8000`.
+From `frontend`:
+
+```powershell
+npm test
+npm run lint
+npm run test:prerender
+npm run test:ocr-browser
+npm run test:ocr-review
+npm run test:ocr-batch-ui
+node scripts/ocr-benchmark.mjs release-audit
+$env:OCR_LIFECYCLE_ROUNDS = '3'
+node scripts/ocr-batch.test.mjs batch-release-audit
+```
+
+The optional lifecycle count is bounded to 0–5 additional full batches.
+Audit labels preserve the reviewed accuracy/performance baselines. Chrome
+tests use isolated profiles and accept `CHROME_BINARY`; no real browser data
+or deployed service is needed. Detailed limits, fixture coverage, performance
+observations and remaining limitations are in
+[OCR_IMPLEMENTATION.md](../docs/OCR_IMPLEMENTATION.md).
+
 ## Styling
 
 Use Tailwind utility classes for component styling, including responsive, focus,
@@ -71,19 +154,18 @@ For benchmarks that should use same-origin API URLs, build with
 
 ## Tests and verification
 
-The current inventory contains **92 helper/API-client tests in 17 files**,
-plus one prerender test and three separately invoked browser harnesses.
-After trimming redundant and presentation-only checks on 2026-10-14, all 92
-helper tests and lint passed. The production build and prerender test passed
-earlier that day; they were not rerun for this test-only change. The browser regression command could not start because geckodriver was
-not available on PATH; live smoke tests and the rendering benchmark were not
-rerun. Direct isolated Firefox layout checks during the Tailwind migration were
-limited to desktop/mobile page layout and equipment views; backend API access
-was unavailable. These checks do not replace the full browser regression suite.
+The 2026-12-07 OCR release audit passed **210 Node tests**, lint, production
+build, six-page prerender validation, Firefox navigation/persistence regression,
+the 12-test Chrome UI regression, and five OCR browser tests (protocol/lifecycle,
+single review and batch review in both themes). The real 21-image single/batch
+import regressions retain 156/156 supported comparisons. Three additional full
+batch cycles passed cleanup and recognition checks. These are development
+fixtures; unseen-image accuracy and deployed hosting remain unverified.
+See [OCR implementation and audit results](../docs/OCR_IMPLEMENTATION.md).
 
 `scripts/.tmp-landing-review.mjs` is a tracked, standalone landing-page screenshot
 and mobile-layout check. It is not invoked by the package scripts or included in
-the 92 helper tests. See [the test inventory](../FRONTEND_TESTS.txt) for its scope.
+the Node helper tests. See [the test inventory](../FRONTEND_TESTS.txt) for its scope.
 
 ## Routing and requests
 
@@ -218,3 +300,41 @@ The equipped option includes optional +2-donor tapping advice; that advice is
 not part of the cost model. Legacy `restore_trace` values are accepted but ignored.
 See the [transfer guide](../examples/laddering/GOLLUX_TRANSFER.md) and
 [importable example](../examples/laddering/gollux-transfer.json).
+
+### OCR final comparison
+
+Batch uploads are read automatically from start to finish. Fix only flagged items, then choose **Review Changes**; clean items need no individual confirmation. Single-image imports use the same final comparison. Compare the current setup draft with the proposed result, select equipment, and explicitly approve replacements or conflicting slot removals. **Apply Selected Changes** updates the draft; only **Save equips** persists it. Back retains recognition results, Cancel leaves the draft untouched, and a changed draft requires Refresh before application. See [implementation and validation results](../docs/OCR_IMPLEMENTATION.md#final-review-changes-step-2026-12-10).
+
+Batch import also accepts pasted images: focus the paste area and press Ctrl+V
+(Command+V on Mac), waiting for current reading/edits to finish before adding
+another image. Review details start collapsed and include combined flame stats
+from retained canonical options, without additional API requests. Enhancements
+the matched equipment cannot have are marked **Not applicable** and do not
+trigger attention or incomplete-import consent. Supported unreadable/partial
+stats still require review; changing identity cannot retain an inapplicable
+flame-consent requirement.
+
+### Final pre-deployment verification (2026-12-15)
+
+**READY for controlled frontend deployment**, covering the OCR branch and the
+reviewed working-tree fixes. No backend/schema migration is required. Final
+checks passed 234 frontend tests, 185 backend tests, lint, production build,
+six-page prerender checks, real OCR protocol/lifecycle tests, single/batch UI
+tests, and existing Firefox/Chrome calculator/manual regressions. Production
+single/batch fixtures retain 21/21 IDs, 19/19 supported stars, 56/56 flame pairs,
+60/60 ordered potential lines and zero incorrect accepted values. The actual
+`dist` application also passed all six routes/refreshes and the real 21-image
+batch through Save and JSON export against a local backend with explicit CORS.
+
+`node --test scripts/ocr-production.test.mjs` tests the real production app;
+`OCR_PRODUCTION=1` switches the existing screenshot harnesses to production
+build/preview. See [reproduction commands, complete audit and limitations](../docs/OCR_IMPLEMENTATION.md#final-branch-and-production-audit-2026-12-15-including-post-122-fixes).
+Do not deploy a build containing the localhost audit API override: rebuild with
+the intended production `VITE_API_BASE_URL`. Live Render headers/CORS/CSP, real
+low-memory devices and unseen-image accuracy remain unverified; use the
+[post-deployment checklist](#ocr-assets-and-render-headers).
+
+Rollback by redeploying the preceding known-good frontend artifact/commit with
+its matching API configuration. Preserve localStorage and any desired exported
+draft; the storage key and JSON format are unchanged. Keep old versioned assets
+available for existing tabs and recheck routes, manual import and Save.

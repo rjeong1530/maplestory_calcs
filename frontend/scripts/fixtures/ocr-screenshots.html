@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><title>Local screenshot OCR validation</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' ws://127.0.0.1:*; style-src 'self' 'unsafe-inline'">
+</head><body><input type="file" id="screenshot" accept="image/png,image/jpeg">
+<script type="module">
+import { createScreenshotSession } from '/src/ocr/screenshotSession.js'
+import { createOcrSession } from '/src/ocr/session.js'
+import { detectTooltipLayout } from '/src/ocr/tooltipLayout.js'
+import { extractEquipmentFromLayout } from '/src/ocr/starforceExtraction.js'
+const ocr = createOcrSession()
+window.recognizeFile = async context => {
+  const source = createScreenshotSession()
+  try {
+    const dimensions = await source.load(document.getElementById('screenshot').files[0])
+    let result
+    await source.process({}, async canvas => { result = await ocr.recognize(canvas, { timeoutMs: 90000 }) })
+    const layout = detectTooltipLayout(result)
+    const extraction = extractEquipmentFromLayout(layout, context)
+    return { dimensions, text: result.text, confidence: result.confidence, words: result.words.length,
+      sections: layout.sections.map(section => ({ kind: section.kind, status: section.status, layout: section.layout?.mode })),
+      extraction }
+  } finally { source.close(); document.getElementById('screenshot').value = '' }
+}
+window.closeOcr = () => ocr.close()
+</script></body></html>

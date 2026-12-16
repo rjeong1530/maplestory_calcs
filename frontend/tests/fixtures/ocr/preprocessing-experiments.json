@@ -1,0 +1,688 @@
+[
+  {
+    "label": "belt-probe",
+    "settings": {
+      "preprocessing": {
+        "scale": 2,
+        "smoothing": true,
+        "grayscale": true,
+        "invert": true
+      }
+    },
+    "files": [
+      "dreamybelt.png"
+    ],
+    "summary": {
+      "count": 1,
+      "fields": {
+        "equipment": {
+          "exact": 1,
+          "incorrect-accepted": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "starForce": {
+          "exact": 0,
+          "incorrect-accepted": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 1
+        },
+        "flames": {
+          "exact": 0,
+          "incorrect-accepted": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 1
+        },
+        "potential": {
+          "exact": 1,
+          "incorrect-accepted": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 0
+        }
+      },
+      "complete": 0,
+      "supportedTotals": {
+        "equipment": 1,
+        "starForce": 1,
+        "flames": 1,
+        "potential": 1
+      },
+      "completeSupportedAgainstExport": 0,
+      "verifiedSourceDiscrepancyFields": 0,
+      "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+      "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 1,
+      "manualCorrectionRate": 1,
+      "manualReviewEquipment": 1,
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 4,
+      "potentialLines": 3,
+      "potentialTotal": 3,
+      "meanLatencyMs": 1172.3999999910593,
+      "retries": 1,
+      "imagesWithRetry": 1
+    }
+  },
+  {
+    "label": "remaining-probe",
+    "settings": {
+      "preprocessing": {
+        "scale": 2,
+        "smoothing": true,
+        "grayscale": true,
+        "invert": true
+      }
+    },
+    "files": [
+      "astraforceshield.png",
+      "commandingforceearring.png",
+      "cursedspellbook.png",
+      "dreamybelt.png",
+      "eternalknightshoulder.png"
+    ],
+    "summary": {
+      "count": 5,
+      "fields": {
+        "equipment": {
+          "exact": 4,
+          "incorrect-accepted": 0,
+          "unresolved": 1,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "starForce": {
+          "exact": 2,
+          "incorrect-accepted": 0,
+          "unresolved": 1,
+          "unsupported": 1,
+          "missing": 1
+        },
+        "flames": {
+          "exact": 0,
+          "incorrect-accepted": 0,
+          "unresolved": 2,
+          "unsupported": 2,
+          "missing": 1
+        },
+        "potential": {
+          "exact": 1,
+          "incorrect-accepted": 0,
+          "unresolved": 2,
+          "unsupported": 2,
+          "missing": 0
+        }
+      },
+      "complete": 0,
+      "supportedTotals": {
+        "equipment": 5,
+        "starForce": 4,
+        "flames": 3,
+        "potential": 4
+      },
+      "completeSupportedAgainstExport": 0,
+      "verifiedSourceDiscrepancyFields": 0,
+      "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+      "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 5,
+      "manualCorrectionRate": 1,
+      "manualReviewEquipment": 5,
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 12,
+      "potentialLines": 3,
+      "potentialTotal": 12,
+      "meanLatencyMs": 848.0200000017882,
+      "retries": 8,
+      "imagesWithRetry": 5
+    }
+  },
+  {
+    "label": "retries",
+    "settings": {
+      "preprocessing": {
+        "scale": 2,
+        "smoothing": true,
+        "grayscale": true,
+        "invert": true
+      }
+    },
+    "files": [
+      "astraforceshield.png",
+      "berserked.png",
+      "commandingforceearring.png",
+      "cursedspellbook.png",
+      "destinyaxe.png",
+      "dreamybelt.png",
+      "endlessterror.png",
+      "eternalknighpants.png",
+      "eternalknightarmor.png",
+      "eternalknightcape.png",
+      "eternalknightgloves.png",
+      "eternalknighthelm.png",
+      "eternalknightshoes.png",
+      "eternalknightshoulder.png",
+      "magiceyepatch.png",
+      "mitrasragewarrior.png",
+      "oathofdeath.png",
+      "sourceofsuffering.png",
+      "superiorgolluxring.png",
+      "totalcontrol.png",
+      "whisperofthesource.png"
+    ],
+    "summary": {
+      "count": 21,
+      "fields": {
+        "equipment": {
+          "exact": 20,
+          "incorrect-accepted": 0,
+          "unresolved": 1,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "starForce": {
+          "exact": 17,
+          "incorrect-accepted": 0,
+          "unresolved": 1,
+          "unsupported": 2,
+          "missing": 1
+        },
+        "flames": {
+          "exact": 0,
+          "incorrect-accepted": 0,
+          "unresolved": 13,
+          "unsupported": 7,
+          "missing": 1
+        },
+        "potential": {
+          "exact": 1,
+          "incorrect-accepted": 0,
+          "unresolved": 19,
+          "unsupported": 1,
+          "missing": 0
+        }
+      },
+      "complete": 0,
+      "supportedTotals": {
+        "equipment": 21,
+        "starForce": 19,
+        "flames": 14,
+        "potential": 20
+      },
+      "completeSupportedAgainstExport": 0,
+      "verifiedSourceDiscrepancyFields": 0,
+      "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+      "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 21,
+      "manualCorrectionRate": 1,
+      "manualReviewEquipment": 21,
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 56,
+      "potentialLines": 3,
+      "potentialTotal": 60,
+      "meanLatencyMs": 781.1476190487543,
+      "retries": 36,
+      "imagesWithRetry": 21
+    }
+  },
+  {
+    "label": "retry-probe",
+    "settings": {
+      "preprocessing": {
+        "scale": 2,
+        "smoothing": true,
+        "grayscale": true,
+        "invert": true
+      }
+    },
+    "files": [
+      "berserked.png",
+      "eternalknighthelm.png"
+    ],
+    "summary": {
+      "count": 2,
+      "fields": {
+        "equipment": {
+          "exact": 2,
+          "incorrect-accepted": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "starForce": {
+          "exact": 2,
+          "incorrect-accepted": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "flames": {
+          "exact": 1,
+          "incorrect-accepted": 0,
+          "unresolved": 1,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "potential": {
+          "exact": 1,
+          "incorrect-accepted": 1,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 0
+        }
+      },
+      "complete": 1,
+      "supportedTotals": {
+        "equipment": 2,
+        "starForce": 2,
+        "flames": 2,
+        "potential": 2
+      },
+      "completeSupportedAgainstExport": 1,
+      "verifiedSourceDiscrepancyFields": 1,
+      "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+      "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 1,
+      "manualCorrectionRate": 0.5,
+      "manualReviewEquipment": 1,
+      "flameOptions": 4,
+      "flamePairs": 4,
+      "flameTotal": 8,
+      "potentialLines": 4,
+      "potentialTotal": 6,
+      "meanLatencyMs": 928.4500000029802,
+      "retries": 4,
+      "imagesWithRetry": 2
+    }
+  },
+  {
+    "label": "scale2",
+    "settings": {
+      "preprocessing": {
+        "scale": 2
+      },
+      "maxRetries": 0
+    },
+    "files": [
+      "astraforceshield.png",
+      "berserked.png",
+      "commandingforceearring.png",
+      "cursedspellbook.png",
+      "destinyaxe.png",
+      "dreamybelt.png",
+      "endlessterror.png",
+      "eternalknighpants.png",
+      "eternalknightarmor.png",
+      "eternalknightcape.png",
+      "eternalknightgloves.png",
+      "eternalknighthelm.png",
+      "eternalknightshoes.png",
+      "eternalknightshoulder.png",
+      "magiceyepatch.png",
+      "mitrasragewarrior.png",
+      "oathofdeath.png",
+      "sourceofsuffering.png",
+      "superiorgolluxring.png",
+      "totalcontrol.png",
+      "whisperofthesource.png"
+    ],
+    "summary": {
+      "count": 21,
+      "fields": {
+        "equipment": {
+          "exact": 11,
+          "incorrect-accepted": 0,
+          "unresolved": 10,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "starForce": {
+          "exact": 9,
+          "incorrect-accepted": 0,
+          "unresolved": 10,
+          "unsupported": 2,
+          "missing": 0
+        },
+        "flames": {
+          "exact": 0,
+          "incorrect-accepted": 0,
+          "unresolved": 8,
+          "unsupported": 7,
+          "missing": 6
+        },
+        "potential": {
+          "exact": 3,
+          "incorrect-accepted": 1,
+          "unresolved": 9,
+          "unsupported": 7,
+          "missing": 1
+        }
+      },
+      "complete": 0,
+      "supportedTotals": {
+        "equipment": 21,
+        "starForce": 19,
+        "flames": 14,
+        "potential": 20
+      },
+      "completeSupportedAgainstExport": 2,
+      "verifiedSourceDiscrepancyFields": 1,
+      "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+      "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 19,
+      "manualCorrectionRate": 0.9047619047619048,
+      "manualReviewEquipment": 21,
+      "flameOptions": 1,
+      "flamePairs": 1,
+      "flameTotal": 56,
+      "potentialLines": 10,
+      "potentialTotal": 60,
+      "meanLatencyMs": 1099.5095238075369,
+      "retries": 0,
+      "imagesWithRetry": 0
+    }
+  },
+  {
+    "label": "scale3-probe",
+    "settings": {
+      "preprocessing": {
+        "scale": 3
+      },
+      "maxRetries": 0
+    },
+    "files": [
+      "astraforceshield.png",
+      "berserked.png",
+      "commandingforceearring.png",
+      "destinyaxe.png",
+      "eternalknighpants.png"
+    ],
+    "summary": {
+      "count": 5,
+      "fields": {
+        "equipment": {
+          "exact": 5,
+          "incorrect-accepted": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "starForce": {
+          "exact": 0,
+          "incorrect-accepted": 0,
+          "unresolved": 4,
+          "unsupported": 0,
+          "missing": 1
+        },
+        "flames": {
+          "exact": 0,
+          "incorrect-accepted": 0,
+          "unresolved": 4,
+          "unsupported": 0,
+          "missing": 1
+        },
+        "potential": {
+          "exact": 2,
+          "incorrect-accepted": 1,
+          "unresolved": 2,
+          "unsupported": 0,
+          "missing": 0
+        }
+      },
+      "complete": 0,
+      "supportedTotals": {
+        "equipment": 5,
+        "starForce": 5,
+        "flames": 4,
+        "potential": 5
+      },
+      "completeSupportedAgainstExport": 0,
+      "verifiedSourceDiscrepancyFields": 1,
+      "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+      "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 5,
+      "manualCorrectionRate": 1,
+      "manualReviewEquipment": 5,
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 16,
+      "potentialLines": 7,
+      "potentialTotal": 15,
+      "meanLatencyMs": 1293.6800000011922,
+      "retries": 0,
+      "imagesWithRetry": 0
+    }
+  },
+  {
+    "label": "smooth-all",
+    "settings": {
+      "preprocessing": {
+        "scale": 2,
+        "smoothing": true,
+        "grayscale": true,
+        "invert": true
+      },
+      "maxRetries": 0
+    },
+    "files": [
+      "astraforceshield.png",
+      "berserked.png",
+      "commandingforceearring.png",
+      "cursedspellbook.png",
+      "destinyaxe.png",
+      "dreamybelt.png",
+      "endlessterror.png",
+      "eternalknighpants.png",
+      "eternalknightarmor.png",
+      "eternalknightcape.png",
+      "eternalknightgloves.png",
+      "eternalknighthelm.png",
+      "eternalknightshoes.png",
+      "eternalknightshoulder.png",
+      "magiceyepatch.png",
+      "mitrasragewarrior.png",
+      "oathofdeath.png",
+      "sourceofsuffering.png",
+      "superiorgolluxring.png",
+      "totalcontrol.png",
+      "whisperofthesource.png"
+    ],
+    "summary": {
+      "count": 21,
+      "fields": {
+        "equipment": {
+          "exact": 21,
+          "incorrect-accepted": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "starForce": {
+          "exact": 18,
+          "incorrect-accepted": 0,
+          "unresolved": 0,
+          "unsupported": 2,
+          "missing": 1
+        },
+        "flames": {
+          "exact": 1,
+          "incorrect-accepted": 0,
+          "unresolved": 12,
+          "unsupported": 7,
+          "missing": 1
+        },
+        "potential": {
+          "exact": 13,
+          "incorrect-accepted": 3,
+          "unresolved": 4,
+          "unsupported": 1,
+          "missing": 0
+        }
+      },
+      "complete": 1,
+      "supportedTotals": {
+        "equipment": 21,
+        "starForce": 19,
+        "flames": 14,
+        "potential": 20
+      },
+      "completeSupportedAgainstExport": 5,
+      "verifiedSourceDiscrepancyFields": 3,
+      "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+      "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 14,
+      "manualCorrectionRate": 0.6666666666666666,
+      "manualReviewEquipment": 20,
+      "flameOptions": 21,
+      "flamePairs": 21,
+      "flameTotal": 56,
+      "potentialLines": 42,
+      "potentialTotal": 60,
+      "meanLatencyMs": 745.1666666652475,
+      "retries": 0,
+      "imagesWithRetry": 0
+    }
+  },
+  {
+    "label": "smooth-probe",
+    "settings": {
+      "preprocessing": {
+        "scale": 2,
+        "smoothing": true,
+        "grayscale": true,
+        "invert": true
+      },
+      "maxRetries": 0
+    },
+    "files": [
+      "berserked.png",
+      "destinyaxe.png",
+      "eternalknighpants.png"
+    ],
+    "summary": {
+      "count": 3,
+      "fields": {
+        "equipment": {
+          "exact": 3,
+          "incorrect-accepted": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "starForce": {
+          "exact": 2,
+          "incorrect-accepted": 0,
+          "unresolved": 1,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "flames": {
+          "exact": 0,
+          "incorrect-accepted": 0,
+          "unresolved": 3,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "potential": {
+          "exact": 2,
+          "incorrect-accepted": 1,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 0
+        }
+      },
+      "complete": 0,
+      "supportedTotals": {
+        "equipment": 3,
+        "starForce": 3,
+        "flames": 3,
+        "potential": 3
+      },
+      "completeSupportedAgainstExport": 0,
+      "verifiedSourceDiscrepancyFields": 1,
+      "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+      "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 3,
+      "manualCorrectionRate": 1,
+      "manualReviewEquipment": 3,
+      "flameOptions": 0,
+      "flamePairs": 0,
+      "flameTotal": 12,
+      "potentialLines": 7,
+      "potentialTotal": 9,
+      "meanLatencyMs": 941.2999999970198,
+      "retries": 0,
+      "imagesWithRetry": 0
+    }
+  },
+  {
+    "label": "threshold-probe",
+    "settings": {
+      "preprocessing": {
+        "scale": 2,
+        "smoothing": true,
+        "grayscale": true,
+        "invert": true,
+        "contrast": 1.5,
+        "threshold": 160
+      },
+      "maxRetries": 0
+    },
+    "files": [
+      "berserked.png",
+      "destinyaxe.png",
+      "eternalknighpants.png"
+    ],
+    "summary": {
+      "count": 3,
+      "fields": {
+        "equipment": {
+          "exact": 3,
+          "incorrect-accepted": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "starForce": {
+          "exact": 2,
+          "incorrect-accepted": 0,
+          "unresolved": 1,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "flames": {
+          "exact": 0,
+          "incorrect-accepted": 0,
+          "unresolved": 3,
+          "unsupported": 0,
+          "missing": 0
+        },
+        "potential": {
+          "exact": 2,
+          "incorrect-accepted": 1,
+          "unresolved": 0,
+          "unsupported": 0,
+          "missing": 0
+        }
+      },
+      "complete": 0,
+      "supportedTotals": {
+        "equipment": 3,
+        "starForce": 3,
+        "flames": 3,
+        "potential": 3
+      },
+      "completeSupportedAgainstExport": 0,
+      "verifiedSourceDiscrepancyFields": 1,
+      "incorrectAcceptedFieldsExcludingVerifiedDiscrepancies": 0,
+      "manualCorrectionEquipmentExcludingVerifiedDiscrepancies": 3,
+      "manualCorrectionRate": 1,
+      "manualReviewEquipment": 3,
+      "flameOptions": 2,
+      "flamePairs": 2,
+      "flameTotal": 12,
+      "potentialLines": 7,
+      "potentialTotal": 9,
+      "meanLatencyMs": 887.4000000009934,
+      "retries": 0,
+      "imagesWithRetry": 0
+    }
+  }
+]
