@@ -637,3 +637,50 @@ After deployment: verify six direct URLs/refreshes; confirm worker/core/English/
 Rollback: export any desired current draft first, redeploy the preceding known-good frontend commit/artifact with its matching build-time API configuration, and repeat route/manual JSON/Save smoke checks. Do not clear localStorage or change backend/schema: storage format and key are unchanged. Old versioned OCR cache entries are inert without the importer and need not be deleted. Keep old versioned assets accessible while older tabs may still reference them.
 
 Remaining non-blocking limits: development-fixture accuracy only; unseen screenshots, real low-memory/mobile hardware and manual assistive-technology coverage are unverified. Combined flame totals show unavailable when no matching canonical options exist (for example, the old item in a replacement). New batch pastes wait until current reading or edits finish. Live hosting checks remain the controlled-deployment smoke gate.
+
+## Firefox original-image regression (2026-12-17)
+
+The deployed Firefox report involved the original Destiny Axe and Cursed Red
+Spellbook PNGs in single and batch imports. The Axe's STR+INT +42 flame was
+missing. The earlier Firefox audit covered calculator/manual workflows, not
+real-image OCR; Chrome-only screenshot results did not establish Firefox parity.
+
+Local Firefox reproduced the failures. Browser color conversion and native
+Canvas enlargement produced different OCR input pixels for identical PNGs.
+Decoding now disables color conversion, and smoothed enlargement uses a shared
+Catmull-Rom bicubic sampler with four cached scanlines. Existing canvas size
+limits still apply; downscaling retains native Canvas interpolation. This is an
+image-processing/parser correction, not a model or training-data change.
+
+Low-confidence compound tier icons such as `£2` now count as unreadable tier
+evidence. Their stat values must still match exactly one canonical API tier;
+explicit tier markers and conflicting values retain the existing validation.
+The exceptional-stat footer also terminates potential parsing when OCR misses
+its final parenthesis, preventing unrelated stats from becoming potential lines.
+
+Validation: all 21 original screenshots match supported fields in both Chrome
+and Firefox: 21 IDs, 19 star counts, 56 flame pairs, and 60 ordered potential
+lines, with zero incorrect accepted values. The reported Axe and Spellbook also
+pass Firefox batch recognition and worker/image cleanup. Frontend unit tests:
+239 passed; lint and production build passed. The full Chrome batch regression
+also passed all 21 imports, review/application, repeated sessions and cancellation.
+These are local regression results,
+not a claim of unseen-image accuracy or a deployed fix.
+
+Start the local API on port 8000, then run from `frontend`:
+
+```powershell
+npm run test:ocr-firefox
+$env:OCR_BATCH='1'
+npm run test:ocr-firefox
+Remove-Item Env:OCR_BATCH
+node scripts/ocr-benchmark.mjs firefox-fix
+node scripts/ocr-batch.test.mjs firefox-fix-batch
+```
+
+The Firefox batch regression defaults to the two reported items. The single-image
+run covers all 21 fixtures. `GECKODRIVER_PATH` and `FIREFOX_BINARY` can override
+local executable discovery. Reports contain canonical fields only and remain
+ignored; no screenshot text or diagnostic pixel probes are retained. Redeploy
+the frontend with the intended API configuration to deliver this fix; no backend
+or saved-equipment migration is needed.

@@ -54,7 +54,8 @@ export function inspectScreenshot(bytes, mime) {
   invalid()
 }
 
-export async function decodeScreenshot(file, { signal, decode = blob => createImageBitmap(blob) } = {}) {
+// OCR needs the encoded pixel values; browser color management can change small glyphs.
+export async function decodeScreenshot(file, { signal, decode = blob => createImageBitmap(blob, { colorSpaceConversion: 'none' }) } = {}) {
   if (!(file instanceof Blob) || !['image/png', 'image/jpeg'].includes(file.type)) {
     throw new Error('Choose a PNG or JPEG screenshot.')
   }

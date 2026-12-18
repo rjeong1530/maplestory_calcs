@@ -9,6 +9,7 @@
     "test:ocr-browser": "node --test scripts/ocr-browser.test.mjs",
     "test:ocr-review": "node --test scripts/ocr-review.test.mjs",
     "test:ocr-screenshots": "node scripts/ocr-benchmark.mjs after",
+    "test:ocr-firefox": "node --test scripts/ocr-firefox.test.mjs",
     "test:ocr-batch": "node scripts/ocr-batch.test.mjs",
     "test:ocr-batch-ui": "node --test scripts/ocr-batch-ui.test.mjs",
     "test:prerender": "npm run build && node --test scripts/prerender.test.mjs",

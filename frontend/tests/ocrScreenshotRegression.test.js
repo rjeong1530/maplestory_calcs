@@ -69,6 +69,23 @@ test('retry formatting agrees, numeric conflicts block, unreadable retries prese
   assert.equal(reconcileLayoutRetry(original, layout(['STR +13%', '???', 'STR +10%']), request).decision, 'unresolved')
 })
 
+test('unreadable compound tier icons preserve stat values and explicit tier evidence', () => {
+  const cell = text => ({ text, words: [{ text: '£2', confidence: 20 }] })
+  assert.deepEqual(parseFlameCell(cell('£2 STR +54')).displayed, { STR: 54 })
+  assert.equal(parseFlameCell(cell('£2 STR +54')).stage, null)
+  assert.equal(parseFlameCell(cell('£2 STR +54 (Tier 3)')).stage, 3)
+  assert.notEqual(parseFlameCell({ ...cell('£2 STR +54'), words: [{ text: '£2', confidence: 95 }] }).status, 'parsed')
+  assert.notEqual(parseFlameCell({ text: '99 STR +54', words: [{ text: '99', confidence: 20 }] }).status, 'parsed')
+})
+
+test('exceptional footer with a missing closing parenthesis ends the potential section', () => {
+  for (const footer of ['(Max 1 time(s))', '(Max 1 time(s)']) {
+    const layout = detectTooltipLayout(positioned(['Potential : Legendary', 'STR +13%', 'STR +13%', 'STR +10%',
+      footer, 'All Stats +20', 'Max HP & MP 1000']))
+    assert.equal(layout.sections.find(section => section.kind === 'mainPotential').rows.length, 3)
+  }
+})
+
 test('benchmark preserves potential order and duplicates, sorts flames, and never rewards missing fields', () => {
   const item = { id: 1, slot: 'hat', config: { equipment_level: 200 }, currentStarForce: 23,
     currentFlames: [{ option: 'STR', stage: 6 }, { option: 'DEX', stage: 5 }],

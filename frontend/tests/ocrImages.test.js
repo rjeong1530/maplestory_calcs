@@ -48,6 +48,24 @@ test('decoded dimensions must agree and failed validation releases bitmap', asyn
   assert.equal(closes, 1)
 })
 
+test('default decoding disables browser color conversion for OCR', async t => {
+  const file = new Blob([png()], { type: 'image/png' })
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap')
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'createImageBitmap', previous)
+    else delete globalThis.createImageBitmap
+  })
+  let called = false
+  globalThis.createImageBitmap = async (blob, options) => {
+    called = true
+    assert.equal(blob, file)
+    assert.deepEqual(options, { colorSpaceConversion: 'none' })
+    return { width: 100, height: 50, close() {} }
+  }
+  await decodeScreenshot(file)
+  assert.equal(called, true)
+})
+
 test('transfers require exactly one file, without URL/text fallback', () => {
   const file = new Blob([png()], { type: 'image/png' })
   assert.equal(screenshotFromTransfer({ files: [file] }), file)
