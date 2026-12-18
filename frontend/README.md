@@ -338,3 +338,19 @@ Rollback by redeploying the preceding known-good frontend artifact/commit with
 its matching API configuration. Preserve localStorage and any desired exported
 draft; the storage key and JSON format are unchanged. Keep old versioned assets
 available for existing tabs and recheck routes, manual import and Save.
+
+### Firefox OCR correction (2026-12-17)
+
+Original PNGs exposed browser differences in color decoding and image enlargement.
+OCR now uses consistent decoding and a shared bicubic enlargement path, handles
+unreadable compound flame-tier icons, and recognizes an exceptional-stat footer
+with a missing closing parenthesis. All 21 original screenshots match supported
+stats in Chrome and Firefox, including Destiny Axe's STR+INT +42 flame and Cursed
+Red Spellbook. The earlier Firefox audit covered manual workflows only.
+
+With the local API on port 8000, `npm run test:ocr-firefox` runs all original
+screenshots; setting `OCR_BATCH=1` checks the reported Axe/Spellbook batch.
+Geckodriver and Firefox must be installed. See the
+[fix and reproduction notes](../docs/OCR_IMPLEMENTATION.md#firefox-original-image-regression-2026-12-17).
+This frontend fix requires redeployment; model retraining and backend changes
+are unnecessary for the reproduced failures.

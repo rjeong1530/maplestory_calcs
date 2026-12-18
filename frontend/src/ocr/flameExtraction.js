@@ -75,8 +75,9 @@ function validateLine(parsed, data) {
 
 export function parseFlameCell(cell) {
   const icon = cell.words?.[0]
-  const text = icon && /^[0-9]$/.test(icon.text) && icon.confidence < 60
-    ? cell.text.replace(/^\d\s+/, '') : cell.text
+  const text = icon && /^(?!\d{2}$)[0-9£©®○●&[\]()OBCEGIl]{1,2}$/.test(icon.text)
+    && Number.isFinite(icon.confidence) && icon.confidence < 60 && cell.text.startsWith(`${icon.text} `)
+    ? cell.text.slice(icon.text.length).trimStart() : cell.text
   return parseFlameLine(text)
 }
 

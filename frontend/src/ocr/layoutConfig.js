@@ -14,7 +14,7 @@ export const DEFAULT_LAYOUT_CONFIG = {
     { kind: 'unsupported', supported: false, pattern: /^(?:exceptional|soul)\s*:/i },
     { kind: 'unsupported', supported: false, pattern: /^(?:can['’]?t equip duplicates|one-of-a-kind item|grants\b)/i },
     { kind: 'unsupported', supported: false, pattern: /\bequip duplicates\.?$/i },
-    { kind: 'unsupported', supported: false, pattern: /^\(max \d+ time\(s\)\)$/i },
+    { kind: 'unsupported', supported: false, pattern: /^\(max \d+ time\(s\)\)?$/i },
     { kind: 'unsupported', supported: false, pattern: /^(?:set effects?|soul weapon|soul effects?|scroll enhancements?|spell trace)$/i },
   ],
   fields: {

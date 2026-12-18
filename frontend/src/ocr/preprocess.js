@@ -1,4 +1,5 @@
 import { MAX_OCR_DIMENSION, MAX_OCR_PIXELS } from './canvas.js'
+import { enlargePixels } from './resample.js'
 
 export const DEFAULT_PREPROCESSING = Object.freeze({ scale: 1, grayscale: false, contrast: 1, invert: false, threshold: null, smoothing: false })
 
@@ -64,13 +65,28 @@ export function transformPixels(pixels, options) {
 }
 
 export function drawProcessed(canvas, bitmap, plan) {
+  const { source, options } = plan
+  if (options.smoothing && plan.width >= source.width && plan.height >= source.height
+    && (plan.width > source.width || plan.height > source.height)) {
+    canvas.width = source.width; canvas.height = source.height
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    if (!context) throw new Error('Canvas processing is unavailable in this browser.')
+    context.fillStyle = 'white'; context.fillRect(0, 0, canvas.width, canvas.height)
+    context.drawImage(bitmap, source.x, source.y, source.width, source.height, 0, 0, source.width, source.height)
+    const original = context.getImageData(0, 0, source.width, source.height)
+    canvas.width = plan.width; canvas.height = plan.height
+    const image = context.createImageData(plan.width, plan.height)
+    enlargePixels(original, image)
+    transformPixels(image.data, options)
+    context.putImageData(image, 0, 0)
+    return
+  }
   canvas.width = plan.width
   canvas.height = plan.height
   const context = canvas.getContext('2d', { willReadFrequently: true })
   if (!context) throw new Error('Canvas processing is unavailable in this browser.')
   context.fillStyle = 'white'
   context.fillRect(0, 0, canvas.width, canvas.height)
-  const { source, options } = plan
   context.imageSmoothingEnabled = options.smoothing
   context.imageSmoothingQuality = 'high'
   context.drawImage(bitmap, source.x, source.y, source.width, source.height, 0, 0, canvas.width, canvas.height)
