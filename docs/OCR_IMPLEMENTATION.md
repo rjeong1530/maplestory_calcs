@@ -684,3 +684,41 @@ local executable discovery. Reports contain canonical fields only and remain
 ignored; no screenshot text or diagnostic pixel probes are retained. Redeploy
 the frontend with the intended API configuration to deliver this fix; no backend
 or saved-equipment migration is needed.
+
+## Deployed desktop-browser OCR verification (2026-12-18)
+
+Verified the live application at `https://maplestory-calculator.onrender.com`
+against its deployed API, using isolated browser profiles and only repository
+fixtures. No existing browser profile or user equipment was modified. The loaded
+importer was `/assets/ScreenshotImport-BFGvuda2.js`.
+
+| Browser on Windows | Version | Reported single images | Full batch |
+| --- | --- | --- | --- |
+| Firefox | 162.0.1 | Axe and Spellbook exact | 21/21 exact after Save |
+| Chrome | 159.0.8154.110 | Axe and Spellbook exact | 21/21 exact after Save |
+| Edge | 159.0.4402.55 | Axe and Spellbook exact | 21/21 exact after Save |
+
+Edge also passed a repeat run in InPrivate mode with implicit sign-in disabled.
+
+Each test imports a blank fixture profile, recognizes the two reported images
+individually, applies and saves each result, then imports the complete batch.
+Ambiguous ring/pendant destinations are explicitly selected. Every saved item
+matches the reference profile, including ordered potentials and canonical flame
+tiers. No unreadable supported fields, captured runtime errors, or failed
+page-level OCR/API fetches were observed. This is live OCR workflow coverage;
+it is not a comprehensive calculator, accessibility, or browser-version audit.
+Safari/WebKit, iOS/iPadOS, Android, other browsers, and older releases remain
+unverified. Desktop viewport emulation is not evidence of mobile compatibility.
+
+Reproduce from `frontend` with installed browsers and geckodriver (no local API
+or development server is used):
+
+```powershell
+$env:OCR_BROWSER='firefox' # or chrome / edge
+npm run test:ocr-deployed
+Remove-Item Env:OCR_BROWSER
+```
+
+`SMOKE_SITE_URL` overrides the frontend URL. Executable overrides are
+`FIREFOX_BINARY`, `GECKODRIVER_PATH`, `CHROME_BINARY`, and `EDGE_BINARY`.
+Temporary browser profiles and fixture files are removed after each run.

@@ -354,3 +354,10 @@ Geckodriver and Firefox must be installed. See the
 [fix and reproduction notes](../docs/OCR_IMPLEMENTATION.md#firefox-original-image-regression-2026-12-17).
 This frontend fix requires redeployment; model retraining and backend changes
 are unnecessary for the reproduced failures.
+
+The deployed fix was verified on 2026-12-18 in Windows Firefox 162.0.1, Chrome
+159.0.8154.110, and Edge 159.0.4402.55: the reported single images and all 21
+batch items matched expected saved stats. Safari and mobile browsers remain
+unverified. Run `npm run test:ocr-deployed` with `OCR_BROWSER` set to `firefox`,
+`chrome`, or `edge` for isolated live OCR checks. See the
+[deployed-browser audit](../docs/OCR_IMPLEMENTATION.md#deployed-desktop-browser-ocr-verification-2026-12-18).
