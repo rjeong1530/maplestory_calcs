@@ -1,4 +1,5 @@
 import { equipmentLinesForRequest, isObject, restoreEquipmentLines } from './equipmentLines.js'
+import { defaultStarForceForEquipment } from './starforce.js'
 
 export const isAstraSecondary = (item, slot) => slot === 'secondary' && item?.name?.startsWith('Astra ')
 
@@ -21,7 +22,7 @@ function validTransfer(value) {
       || (typeof value[key] === 'number' && Number.isFinite(value[key]) && value[key] >= 0 && value[key] <= 1e15)))
 }
 
-export function validLaddering(value, cap = 30) {
+export function validLaddering(value, cap = 30, minimumCopyStar = 0) {
   return isObject(value)
     && Object.keys(value).every(key => Object.hasOwn(DEFAULT_LADDERING, key))
     && Object.keys(DEFAULT_LADDERING).every(key => {
@@ -29,7 +30,7 @@ export function validLaddering(value, cap = 30) {
       if (key === 'transfer') return validTransfer(number)
       if (key === 'second_copy') return number == null || (isObject(number)
         && Object.keys(number).every(field => ['current_star_force', 'current_flames', 'current_potential'].includes(field))
-        && Number.isInteger(number.current_star_force) && number.current_star_force >= 0 && number.current_star_force <= cap
+        && Number.isInteger(number.current_star_force) && number.current_star_force >= minimumCopyStar && number.current_star_force <= cap
         && ['current_flames', 'current_potential'].every(field => Array.isArray(number[field])
           && number[field].length <= (field === 'current_flames' ? 4 : 3)
           && restoreEquipmentLines(number[field], field).length === number[field].length))
@@ -40,12 +41,12 @@ export function validLaddering(value, cap = 30) {
 
 export function secondCopyItem(item) {
   const copy = item.laddering?.second_copy
-  return { ...item, currentStarForce: copy?.current_star_force ?? 0,
+  return { ...item, currentStarForce: copy?.current_star_force ?? defaultStarForceForEquipment(item),
     currentFlames: copy?.current_flames ?? [], currentPotential: copy?.current_potential ?? [] }
 }
 
-export function updateSecondCopy(settings, updates) {
-  const copy = { current_star_force: 0, current_flames: [], current_potential: [], ...settings.second_copy }
+export function updateSecondCopy(settings, updates, item) {
+  const copy = { current_star_force: defaultStarForceForEquipment(item), current_flames: [], current_potential: [], ...settings.second_copy }
   for (const [source, target] of Object.entries({ currentStarForce: 'current_star_force',
     currentFlames: 'current_flames', currentPotential: 'current_potential' })) {
     if (Object.hasOwn(updates, source)) copy[target] = updates[source]

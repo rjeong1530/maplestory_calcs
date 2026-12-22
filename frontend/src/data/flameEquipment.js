@@ -132,6 +132,7 @@ export function equipmentChoices(slot, mapleClass) {
           boss_equipment: item.boss_reward === true }
       }
       return [{ id: item.itemid, name: item.name, slot: type, overall: item.slot === 'overall',
+        ...(config.weapon_series === 'destiny' ? { currentStarForce: 22 } : {}),
         icon: equipmentIconUrl(item.itemid), color: '#a0e4b3', config,
         needsFlameType: false }]
     })

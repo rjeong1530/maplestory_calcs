@@ -88,6 +88,7 @@ function SingleScreenshotImport({ open, active, equipmentClass, profile, onImpor
     ...snapshots.flame?.data, ...snapshots.potential?.data } : null
   const canPotential = candidate?.fields.potential.details.rank === 'legendary' && candidate.fields.potential.status !== 'unsupported'
   const item = matched ? { ...matched.item, currentStarForce: candidate.fields.starForce.value ?? '',
+    ...(candidate.fields.starForce.details.updates?.destinyTranscendence ? { destinyTranscendence: 2 } : {}),
     currentFlames: candidate.fields.flames.value ?? [],
     // Invalid rows remain in position, represented by empty editor controls for correction.
     currentPotential: candidate.fields.potential.details.lines.map(line => ({ effect: line.effect ?? '', value: line.value ?? '' })), ...patch } : null

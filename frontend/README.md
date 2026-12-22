@@ -361,3 +361,12 @@ batch items matched expected saved stats. Safari and mobile browsers remain
 unverified. Run `npm run test:ocr-deployed` with `OCR_BROWSER` set to `firefox`,
 `chrome`, or `edge` for isolated live OCR checks. See the
 [deployed-browser audit](../docs/OCR_IMPLEMENTATION.md#deployed-desktop-browser-ocr-verification-2026-12-18).
+
+### Destiny second Transcendence
+
+Select Destiny's state in the Starforce Calculator or Equipment Setup. First
+Transcendence is fixed at 22 stars; second starts at 22 and supports recorded
+12–25 stars, with a 25-star upgrade limit. New second-state items default to a
+configurable 10B replacement cost; existing explicit overrides are retained.
+Stats & upgrades also provides scrolling ATT/MATT (zero for Heroic). See
+[mechanics, source assumptions, compatibility and tests](../docs/DESTINY_STARFORCE.md).

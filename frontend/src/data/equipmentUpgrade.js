@@ -1,5 +1,5 @@
 import { potentialEquipmentType, FIXED_RING_SLOT } from './flameEquipment.js'
-import { replacementCostForEquipment } from './starforce.js'
+import { replacementCostForEquipment, isDestinyWeapon, defaultStarForceForEquipment, enhancementModesForEquipment } from './starforce.js'
 import { equipmentLinesForRequest, isFiniteNumeric } from './equipmentLines.js'
 import { ladderingForRequest, isAstraSecondary } from './laddering.js'
 
@@ -161,12 +161,14 @@ export function buildUpgradeRequest(equipment, classStats, flameWeights, setting
       equipment_level: item.config.equipment_level,
       equipment_type: item.config.equipment_type,
       potential_equipment_type: potentialEquipmentType(slot, item),
-      current_star_force: item.currentStarForce ?? 0,
-      ...(item.laddering && !isAstraSecondary(item, slot) ? { laddering: ladderingForRequest(item.laddering) } : {}),
+      current_star_force: item.currentStarForce ?? defaultStarForceForEquipment(item),
+      ...(isDestinyWeapon(item) ? { destiny_transcendence: item.destinyTranscendence ?? 1 } : {}),
+      ...(item.scrollingWeaponOffense ? { scrolling_weapon_offense: item.scrollingWeaponOffense } : {}),
+      ...(item.laddering && !isAstraSecondary(item, slot) && (!isDestinyWeapon(item) || item.destinyTranscendence === 2) ? { laddering: ladderingForRequest(item.laddering) } : {}),
       minimum_cooldown_seconds: slot === 'hat' ? item.minimumCooldownSeconds ?? 0 : 0,
       replacement_cost_mesos: replacementCostForEquipment(item, slot),
       ...(item.maxStarForce != null ? { max_star_force: item.maxStarForce } : {}),
-      mode_by_star: item.starForceModes ?? {},
+      mode_by_star: enhancementModesForEquipment(item),
       safeguard_by_star: item.starForceSafeguards ?? {},
       boss_equipment: (item.needsFlameType
         ? item.currentBossEquipment ?? item.config.boss_equipment

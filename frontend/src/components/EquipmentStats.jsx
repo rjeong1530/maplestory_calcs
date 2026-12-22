@@ -6,6 +6,7 @@ import { EQUIPMENT_GROUPS, equipmentGroup } from '../data/equipmentGroups'
 import { CLASS_STATS } from '../data/classStats'
 import { EQUIPMENT_SLOTS, SLOT_LABELS, FIXED_RING_SLOT } from '../data/flameEquipment'
 import { secondCopyItem, updateSecondCopy, isAstraSecondary } from '../data/laddering'
+import { defaultStarForceForEquipment, isDestinyWeapon } from '../data/starforce'
 
 export default function EquipmentStats({ planner, busy, onOpenSetup, onOpenApproaches }) {
   const [statsExpanded, setStatsExpanded] = useState(true)
@@ -15,6 +16,7 @@ export default function EquipmentStats({ planner, busy, onOpenSetup, onOpenAppro
   const slot = activeSlot || EQUIPMENT_SLOTS.find(key => key && equipment[key])
   const selected = equipment[slot]
   const hasLaddering = !!selected?.laddering && !isAstraSecondary(selected, slot)
+    && (!isDestinyWeapon(selected) || selected.destinyTranscendence === 2)
   const editingSecond = copyView === 'second' && hasLaddering
   const classStats = CLASS_STATS[equipmentClass]
 
@@ -64,7 +66,7 @@ export default function EquipmentStats({ planner, busy, onOpenSetup, onOpenAppro
                 </div>
                 {editingSecond && <>
                   <p className="hint text-[12px] text-subtle mb-4.5">Editing the second {selected.name}. These stars, flames, and potential are saved separately; the equipped copy is unchanged. Both copies use the equipped item's enhancement modes and equipment type.</p>
-                  {!selected.laddering.second_copy && <p className="hint text-[12px] text-subtle mb-4.5">No second-copy stats recorded: the planner starts at 0 stars and zero roll scores, then calculates the required targets and preparation costs.</p>}
+                  {!selected.laddering.second_copy && <p className="hint text-[12px] text-subtle mb-4.5">No second-copy stats recorded: the planner starts at {defaultStarForceForEquipment(selected)} stars and zero roll scores, then calculates the required targets and preparation costs.</p>}
                   {selected.laddering.second_copy && <button type="button" onClick={() => updateEquipmentRoll(slot, { laddering: { ...selected.laddering, second_copy: null } })}>Clear second-copy stats</button>}
                 </>}
               </>}
@@ -74,7 +76,7 @@ export default function EquipmentStats({ planner, busy, onOpenSetup, onOpenAppro
                   secondCopy={editingSecond}
                   onOpenApproaches={onOpenApproaches}
                   offenseStat={classStats.offense} onChange={updates => updateEquipmentRoll(slot, editingSecond
-                    ? { laddering: updateSecondCopy(selected.laddering, updates) } : updates)} />}
+                    ? { laddering: updateSecondCopy(selected.laddering, updates, selected) } : updates)} />}
             </> : <>
               <h3>No equipment in this slot</h3>
               <p className="hint text-[12px] text-subtle mb-4.5">Select an equipped item or add one in Equipment setup.</p>

@@ -3,6 +3,7 @@ import { CLASS_STATS } from '../data/classStats'
 import { restoreEquipment, serializeEquipment, exportEquipment, importEquipment } from '../data/equipmentSave'
 import { restoreUpgradeSettings, restoreFlameWeights, DEFAULT_FLAME_WEIGHTS, POTENTIAL_WEIGHT_LABELS } from '../data/equipmentUpgrade'
 import { equipInSlot, compatibleEquipment, FIXED_RING_SLOT } from '../data/flameEquipment'
+import { defaultStarForceForEquipment } from '../data/starforce'
 import { readEquipmentSelection, saveEquipmentSelection } from '../data/equipmentStorage'
 import { applyStrategyToEquipment } from '../data/equipmentGroups'
 
@@ -73,7 +74,7 @@ export default function useEquipmentPlanner() {
     }
   }, [equipment, equipmentClass, savedClassName, scoreWeightsKey, equipmentWeights, upgradeSettings])
 
-  function selectEquipment(slot, item) {
+  function selectEquipment(slot, item, updates = {}) {
     if (slot === FIXED_RING_SLOT) return
     setSetupDraft(draft => {
       const current = draft?.equipment ?? equipment
@@ -81,16 +82,17 @@ export default function useEquipmentPlanner() {
       const selected = previous?.id === item.id
         ? { ...item, currentPotential: previous.currentPotential, currentFlames: previous.currentFlames,
           currentFlameType: previous.currentFlameType, currentBossEquipment: previous.currentBossEquipment,
-          currentStarForce: previous.currentStarForce ?? 0, starForceModes: previous.starForceModes,
+          currentStarForce: previous.currentStarForce ?? defaultStarForceForEquipment(item), starForceModes: previous.starForceModes,
+          destinyTranscendence: previous.destinyTranscendence, scrollingWeaponOffense: previous.scrollingWeaponOffense,
           maxStarForce: previous.maxStarForce,
           laddering: previous.laddering,
           replacementCostMesos: previous.replacementCostMesos,
           minimumCooldownSeconds: previous.minimumCooldownSeconds,
           starForceSafeguards: previous.starForceSafeguards }
-        : { ...item, currentStarForce: 0, currentPotential: [], currentFlames: [], currentFlameType: form.flame_type,
+        : { ...item, currentStarForce: defaultStarForceForEquipment(item), currentPotential: [], currentFlames: [], currentFlameType: form.flame_type,
           currentBossEquipment: item.config.boss_equipment ?? form.boss_equipment }
       return { ...draft, equipmentClass: draft?.equipmentClass ?? equipmentClass,
-        equipment: equipInSlot(current, slot, selected) }
+        equipment: equipInSlot(current, slot, { ...selected, ...updates }) }
     })
     setActiveSlot(slot)
   }

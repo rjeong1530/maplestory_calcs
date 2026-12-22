@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { equipmentChoices } from '../src/data/flameEquipment.js'
 import { importEquipment, exportEquipment } from '../src/data/equipmentSave.js'
+import { defaultStarForceForEquipment } from '../src/data/starforce.js'
 import { diffEquipment, importReviewEntry, createImportReview, previewImportChanges, applyImportChanges, refreshImportReview } from '../src/ocr/importChanges.js'
 
 const hat = equipmentChoices('hat', 'Hero').find(item => item.config.equipment_level === 200)
@@ -118,7 +119,7 @@ test('all 21 reviewed fixture results produce the corrected export and preserve 
   const original = importEquipment(originalText)
   const blank = structuredClone(original.equipment)
   const entries = mapping.fixtures.map((fixture, index) => {
-    blank[fixture.slot] = { ...blank[fixture.slot], currentStarForce: 0, currentFlames: [], currentPotential: [] }
+    blank[fixture.slot] = { ...blank[fixture.slot], currentStarForce: defaultStarForceForEquipment(blank[fixture.slot]), currentFlames: [], currentPotential: [] }
     const result = baseline.results.find(row => row.file === fixture.file).actual
     return importReviewEntry(String(index), { equipment: { id: fixture.id, slot: fixture.slot }, updates: result.imported.updates }, { fields: result.fields })
   })

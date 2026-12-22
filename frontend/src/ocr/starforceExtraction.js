@@ -1,5 +1,5 @@
 import { FIXED_RING_SLOT } from '../data/flameEquipment.js'
-import { supportsStarForce, maxStarForceForEquipment } from '../data/starforce.js'
+import { supportsStarForce, maxStarForceForEquipment, isDestinyWeapon } from '../data/starforce.js'
 import { identifyEquipmentFromLayout } from './equipmentIdentification.js'
 import { cleanTooltipHeading } from './layoutConfig.js'
 
@@ -26,6 +26,15 @@ export function extractStarForce(texts, equipment) {
     return { status: 'manual-review', reason: 'conflicting-starforce', updates: {} }
   }
   const { current, observedMaximum } = values[0]
+  if (isDestinyWeapon(item)) {
+    if (current < 12 || current > 25 || (observedMaximum !== null && ![22, 25, 30].includes(observedMaximum))
+      || (observedMaximum !== null && current > observedMaximum)) return reject('starforce-limit-conflict')
+    // Max 25 explicitly identifies second Transcendence, even at 22 stars.
+    // A bare 22 or legacy generic Max 30 heading does not identify its state.
+    const second = observedMaximum === 25 || current !== 22
+    return { status: 'accepted', current, observedMaximum, itemLimit: second ? 25 : maxStarForceForEquipment(item),
+      updates: { currentStarForce: current, ...(second ? { destinyTranscendence: 2 } : {}) } }
+  }
   const limit = maxStarForceForEquipment(item)
   if (current > limit || (observedMaximum !== null && (observedMaximum !== limit || current > observedMaximum))) return reject('starforce-limit-conflict')
   // Maximum is evidence only, never a target override. This is the ONLY imported field.

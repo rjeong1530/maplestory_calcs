@@ -1,5 +1,5 @@
 import { equipInSlot, equipmentChoices, EQUIPMENT_SLOTS, CLASS_FAMILIES, FIXED_RING_SLOT, withFixedRing } from './flameEquipment.js'
-import { maxStarForceForEquipment, replacementCostForEquipment } from './starforce.js'
+import { maxStarForceForEquipment, replacementCostForEquipment, isDestinyWeapon, minimumStarForceForEquipment, defaultStarForceForEquipment, enhancementModesForEquipment } from './starforce.js'
 import { isObject, LINE_FIELDS, restoreEquipmentLines } from './equipmentLines.js'
 import { FLAME_WEIGHT_LABELS, POTENTIAL_WEIGHT_LABELS } from './equipmentUpgrade.js'
 import { validLaddering, isAstraSecondary } from './laddering.js'
@@ -21,12 +21,15 @@ function validateScoreWeights(weights) {
 export function serializeEquipment(equipment) {
   return Object.fromEntries(Object.entries(equipment).filter(([slot]) => slot !== FIXED_RING_SLOT).map(([slot, item]) => [slot, {
     id: item.id,
-    current_star_force: item.currentStarForce ?? 0,
+    current_star_force: item.currentStarForce ?? defaultStarForceForEquipment(item),
+    ...(isDestinyWeapon(item) ? { destiny_transcendence: item.destinyTranscendence ?? 1 } : {}),
+    ...(item.scrollingWeaponOffense ? { scrolling_weapon_offense: item.scrollingWeaponOffense } : {}),
     ...(item.laddering && !isAstraSecondary(item, slot) ? { laddering: item.laddering } : {}),
     ...(slot === 'hat' && item.minimumCooldownSeconds > 0 ? { minimum_cooldown_seconds: item.minimumCooldownSeconds } : {}),
     replacement_cost_mesos: replacementCostForEquipment(item, slot),
     ...(item.maxStarForce != null ? { max_star_force: item.maxStarForce } : {}),
-    ...(item.starForceModes ? { mode_by_star: item.starForceModes } : {}),
+    ...(item.starForceModes || (isDestinyWeapon(item) && item.destinyTranscendence === 2)
+      ? { mode_by_star: enhancementModesForEquipment(item) } : {}),
     ...(item.starForceSafeguards ? { safeguard_by_star: item.starForceSafeguards } : {}),
     ...(item.needsFlameType ? { boss_equipment: item.config.boss_equipment } : {}),
     ...(item.currentPotential ? { current_potential: item.currentPotential } : {}),
@@ -77,7 +80,17 @@ export function importEquipment(text) {
     if (!EQUIPMENT_SLOTS.includes(slot) || slot === 'android' || !isObject(item)) invalid()
     const choice = equipmentChoices(slot, saved.equipment_class).find(choice => choice.id === item.id)
     if (!choice) throw new Error(`Equipment in ${slot} is unavailable for ${saved.equipment_class}.`)
-    if (item.laddering !== undefined && !validLaddering(item.laddering, maxStarForceForEquipment(choice))) invalid()
+    if (item.destiny_transcendence !== undefined && (!isDestinyWeapon(choice) || ![1, 2].includes(item.destiny_transcendence))) invalid()
+    choice.destinyTranscendence = item.destiny_transcendence ?? 1
+    const savedStarCap = isDestinyWeapon(choice) && item.destiny_transcendence === undefined ? 30 : maxStarForceForEquipment(choice)
+    if (item.scrolling_weapon_offense !== undefined && (choice.config.equipment_type !== 'weapon'
+      || !Number.isInteger(item.scrolling_weapon_offense) || item.scrolling_weapon_offense < 0 || item.scrolling_weapon_offense > 100000)) invalid()
+    // Old version-1 exports had no Transcendence field. Restore those as fixed 22,
+    // without inferring second Transcendence from a numeric star count.
+    if (isDestinyWeapon(choice) && item.destiny_transcendence !== undefined
+      && item.current_star_force < minimumStarForceForEquipment(choice)) invalid()
+    if (item.laddering !== undefined && !validLaddering(item.laddering,
+      isDestinyWeapon(choice) ? 25 : maxStarForceForEquipment(choice), isDestinyWeapon(choice) ? 12 : 0)) invalid()
     if (item.laddering?.transfer && choice.name !== 'Source of Suffering') invalid()
     if (item.minimum_cooldown_seconds !== undefined && (slot !== 'hat'
       || !Number.isInteger(item.minimum_cooldown_seconds) || item.minimum_cooldown_seconds < 0
@@ -86,9 +99,9 @@ export function importEquipment(text) {
       (typeof item.replacement_cost_mesos !== 'number' || !Number.isFinite(item.replacement_cost_mesos)
         || item.replacement_cost_mesos < 0)) invalid()
     if (!Number.isInteger(item.current_star_force) || item.current_star_force < 0
-      || item.current_star_force > maxStarForceForEquipment(choice)) invalid()
+      || item.current_star_force > savedStarCap) invalid()
     if (item.max_star_force !== undefined && (!Number.isInteger(item.max_star_force)
-      || item.max_star_force < 0 || item.max_star_force > maxStarForceForEquipment(choice))) invalid()
+      || item.max_star_force < 0 || item.max_star_force > savedStarCap)) invalid()
     if (item.mode_by_star !== undefined && (!isObject(item.mode_by_star)
       || Object.entries(item.mode_by_star).some(([star, mode]) =>
         !/^(15|16|17|18|19|20|21)$/.test(star)
@@ -125,16 +138,21 @@ export function restoreEquipment(savedEquipment, mapleClass) {
     if (!savedItem || typeof savedItem.id !== 'number') return equipment
     const item = equipmentChoices(slot, mapleClass).find(choice => choice.id === savedItem.id)
     if (!item) return equipment
+    if (isDestinyWeapon(item)) item.destinyTranscendence = savedItem.destiny_transcendence === 2 ? 2 : 1
     const restoredItem = item.needsFlameType && typeof savedItem.boss_equipment === 'boolean'
       ? { ...item, config: { ...item.config, boss_equipment: savedItem.boss_equipment } }
       : item
     const maxStarForce = maxStarForceForEquipment(restoredItem)
     const currentStarForce = Number.isInteger(savedItem.current_star_force)
-      ? Math.min(maxStarForce, Math.max(0, savedItem.current_star_force)) : 0
+      ? Math.min(maxStarForce, Math.max(minimumStarForceForEquipment(item), savedItem.current_star_force)) : defaultStarForceForEquipment(item)
     return equipInSlot(equipment, slot, {
       ...restoredItem,
       currentStarForce,
-      ...(validLaddering(savedItem.laddering, maxStarForce) && !isAstraSecondary(item, slot) ? { laddering: { ...savedItem.laddering } } : {}),
+      ...(item.config.equipment_type === 'weapon' && Number.isInteger(savedItem.scrolling_weapon_offense)
+        && savedItem.scrolling_weapon_offense >= 0 && savedItem.scrolling_weapon_offense <= 100000
+        ? { scrollingWeaponOffense: savedItem.scrolling_weapon_offense } : {}),
+      ...(validLaddering(savedItem.laddering, isDestinyWeapon(item) ? 25 : maxStarForce, isDestinyWeapon(item) ? 12 : 0)
+        && !isAstraSecondary(item, slot) ? { laddering: { ...savedItem.laddering } } : {}),
       ...(slot === 'hat' ? { minimumCooldownSeconds: Number.isInteger(savedItem.minimum_cooldown_seconds)
         ? Math.max(0, Math.min(6, savedItem.minimum_cooldown_seconds)) : 0 } : {}),
       replacementCostMesos: typeof savedItem.replacement_cost_mesos === 'number'

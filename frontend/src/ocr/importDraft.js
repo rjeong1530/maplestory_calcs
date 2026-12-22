@@ -1,6 +1,7 @@
 import { importEquipment, exportEquipment } from '../data/equipmentSave.js'
 import { equipmentChoices, FIXED_RING_SLOT } from '../data/flameEquipment.js'
 import { POTENTIAL_LABELS, FLAME_LABELS } from '../data/equipmentLines.js'
+import { defaultStarForceForEquipment, isDestinyWeapon } from '../data/starforce.js'
 
 // Complete profile validation, without changing state or silently removing another slot.
 export function mergeRecognitionDraft(profile, accepted) {
@@ -29,11 +30,12 @@ export function mergeRecognitionDrafts(profile, proposals, { removeConflicts = f
     destinations.add(slot)
     const item = equipmentChoices(slot, current.equipmentClass).find(choice => choice.id === id)
     if (!item || slot === FIXED_RING_SLOT) throw new Error('Choose supported equipment and a compatible destination slot.')
-    if (Object.keys(accepted.updates).some(key => !['currentStarForce', 'currentFlames', 'currentPotential'].includes(key))) {
+    if (Object.keys(accepted.updates).some(key => !['currentStarForce', 'currentFlames', 'currentPotential', 'destinyTranscendence'].includes(key))) {
       throw new Error('Unsupported screenshot field.')
     }
+    if (accepted.updates.destinyTranscendence !== undefined && (!isDestinyWeapon(item) || accepted.updates.destinyTranscendence !== 2)) throw new Error('Invalid screenshot Transcendence state.')
     const previous = current.equipment[slot]
-    const base = previous?.id === id ? previous : { ...item, currentStarForce: 0, currentPotential: [], currentFlames: [] }
+    const base = previous?.id === id ? previous : { ...item, currentStarForce: defaultStarForceForEquipment(item), currentPotential: [], currentFlames: [] }
     equipment[slot] = { ...base, ...accepted.updates }
   }
   const text = exportEquipment(equipment, current.equipmentClass, current.scoreWeights)

@@ -19,6 +19,8 @@ const formatProbability = value => `${(value * 100).toFixed(3)}%`
 
 export default function StarForceEstimateView({ form, update, updateStarSetting, submit, busy, error, retry, result, costRows, costsBusy, costsError, retryCosts }) {
   const reduced = useReducedMotion()
+  const destiny = Boolean(form.destiny_transcendence)
+  const fixed = form.destiny_transcendence === '1'
   // Adapt the stepper's string value to the existing event handler. Do not parse
   // or clamp here: native constraints and the unchanged handler own that behavior.
   const updateNumber = name => value => update({ target: { name, value, type: 'number' } })
@@ -29,7 +31,7 @@ export default function StarForceEstimateView({ form, update, updateStarSetting,
           <legend className="sr-only">Star Force settings</legend>
           <CalculatorPanel title="Item Setup" description="Configure your enhancement estimate." className="sf-setup-panel">
             <div className="grid gap-4">
-              <InputField label="Item Level" name="item_level" type="number" min="1" max="300" step="1" value={form.item_level} onChange={update} required />
+              <InputField label="Item Level" name="item_level" type="number" min="1" max="300" step="1" value={form.item_level} onChange={update} readOnly={destiny} required />
               <InputField label="Replacement cost per boom (mesos)" name="replacement_cost_mesos" type="number" min="0" max="1000000000000000" step="any"
                 value={form.replacement_cost_mesos} onChange={update} required />
             </div>
@@ -46,9 +48,9 @@ export default function StarForceEstimateView({ form, update, updateStarSetting,
             </div>
             <p className="mw-help mt-3">Set the item level and enhancement settings for this estimate.</p>
             <div className="sf-star-controls" aria-label="Star Force range">
-              <NumberStepper label="Current Star" hint="Starting level before this estimate." name="start_star" value={form.start_star} min="0" max="29" step="1" required disabled={busy} onValueChange={updateNumber('start_star')} />
+              <NumberStepper label="Current Star" hint="Starting level before this estimate." name="start_star" value={form.start_star} min={destiny ? 12 : 0} max={destiny ? 25 : 29} step="1" required disabled={busy || fixed} onValueChange={updateNumber('start_star')} />
               <span className="sf-star-arrow" aria-hidden="true">→</span>
-              <NumberStepper label="Target Star" hint="Must be higher than the current star." name="target_star" value={form.target_star} min={Number(form.start_star) + 1} max="30" step="1" required disabled={busy} onValueChange={updateNumber('target_star')} />
+              <NumberStepper label="Target Star" hint="Must be higher than the current star." name="target_star" value={form.target_star} min={Number(form.start_star) + 1} max={destiny ? 25 : 30} step="1" required disabled={busy || fixed} onValueChange={updateNumber('target_star')} />
             </div>
             <p className="mw-help mt-3">Estimate the cost to advance from <strong>{form.start_star || '—'}★</strong> (current) to <strong>{form.target_star || '—'}★</strong> (target). The target must be at least one star higher.</p>
             <motion.div className="sf-star-trail" aria-hidden="true" key={form.target_star}
@@ -63,9 +65,9 @@ export default function StarForceEstimateView({ form, update, updateStarSetting,
                 {Object.entries(MVP_RANKS).map(([rank, label]) => <option key={rank} value={rank}>{label}</option>)}
               </SelectField>
               <p className="mw-help">MVP changes eligible enhancement costs, not success or boom rates.</p>
-              <Toggle name="superior_item" label="Superior item (MVP discount excluded)" checked={form.superior_item} onChange={update} />
+              <Toggle name="superior_item" label="Superior item (MVP discount excluded)" checked={form.superior_item} onChange={update} disabled={destiny} />
             </div>
-            <PrimaryButton type="submit" className="w-full mt-6" disabled={busy}><LoadingButtonContent busy={busy}>Calculate expected cost</LoadingButtonContent></PrimaryButton>
+            <PrimaryButton type="submit" className="w-full mt-6" disabled={busy || fixed || Number(form.start_star) >= Number(form.target_star)}><LoadingButtonContent busy={busy}>Calculate expected cost</LoadingButtonContent></PrimaryButton>
             <p className="mw-help mt-4">Total cost includes enhancement mesos and expected replacement costs.</p>
           </CalculatorPanel>
         </fieldset>

@@ -1,5 +1,5 @@
 import { FIXED_RING_SLOT } from './flameEquipment.js'
-import { maxStarForceForEquipment, supportsStarForce } from './starforce.js'
+import { maxStarForceForEquipment, supportsStarForce, isDestinyWeapon } from './starforce.js'
 
 export const EQUIPMENT_GROUPS = {
   pitched: 'Pitched', brilliant: 'Brilliant', kalos: 'Kalos Eternals', limbo: 'Limbo Eternals', other: 'Other equipment',
@@ -25,6 +25,7 @@ export function equipmentGroup(item, slot = item.slot) {
 
 export function canApplyStrategy(item, slot) {
   return slot !== FIXED_RING_SLOT && supportsStarForce(item, slot) && maxStarForceForEquipment(item) > 15
+    && (!isDestinyWeapon(item) || item.destinyTranscendence === 2)
 }
 
 export function applyStrategyToEquipment(equipment, slots, strategy) {

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { apiRequest } from '../api'
 import { POTENTIAL_LABELS, FLAME_LABELS, sumFlameStats } from '../data/equipmentLines'
 import { FLAME_SLOTS, potentialEquipmentType } from '../data/flameEquipment'
-import { maxStarForceForEquipment, supportsStarForce, replacementCostForEquipment } from '../data/starforce'
+import { maxStarForceForEquipment, supportsStarForce, replacementCostForEquipment, isDestinyWeapon, minimumStarForceForEquipment, destinyTranscendencePatch, defaultStarForceForEquipment, enhancementModesForEquipment } from '../data/starforce'
 import EquipmentLaddering from './EquipmentLaddering'
 import StarForceEnhancementSettings from './StarForceEnhancementSettings'
 import { isAstraSecondary } from '../data/laddering'
@@ -18,10 +18,14 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
 
   const potentialType = potentialEquipmentType(slot, item)
   const supportsFlames = FLAME_SLOTS.has(item.slot)
-  const maximumStarForce = maxStarForceForEquipment(item)
+  const destiny = isDestinyWeapon(item)
+  const reviewingDestiny = destiny && reviewOptions !== undefined
+  const maximumStarForce = reviewingDestiny ? 25 : maxStarForceForEquipment(item)
+  const minimumStarForce = reviewingDestiny ? 12 : minimumStarForceForEquipment(item)
+  const fixedDestiny = destiny && item.destinyTranscendence !== 2 && !reviewingDestiny
   const canStarForce = supportsStarForce(item, slot)
   const currentStarForce = item.currentStarForce === ''
-    ? '' : Math.min(item.currentStarForce ?? 0, maximumStarForce)
+    ? '' : Math.min(item.currentStarForce ?? defaultStarForceForEquipment(item), maximumStarForce)
   const optionsKey = JSON.stringify([
     item.config.equipment_level, item.config.equipment_type, potentialType, supportsFlames,
     bossEquipment, item.config.base_weapon_offense,
@@ -86,7 +90,7 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
     }
     const starForce = Number(value)
     if (Number.isInteger(starForce)) {
-      onChange({ currentStarForce: Math.min(maximumStarForce, Math.max(0, starForce)) })
+      onChange({ currentStarForce: Math.min(maximumStarForce, Math.max(minimumStarForce, starForce)) })
     }
   }
 
@@ -207,14 +211,22 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
           <span>{currentStarForce}★ / {maximumStarForce}★</span>
         </div>
         <div className="starforce-summary-grid">
+          {destiny && !secondCopy && reviewOptions === undefined && <label className="current-starforce-control starforce-summary-card">Destiny Transcendence
+            <select aria-label="Destiny Transcendence" value={item.destinyTranscendence ?? 1}
+              onChange={event => onChange(destinyTranscendencePatch(item, Number(event.target.value)))}>
+              <option value={1}>First — fixed 22 stars</option>
+              <option value={2}>Second — enhance to 25 stars</option>
+            </select>
+            <small>{fixedDestiny ? 'Complete Liberation Part 2 to unlock enhancements.' : 'Newly transcended weapons start at 22. Enter 12–25 for restored or enhanced weapons.'}</small>
+          </label>}
           <label className="current-starforce-control starforce-summary-card min-w-32.5 m-0">Current Stars
             <span className="current-starforce-input flex items-center gap-2 [&_input]:w-20 [&_input]:py-1.75 [&_input]:px-2
         [&_>_span]:text-subtle [&_>_span]:text-[12px] [&_>_span]:whitespace-nowrap">
-              <input type="number" min="0" max={maximumStarForce} step="1"
+              <input type="number" min={minimumStarForce} max={maximumStarForce} step="1" disabled={fixedDestiny}
                 aria-label="Current Star Force"
                 value={currentStarForce} onChange={event => updateStarForce(event.target.value)}
                 onBlur={event => {
-                  if (event.target.value === '') updateStarForce('0')
+                  if (event.target.value === '') updateStarForce(String(minimumStarForce))
                 }} />
               <span>★</span>
             </span>
@@ -222,13 +234,13 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
           {!secondCopy && <label className="current-starforce-control starforce-summary-card min-w-32.5 m-0">Upgrade Limit
             <span className="current-starforce-input flex items-center gap-2 [&_input]:w-20 [&_input]:py-1.75 [&_input]:px-2
         [&_>_span]:text-subtle [&_>_span]:text-[12px] [&_>_span]:whitespace-nowrap">
-              <input type="number" min="0" max={maximumStarForce} step="1"
+              <input type="number" min={minimumStarForce} max={maximumStarForce} step="1" disabled={fixedDestiny}
                 aria-label="Maximum Star Force for upgrades"
                 value={item.maxStarForce ?? maximumStarForce}
                 onChange={event => {
                   const value = Number(event.target.value)
                   if (event.target.value !== '' && Number.isInteger(value)) {
-                    onChange({ maxStarForce: Math.min(maximumStarForce, Math.max(0, value)) })
+                    onChange({ maxStarForce: Math.min(maximumStarForce, Math.max(minimumStarForce, value)) })
                   }
                 }} />
               <span>★</span>
@@ -237,7 +249,7 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
           </label>}
         </div>
         {!secondCopy && <>
-        {canStarForce && <details className="equipment-mode-details equipment-advanced-strategy basis-full
+        {canStarForce && !fixedDestiny && <details className="equipment-mode-details equipment-advanced-strategy basis-full
         [&_>_summary]:cursor-pointer [&_>_summary]:text-[var(--text-secondary)] [&_>_summary]:text-[13px] [&_>_summary]:font-semibold [&[open]_>_summary]:mb-3
         [&_>_summary:focus-visible]:outline-offset-[4px]">
           <summary><span aria-hidden="true">⚯</span> Advanced upgrade strategy</summary>
@@ -246,8 +258,8 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
             <section aria-labelledby={`enhancement-settings-${slot}`}>
               <h4 id={`enhancement-settings-${slot}`}>Enhancement modes & safeguards</h4>
               <StarForceEnhancementSettings maximumStarForce={maximumStarForce}
-                modeByStar={item.starForceModes} safeguardByStar={item.starForceSafeguards}
-                onModeChange={(star, value) => onChange({ starForceModes: { ...item.starForceModes, [star]: Number(value) } })}
+                modeByStar={enhancementModesForEquipment(item)} safeguardByStar={item.starForceSafeguards}
+                onModeChange={(star, value) => onChange({ starForceModes: { ...enhancementModesForEquipment(item), [star]: Number(value) } })}
                 onSafeguardChange={(star, value) => onChange({ starForceSafeguards: { ...item.starForceSafeguards, [star]: value } })} />
               <button type="button" className="equipment-approach-link [&_svg]:shrink-0" onClick={onOpenApproaches}>
                 Compare Star Force approaches
@@ -265,8 +277,13 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
                     const value = Number(event.target.value)
                     if (Number.isFinite(value) && value >= 0) onChange({ replacementCostMesos: value })
                   }} />
-                <small>Astra secondaries default to 1 billion mesos. You can override this.</small>
+                <small>Astra secondaries default to 1 billion mesos; second-Transcendence Destiny weapons default to 10 billion. You can override this.</small>
               </label>
+              {item.config.equipment_type === 'weapon' && <label className="current-starforce-control">Scrolling ATT/MATT for Star Force
+                <input aria-label="Scrolling weapon offense" type="number" min="0" max="100000" step="1" value={item.scrollingWeaponOffense ?? 0}
+                  onChange={event => { const value = Number(event.target.value); if (Number.isInteger(value) && value >= 0 && value <= 100000) onChange({ scrollingWeaponOffense: value }) }} />
+                <small>Use 0 for Heroic. Excludes flames, potentials, souls and external bonuses.</small>
+              </label>}
               {isAstraSecondary(item, slot)
                 ? <p className="hint text-[12px] text-subtle mb-4.5">Astra secondaries cannot be laddered.</p>
                 : <EquipmentLaddering item={item} cap={maximumStarForce} onChange={onChange} />}

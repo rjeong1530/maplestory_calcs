@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from math import floor, fsum
+from math import fsum
 from typing import Any, Mapping
 
 from backend.calc import maplestory_flames as flames
@@ -21,6 +21,12 @@ FLAME_SLOTS = {
     'belt', 'bottom', 'gloves', 'cape', 'shoes', 'medal',
 }
 NON_STARFORCE_SLOTS = {'emblem', 'medal', 'badge', 'pocket', 'android'}
+
+
+def _enhancement_modes(item):
+    return starforce.default_enhancement_modes(
+        item.get('destiny_transcendence') if item.get('name', '').startswith('Destiny ') else None,
+        item.get('mode_by_star'))
 
 _CLASS_STATS_BEFORE_16 = (0, 2, 4, 6, 8, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40)
 _CLASS_STATS_BY_STAR_AND_LEVEL = {
@@ -52,24 +58,27 @@ _ARMOR_ATTACK_BY_STAR_AND_LEVEL = {
     30: (None, 26, 27, 28, 30, 32),
 }
 _WEAPON_ATTACK_AFTER_15 = {
-    16: (6, 7, 8, 9, 13),
-    17: (13, 15, 17, 18, 26),
-    18: (20, 23, 26, 28, 40),
-    19: (28, 32, 36, 39, 54),
-    20: (37, 42, 47, 51, 69),
-    21: (None, 53, 59, 64, 85),
-    22: (None, 65, 72, 78, 102),
-    23: (None, 95, 103, 110, 136),
-    24: (None, 126, 135, 143, 171),
-    25: (None, 158, 168, 177, 207),
+    # Cumulative offense gained after 15; final column is level 250.
+    16: (6, 7, 8, 9, 13, 16),
+    17: (13, 15, 17, 18, 26, 32),
+    18: (20, 23, 26, 28, 40, 49),
+    19: (28, 32, 36, 39, 54, 66),
+    20: (37, 42, 47, 51, 69, 84),
+    21: (None, 53, 59, 64, 85, 103),
+    22: (None, 65, 72, 78, 102, 123),
+    23: (None, 95, 103, 110, 136, 159),
+    24: (None, 126, 135, 143, 171, 196),
+    25: (None, 158, 168, 177, 207, 234),
 }
 _GLOVE_ATTACK_BY_STAR = (0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 7)
 
 
-def maximum_star_force(item_level: int, name: str = '') -> int:
+def maximum_star_force(item_level: int, name: str = '', destiny_transcendence: int | None = None) -> int:
     """Return the standard GMS equipment cap, including catalog exceptions."""
     if type(item_level) is not int or item_level <= 0:
         raise ValueError('Equipment level must be a positive integer.')
+    if name.startswith('Destiny '):
+        return 25 if destiny_transcendence == 2 else 22
     if name.startswith('Elite Heliseum'):
         return 3
     if name.startswith('Nova '):
@@ -126,16 +135,18 @@ def _class_stat_bonus(item_level: int, star: int) -> int:
     return bonus
 
 
-def _weapon_attack_bonus(item_level: int, base_attack: float, star: int) -> float:
+def _weapon_attack_bonus(item_level: int, base_attack: float, star: int, scrolling_attack: int = 0) -> float:
     if base_attack is None:
         raise ValueError('Weapon Star Force scoring requires base_weapon_offense.')
-    if item_level >= 250:
-        raise ValueError('Weapon Star Force stat data is not available at level 250.')
+    if item_level > 250:
+        raise ValueError('Weapon Star Force stat data is not available above level 250.')
+    if base_attack == 0:
+        return 0
     band = _level_band_index(item_level)
-    current_attack = base_attack
+    current_attack = base_attack + scrolling_attack
     bonus = 0
     for _ in range(min(star, 15)):
-        increase = floor(current_attack * 0.02 + 1)
+        increase = current_attack // 50 + 1
         current_attack += increase
         bonus += increase
     if star <= 15:
@@ -169,7 +180,7 @@ def starforce_weighted_score(
     main_stats = flames.primary_stats(main_stat)
     if 'HP' in main_stats or 'HP' in secondary_stats:
         raise ValueError('HP-based Star Force scores are not yet supported.')
-    if star > maximum_star_force(item_level, item.get('name', '')):
+    if star > maximum_star_force(item_level, item.get('name', ''), item.get('destiny_transcendence')):
         raise ValueError('Current Star Force exceeds the equipment cap.')
     class_stat = _class_stat_bonus(item_level, star)
     stat_score = class_stat * (
@@ -178,7 +189,8 @@ def starforce_weighted_score(
     )
 
     if item['equipment_type'] == 'weapon':
-        attack = _weapon_attack_bonus(item_level, item.get('base_weapon_offense'), star)
+        attack = _weapon_attack_bonus(item_level, item.get('base_weapon_offense'), star,
+                                      item.get('scrolling_weapon_offense', 0))
     elif star <= 15:
         attack = _GLOVE_ATTACK_BY_STAR[star] if slot == 'gloves' else 0
     else:
@@ -352,11 +364,11 @@ def _laddering_states(request, entries, main_stat, secondary_stats, offense_stat
                  'active': item['current_star_force'] >= settings['start_star']}
         states[slot] = state
         try:
-            cap = maximum_star_force(item['equipment_level'], item['name'])
+            cap = maximum_star_force(item['equipment_level'], item['name'], item.get('destiny_transcendence'))
             if item.get('max_star_force') is not None:
                 cap = min(cap, item['max_star_force'])
             copy = settings.get('second_copy')
-            spare_star = copy['current_star_force'] if copy else 0
+            spare_star = copy['current_star_force'] if copy else (22 if item.get('destiny_transcendence') == 2 else 0)
             if spare_star > cap:
                 raise ValueError('Second-copy stars exceed the selected upgrade cap.')
             if item.get('minimum_cooldown_seconds', 0):
@@ -382,14 +394,15 @@ def _laddering_states(request, entries, main_stat, secondary_stats, offense_stat
             cached = {row['start_star']: row for row in entries if row['slot'] == slot and row.get('action_cost_mesos') is not None}
             replacement = item.get('replacement_cost_mesos')
             if replacement is None:
-                replacement = 1e9 if slot == 'secondary' and item['name'].startswith('Astra ') else 0
+                replacement = 10e9 if item.get('destiny_transcendence') == 2 else (
+                    1e9 if slot == 'secondary' and item['name'].startswith('Astra ') else 0)
             steps = []
             for star in range(cap):
                 if star in cached:
                     steps.append(cached[star])
                 else:
                     result = starforce.estimate_starforce(item['equipment_level'], star, star + 1,
-                        mode_by_star=item.get('mode_by_star', {}), safeguard_by_star=item.get('safeguard_by_star', {}),
+                        mode_by_star=_enhancement_modes(item), safeguard_by_star=item.get('safeguard_by_star', {}),
                         replacement_cost_mesos=replacement,
                         shining_starforce_sunday=request.get('shining_starforce_sunday', False),
                         mvp_rank=request.get('mvp_rank', 'none'))
@@ -440,14 +453,16 @@ def equipment_upgrade_plan(request: Mapping[str, Any]) -> dict[str, Any]:
         if 'starforce' in categories:
             replacement_cost = item.get('replacement_cost_mesos')
             if replacement_cost is None:
-                replacement_cost = 1_000_000_000 if slot == 'secondary' and name.startswith('Astra ') else 0
+                replacement_cost = 10_000_000_000 if (name.startswith('Destiny ')
+                    and item.get('destiny_transcendence') == 2) else (
+                    1_000_000_000 if slot == 'secondary' and name.startswith('Astra ') else 0)
             current_star = item['current_star_force']
             starforce_base_entry = {
                 'name': name, 'slot': item['slot'], 'current_star_force': current_star,
                 'current_score': None, 'expected_score_gain': None,
                 'action_cost_mesos': None, 'gain_per_meso': None, 'note': None,
             }
-            cap = maximum_star_force(level, name)
+            cap = maximum_star_force(level, name, item.get('destiny_transcendence'))
             planned_cap = item.get('max_star_force')
             if planned_cap is not None:
                 cap = min(cap, planned_cap)
@@ -473,7 +488,7 @@ def equipment_upgrade_plan(request: Mapping[str, Any]) -> dict[str, Any]:
                         ) - current_sf_score
                         estimate = starforce.estimate_starforce(
                             item_level=level, start_star=start_star, target_star=start_star + 1,
-                            mode_by_star=item.get('mode_by_star', {}),
+                            mode_by_star=_enhancement_modes(item),
                             safeguard_by_star=item.get('safeguard_by_star', {}),
                             replacement_cost_mesos=replacement_cost,
                             shining_starforce_sunday=request.get('shining_starforce_sunday', False),
@@ -489,7 +504,7 @@ def equipment_upgrade_plan(request: Mapping[str, Any]) -> dict[str, Any]:
                             'replacement_cost_mesos': replacement_cost,
                             'gain_per_meso': gain / cost if cost else None,
                             'enhancement_mode': 1 if item.get('safeguard_by_star', {}).get(start_star, False)
-                            else item.get('mode_by_star', {}).get(start_star, 1),
+                            else _enhancement_modes(item).get(start_star, 1),
                             'safeguard': item.get('safeguard_by_star', {}).get(start_star, False),
                         })
                 except (ValueError, KeyError) as error:
@@ -597,7 +612,7 @@ def equipment_upgrade_plan(request: Mapping[str, Any]) -> dict[str, Any]:
         'black_flame_keeps_better_result': True,
         'starforce_replacement_cost_included': True,
         'starforce_enhancement_mode': None if any(
-            any(mode != 1 for mode in item.get('mode_by_star', {}).values())
+            any(mode != 1 for mode in _enhancement_modes(item).values())
             for item in request['equipment']
         ) else 1,
         'cost_assumptions_mesos': {

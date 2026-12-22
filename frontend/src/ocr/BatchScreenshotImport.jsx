@@ -51,6 +51,7 @@ export default function BatchScreenshotImport({ open, active, equipmentClass, eq
   const data = options ? { potential: { available: false }, flame_tier_ranges: {}, flame_stages: [], flame_values: [], ...options.flame?.data, ...options.potential?.data } : null
   const canPotential = candidate?.fields.potential.details.rank === 'legendary' && candidate.fields.potential.status !== 'unsupported'
   const item = match ? { ...match.item, currentStarForce: candidate.fields.starForce.value ?? '', currentFlames: candidate.fields.flames.value ?? [],
+    ...(candidate.fields.starForce.details.updates?.destinyTranscendence ? { destinyTranscendence: 2 } : {}),
     currentPotential: candidate.fields.potential.details.lines.map(line => ({ effect: line.effect ?? '', value: line.value ?? '' })), ...patch } : null
   async function run(work) {
     const queue = owner.current

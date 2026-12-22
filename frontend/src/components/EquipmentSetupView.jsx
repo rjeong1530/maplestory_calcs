@@ -7,6 +7,7 @@ import WorkshopEquipmentGrid from './WorkshopEquipmentGrid'
 import EquipmentIcon from './EquipmentIcon'
 import { EQUIPMENT_GROUPS, equipmentGroup } from '../data/equipmentGroups'
 import EquipmentDetails from './EquipmentDetails'
+import { isDestinyWeapon, destinyTranscendencePatch } from '../data/starforce'
 
 export default function EquipmentSetupView({ equipmentClass, mapleClasses, onMapleClassChange, equipment, onActivate, onSelect, onRemove, onOpenStats, dirty, onSave, onDiscard, saveError, saveConfirmed, slots, pickerSlot, fileInput, importing, transferError, transferMessage, setPreferredFamily, family, jobClasses, busy, type, choices, selected, downloadEquipment, uploadEquipment, onScreenshot, screenshotButton }) {
  const { entrance, transition } = useWorkshopMotion()
@@ -70,7 +71,16 @@ export default function EquipmentSetupView({ equipmentClass, mapleClasses, onMap
           <p className="hint text-[12px] text-subtle mb-4.5">Stats and upgrades use your saved equipment.</p>
           <button type="button" onClick={onOpenStats}>Edit stats & upgrades &rarr;</button></ContentCard>
  <ContentCard className="equipment-picker-panel">
- <motion.div key={pickerSlot} {...entrance} transition={transition} className="equipment-editor-heading"><h2>Selected Item</h2><EquipmentDetails item={selected} slot={pickerSlot} onOpenStats={onOpenStats} /></motion.div>
+ <motion.div key={pickerSlot} {...entrance} transition={transition} className="equipment-editor-heading"><h2>Selected Item</h2><EquipmentDetails item={selected} slot={pickerSlot} onOpenStats={onOpenStats} />
+   {isDestinyWeapon(selected) && <label>Destiny Transcendence
+     <select aria-label="Destiny Transcendence" disabled={busy} value={selected.destinyTranscendence ?? 1}
+       onChange={event => onSelect(pickerSlot, selected, destinyTranscendencePatch(selected, Number(event.target.value)))}>
+       <option value={1}>First — fixed 22 stars</option>
+       <option value={2}>Second — enhance to 25 stars</option>
+     </select>
+     <small>Changing state starts at 22 stars and preserves flames and potentials. Save equips, then edit restored stars and costs in Stats &amp; upgrades.</small>
+   </label>}
+ </motion.div>
          <section className="equipment-catalog min-w-0 border-solid rounded-sm" aria-label="Available equipment">
           <div className="equipment-slot-navigation flex items-center justify-between gap-2 mb-3 [&_h3]:m-0 [&_h3]:text-[15px] [&_button]:py-1.5 [&_button]:px-2.5">
             <button type="button" disabled={busy} aria-label="Previous equipment slot"

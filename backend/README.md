@@ -257,6 +257,6 @@ GMS equipment data comes from [MapleStory.io](https://maplestory.io/).
 ## Roadmap
 
 - [x] Laddering equipment upgrades (two-copy Overall projection)
-- [ ] Destiny Lib Pt2
+- [x] Destiny Lib Pt2 ([mechanics, assumptions and verification](../docs/DESTINY_STARFORCE.md))
 - [ ] KMS Inner Ability
 - [ ] KMS Soul Enhancement

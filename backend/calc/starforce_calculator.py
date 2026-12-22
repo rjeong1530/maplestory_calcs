@@ -2,11 +2,21 @@
 from __future__ import annotations
 
 import argparse
+import json
+from pathlib import Path
 from array import array
 from bisect import bisect_left
 from dataclasses import dataclass
 from math import ceil, fsum, isfinite
 from typing import Mapping, Sequence
+
+DESTINY_SECOND_MODES = {int(star): mode for star, mode in json.loads(
+    (Path(__file__).resolve().parents[1] / 'data' / 'destiny_starforce_policy.json').read_text(encoding='utf-8')).items()}
+
+
+def default_enhancement_modes(transcendence=None, configured=None):
+    # An explicit map (even empty or partial) retains its existing semantics.
+    return configured if configured is not None else (dict(DESTINY_SECOND_MODES) if transcendence == 2 else {})
 
 try:
     from _starforce_budget import budget_cdf as _native_budget_cdf
@@ -361,22 +371,35 @@ def _solve_linear_system(matrix: list[list[float]], vector: list[float]) -> list
     return [augmented[row][-1] for row in range(size)]
 
 
+def validate_destiny_range(item_level, start_star, target_star, transcendence):
+    """Destiny configuration only; all transitions still use the GMS engine."""
+    if transcendence is None:
+        return
+    if type(transcendence) is not int or transcendence not in (1, 2) or item_level != 250:
+        raise ValueError('Destiny weapons require level 250 and Transcendence 1 or 2.')
+    if transcendence == 1:
+        raise ValueError('First Transcendence is fixed at 22 stars and cannot be enhanced.')
+    if not 12 <= start_star < target_star <= 25:
+        raise ValueError('Second Transcendence requires starting stars 12–24 and a target up to 25.')
+
+
 def estimate_starforce(
     item_level: int,
     start_star: int,
     target_star: int,
-    mode_15_17: int = 1,
-    mode_18_21: int = 1,
+    mode_15_17: int | None = None,
+    mode_18_21: int | None = None,
     boom_reset_star: int | None = None,
     mode_by_star: Mapping[int, int] | None = None,
     safeguard_15_17: bool = False,
     safeguard_by_star: Mapping[int, bool] | None = None,
     percentiles: Sequence[float] = (),
-    replacement_cost_mesos: float = 0,
+    replacement_cost_mesos: float | None = None,
     shining_starforce_sunday: bool = False,
     mvp_rank: str = 'none',
     superior_item: bool = False,
     include_budget_distribution: bool = False,
+    destiny_transcendence: int | None = None,
 ) -> StarForceEstimate:
     """Estimate expected spend, attempts, and booms until reaching a target.
 
@@ -395,6 +418,15 @@ def estimate_starforce(
     Mode 1 rates, as GMS resets Modes 2–3 when safeguarding is enabled.
     ``safeguard_by_star`` overrides the band-wide safeguard setting per star.
     """
+    validate_destiny_range(item_level, start_star, target_star, destiny_transcendence)
+    if mode_15_17 is None and mode_18_21 is None:
+        mode_by_star = default_enhancement_modes(destiny_transcendence, mode_by_star)
+    mode_15_17 = 1 if mode_15_17 is None else mode_15_17
+    mode_18_21 = 1 if mode_18_21 is None else mode_18_21
+    if destiny_transcendence is not None and superior_item:
+        raise ValueError('Destiny weapons are not superior equipment.')
+    if replacement_cost_mesos is None:
+        replacement_cost_mesos = 10_000_000_000 if destiny_transcendence == 2 else 0
     if (isinstance(replacement_cost_mesos, bool)
             or not isinstance(replacement_cost_mesos, (int, float))
             or not isfinite(replacement_cost_mesos) or replacement_cost_mesos < 0):

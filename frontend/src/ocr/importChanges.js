@@ -1,5 +1,6 @@
 import { importEquipment } from '../data/equipmentSave.js'
 import { equipmentChoices } from '../data/flameEquipment.js'
+import { isDestinyWeapon } from '../data/starforce.js'
 import { enhancementSupport } from '../data/enhancementSupport.js'
 import { mergeRecognitionDrafts, recognitionConflictRemovals } from './importDraft.js'
 
@@ -27,8 +28,11 @@ export function diffEquipment(current, proposed) {
       position: index + 1, ...change(potential(before?.currentPotential?.[index]), potential(after?.currentPotential?.[index])),
     }))
     const stars = change(before ? Number(before.currentStarForce ?? 0) : null, after ? Number(after.currentStarForce ?? 0) : null)
-    const changed = stars.status !== 'unchanged' || flames.some(line => line.status !== 'unchanged') || potentials.some(line => line.status !== 'unchanged')
-    return { slot, before, after, stars, flames, potentials, kind: !before ? 'added' : !after ? 'removed'
+    const transcendence = change(isDestinyWeapon(before) ? before.destinyTranscendence ?? 1 : null,
+      isDestinyWeapon(after) ? after.destinyTranscendence ?? 1 : null)
+    const changed = transcendence.status !== 'unchanged' || stars.status !== 'unchanged' || flames.some(line => line.status !== 'unchanged') || potentials.some(line => line.status !== 'unchanged')
+    return { slot, before, after, stars, flames, potentials,
+      ...(transcendence.before !== null || transcendence.after !== null ? { transcendence } : {}), kind: !before ? 'added' : !after ? 'removed'
       : before.id !== after.id ? 'replaced' : changed ? 'updated' : 'unchanged' }
   })
 }

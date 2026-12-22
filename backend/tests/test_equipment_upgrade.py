@@ -257,9 +257,9 @@ class EquipmentUpgradeTests(unittest.TestCase):
             starforce_weighted_score(badge, 16, 'STR', (), 'ATT', self.flame_weights)
 
     def test_weapon_stat_table_gaps_are_not_extrapolated(self):
-        weapon = {'slot': 'weapon', 'equipment_level': 250, 'equipment_type': 'weapon',
+        weapon = {'slot': 'weapon', 'equipment_level': 251, 'equipment_type': 'weapon',
                   'base_weapon_offense': 500}
-        with self.assertRaisesRegex(ValueError, 'not available at level 250'):
+        with self.assertRaisesRegex(ValueError, 'not available above level 250'):
             starforce_weighted_score(weapon, 16, 'STR', (), 'ATT', self.flame_weights)
 
         weapon['equipment_level'] = 200

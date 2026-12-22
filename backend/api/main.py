@@ -48,6 +48,7 @@ class RequestModel(BaseModel):
 
 
 class StrategyRequest(RequestModel):
+    destiny_transcendence: int | None = Field(default=None, ge=1, le=2, strict=True)
     item_level: int = Field(ge=1, le=300, strict=True)
     start_star: int = Field(ge=0, le=29, strict=True)
     target_star: int = Field(ge=1, le=30, strict=True)
@@ -55,6 +56,9 @@ class StrategyRequest(RequestModel):
 
     @model_validator(mode='after')
     def increasing_stars(self):
+        starforce.validate_destiny_range(self.item_level, self.start_star, self.target_star, self.destiny_transcendence)
+        if self.destiny_transcendence == 2 and 'replacement_cost_mesos' not in self.model_fields_set:
+            self.replacement_cost_mesos = 10_000_000_000
         if self.target_star <= self.start_star:
             raise ValueError('Target stars must exceed starting stars.')
         return self
@@ -331,6 +335,16 @@ class FlameProbabilityResult(BaseModel):
 
 
 class StarForceEstimateRequest(RequestModel):
+    destiny_transcendence: int | None = Field(default=None, ge=1, le=2, strict=True)
+
+    @model_validator(mode='after')
+    def destiny_configuration(self):
+        starforce.validate_destiny_range(self.item_level, self.start_star, self.target_star, self.destiny_transcendence)
+        if not {'mode_by_star', 'mode_15_17', 'mode_18_21'}.intersection(self.model_fields_set):
+            self.mode_by_star = starforce.default_enhancement_modes(self.destiny_transcendence)
+        if self.destiny_transcendence == 2 and 'replacement_cost_mesos' not in self.model_fields_set:
+            self.replacement_cost_mesos = 10_000_000_000
+        return self
     include_budget_distribution: bool = Field(default=False, strict=True)
     replacement_cost_mesos: float = Field(default=0, ge=0, le=1e15, allow_inf_nan=False, strict=True)
     percentiles: list[Annotated[float, Field(gt=0, lt=1, allow_inf_nan=False, strict=True)]] = Field(
@@ -455,7 +469,7 @@ class UpgradeEquipmentRequest(RequestModel):
             if self.laddering.transfer and (self.name != 'Source of Suffering' or self.equipment_level != 160
                                            or self.slot.split('-', 1)[0] != 'pendant'):
                 raise ValueError('Gollux transfer planning is only supported for Source of Suffering.')
-            cap = equipment_upgrade.maximum_star_force(self.equipment_level, self.name)
+            cap = equipment_upgrade.maximum_star_force(self.equipment_level, self.name, self.destiny_transcendence)
             if cap == 0 or self.laddering.start_star > cap or (self.laddering.second_copy and self.laddering.second_copy.current_star_force > cap):
                 raise ValueError('Laddering stars must be within this equipment’s Star Force cap.')
         return self
@@ -497,6 +511,30 @@ class UpgradeEquipmentRequest(RequestModel):
     current_flames: list[CurrentFlameLine] = Field(default_factory=list, max_length=4)
     boss_equipment: bool = False
     base_weapon_offense: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    scrolling_weapon_offense: int = Field(default=0, ge=0, le=100000, strict=True)
+    destiny_transcendence: int | None = Field(default=None, ge=1, le=2, strict=True)
+
+    @model_validator(mode='after')
+    def destiny_equipment(self):
+        destiny = self.name.startswith('Destiny ')
+        if self.destiny_transcendence is not None and not destiny:
+            raise ValueError('Transcendence applies only to Destiny weapons.')
+        if destiny:
+            if 'mode_by_star' not in self.model_fields_set:
+                self.mode_by_star = starforce.default_enhancement_modes(self.destiny_transcendence)
+            if self.slot != 'weapon' or self.equipment_type != 'weapon' or self.equipment_level != 250:
+                raise ValueError('Destiny weapons require a level-250 weapon configuration.')
+            stage = self.destiny_transcendence or 1
+            cap = equipment_upgrade.maximum_star_force(250, self.name, stage)
+            if (stage == 1 and self.current_star_force != 22) or (stage == 2 and not 12 <= self.current_star_force <= cap):
+                raise ValueError('First Transcendence is fixed at 22; second Transcendence supports 12–25 stars.')
+            if self.max_star_force is not None and self.max_star_force > cap:
+                raise ValueError('Destiny upgrade target exceeds its Transcendence cap.')
+            if self.laddering and (stage == 1 or (self.laddering.second_copy and self.laddering.second_copy.current_star_force < 12)):
+                raise ValueError('Destiny laddering requires second Transcendence and a spare at 12–25 stars.')
+        if self.scrolling_weapon_offense and self.equipment_type != 'weapon':
+            raise ValueError('Scrolling offense applies only to weapons.')
+        return self
 
     @field_validator('potential_equipment_type')
     @classmethod
@@ -636,6 +674,7 @@ def starforce_estimate(request: StarForceEstimateRequest):
     try:
         estimate = starforce.estimate_starforce(
             item_level=request.item_level,
+            destiny_transcendence=request.destiny_transcendence,
             start_star=request.start_star,
             target_star=request.target_star,
             mode_15_17=request.mode_15_17,

@@ -51,6 +51,8 @@ function EquipmentChange({ row, onSelect, replacementApproved, onReplacement }) 
         <thead><tr><th scope="col" className="p-2 text-left">Field / change</th><th scope="col" className="p-2 text-left">Current</th><th scope="col" className="p-2 text-left">After Import</th></tr></thead>
         <tbody>
           <ValueRow label="Star Force" value={row.stars} />
+          {row.transcendence && <ValueRow label="Destiny Transcendence" value={row.transcendence}
+            format={value => value == null ? 'None' : value === 2 ? 'Second (Part 2)' : 'First (Part 1)'} />}
           {row.flames.length ? row.flames.map(line => <ValueRow key={line.option} label={`Flame: ${FLAME_LABELS[line.option] ?? line.option}`} value={line} format={value => value == null ? 'None' : `Tier ${value}`} />)
             : <ValueRow label="Flames" value={{ before: null, after: null, status: 'unchanged' }} />}
           <tr>

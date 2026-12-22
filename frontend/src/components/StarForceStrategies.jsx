@@ -53,6 +53,7 @@ export default function StarForceStrategies({ form, onChange, planner }) {
   const sequenceRef = useRef(0)
   const chartGradientId = useId().replace(/:/g, '')
   const key = JSON.stringify({ item_level: Number(form.item_level), start_star: Number(form.start_star),
+    ...(form.destiny_transcendence ? { destiny_transcendence: Number(form.destiny_transcendence) } : {}),
     target_star: Number(form.target_star), replacement_cost_mesos: Number(form.replacement_cost_mesos) })
   const current = request?.key === key ? request : null
   const report = current?.report
@@ -162,16 +163,19 @@ export default function StarForceStrategies({ form, onChange, planner }) {
     <form onSubmit={submit}>
       <div className="starforce-fields grid gap-y-4 gap-x-3">
         {[
-          ['item_level', 'Equipment level', 1, 300], ['start_star', 'Starting stars', 0, 29],
-          ['target_star', 'Target stars', Number(form.start_star) + 1, 30],
+          ['item_level', 'Equipment level', form.destiny_transcendence ? 250 : 1, form.destiny_transcendence ? 250 : 300],
+          ['start_star', 'Starting stars', form.destiny_transcendence ? 12 : 0, form.destiny_transcendence ? 25 : 29],
+          ['target_star', 'Target stars', Number(form.start_star) + 1, form.destiny_transcendence ? 25 : 30],
           ['replacement_cost_mesos', 'Replacement cost per spare (mesos)', 0, 1e15],
         ].map(([name, label, min, max]) => <label key={name}>{label}
           <input name={name} type="number" required min={min} max={max} step={name === 'replacement_cost_mesos' ? 'any' : '1'}
+            readOnly={(name === 'item_level' && Boolean(form.destiny_transcendence))
+              || (form.destiny_transcendence === '1' && ['start_star', 'target_star'].includes(name))}
             value={form[name]} onChange={onChange} />
         </label>)}
       </div>
       <p className="hint text-[12px] text-subtle mb-4.5">Total mesos include the replacement cost of each expected boom. Set it to zero to compare enhancement spending only. Choose a target your item supports.</p>
-      <button className="mw-button mw-button-primary strategy-submit" disabled={busy}><LoadingButtonContent busy={busy} label="Comparing…">Compare strategies</LoadingButtonContent></button>
+      <button className="mw-button mw-button-primary strategy-submit" disabled={busy || form.destiny_transcendence === '1' || Number(form.start_star) >= Number(form.target_star)}><LoadingButtonContent busy={busy} label="Comparing…">Compare strategies</LoadingButtonContent></button>
     </form>
     <div aria-live="polite">
       {busy && <LoadingPlaceholder variant="table" label={<>Searching per-star mode and safeguard combinations…</>} />}
