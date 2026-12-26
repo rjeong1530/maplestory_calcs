@@ -6,6 +6,9 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "test:browser": "node --test scripts/browser-regressions.test.mjs",
+    "test:soul-browser": "node --test scripts/soul-browser.test.mjs",
+    "test:soul-potential-browser": "node --test scripts/soul-potential-browser.test.mjs",
+    "test:equipment-soul-browser": "node --test scripts/equipment-soul-browser.test.mjs",
     "test:destiny-browser": "node --test scripts/destiny-browser.test.mjs",
     "test:ocr-browser": "node --test scripts/ocr-browser.test.mjs",
     "test:ocr-review": "node --test scripts/ocr-review.test.mjs",

@@ -19,8 +19,12 @@ from backend.calc import maplestory_potential as calculator
 from backend.calc import maplestory_flames as flames
 from backend.calc import starforce_calculator as starforce
 from backend.calc import equipment_upgrade
+from backend.calc.soul_amplification import SoulAmplificationEngine
+from backend.calc.soul_potential import estimate_soul_tier_up, estimate_soul_potential, SoulPotentialEngine, TOTAL_EFFECTS
+from backend.calc.soul_configuration import load_soul_config, RANKS
 from backend.examples.starforce_strategies import analyze_strategies
 from backend.api.bug_reports import router as bug_report_router, close_report_client
+from backend.api.soul_community import router as soul_community_router
 
 @asynccontextmanager
 async def lifespan(app):
@@ -32,6 +36,7 @@ async def lifespan(app):
 
 app = FastAPI(title='MapleStory Potential Calculator', version='0.1.0', lifespan=lifespan)
 app.include_router(bug_report_router)
+app.include_router(soul_community_router)
 app.add_middleware(RequestBodyLimit)
 app.add_middleware(
     CORSMiddleware,
@@ -45,6 +50,125 @@ app.add_middleware(
 
 class RequestModel(BaseModel):
     model_config = ConfigDict(extra='forbid')
+
+
+class SoulAmplificationRequest(RequestModel):
+    region: Literal['KMS']
+    current_level: int = Field(ge=0, le=4, strict=True)
+    target_level: int = Field(ge=0, le=4, strict=True)
+    failed_attempts: int = Field(default=0, ge=0, le=50, strict=True)
+    ether_prices: dict[Literal['1', '2', '3', '4'], Annotated[int, Field(ge=0, le=10**15, strict=True)]] = Field(default_factory=dict)
+
+    def engine(self):
+        return SoulAmplificationEngine(
+            self.current_level, self.target_level, region=self.region,
+            failed_attempts=self.failed_attempts,
+            ether_prices={int(level): price for level, price in self.ether_prices.items()},
+        )
+
+
+class SoulAmplificationEstimateRequest(SoulAmplificationRequest):
+    include_budget_distribution: bool = Field(default=False, strict=True)
+    budget: int | None = Field(default=None, ge=0, strict=True)
+    attempt_limit: int | None = Field(default=None, ge=0, strict=True)
+
+
+class SoulAmplificationDistributionRequest(SoulAmplificationRequest):
+    metric: Literal['attempts', 'enhancement_cost', 'material_cost', 'total_cost'] = 'total_cost'
+    limit: int = Field(default=500, ge=1, le=1000, strict=True)
+    after_value: int | None = Field(default=None, ge=0, strict=True)
+
+
+@app.post('/api/soul-amplification-estimate', dependencies=[Depends(calculation_slot)])
+def soul_amplification_estimate(request: SoulAmplificationEstimateRequest):
+    try:
+        return require_finite(request.engine().estimate(budget=request.budget, attempt_limit=request.attempt_limit,
+                                                       include_budget_distribution=request.include_budget_distribution))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post('/api/soul-amplification-distribution', dependencies=[Depends(calculation_slot)])
+def soul_amplification_distribution(request: SoulAmplificationDistributionRequest):
+    try:
+        distribution = request.engine().distributions[request.metric]
+        return require_finite({'region': request.region, 'metric': request.metric,
+                               **distribution.page(request.limit, request.after_value)})
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+SoulRank = Literal['rare', 'epic', 'unique', 'legendary']
+
+
+@lru_cache(maxsize=1)
+def soul_potential_catalog():
+    config = load_soul_config('KMS')
+    return {'region': 'KMS', 'verified_at': config['verified_at'], 'ranks': list(RANKS[1:]),
+            'amplification_levels': [1, 2, 3, 4], 'options': config['options'],
+            'total_effects': sorted(TOTAL_EFFECTS),
+            'tiers': {rank: {key: value for key, value in tier.items() if key != 'lines'}
+                      for rank, tier in config['potential'].items()},
+            # Probabilities are amplification-independent; values come only from the catalog.
+            'line_pools': {rank: [[{key: value for key, value in option.items() if key != 'amount'}
+                                   for option in line]
+                                  for line in SoulPotentialEngine(rank, 1, region='KMS').lines]
+                           for rank in RANKS[1:]}}
+
+
+@app.get('/api/soul-potential-options')
+def soul_potential_options(region: Literal['KMS'] = 'KMS'):
+    return soul_potential_catalog()
+
+
+class SoulTierUpRequest(RequestModel):
+    region: Literal['KMS']
+    current_rank: SoulRank
+    target_rank: SoulRank
+    pity_count: int = Field(default=0, ge=0, le=451, strict=True)
+    miracle_time: bool = Field(default=False, strict=True)
+    budget: int | None = Field(default=None, ge=0, le=10**30, strict=True)
+
+
+class SoulLineTarget(RequestModel):
+    option_id: str | None = Field(default=None, max_length=80)
+    effect: str | None = Field(default=None, max_length=32)
+    minimum: float = Field(default=0, ge=0, allow_inf_nan=False, strict=True)
+    prime: bool | None = Field(default=None, strict=True)
+
+
+class SoulRollTarget(RequestModel):
+    minimum_totals: dict[str, Annotated[float, Field(ge=0, allow_inf_nan=False, strict=True)]] = Field(default_factory=dict)
+    lines: list[SoulLineTarget | None] = Field(default_factory=list, max_length=3)
+    order: Literal['ordered', 'unordered'] = 'ordered'
+    main_stat: Literal['STR', 'DEX', 'INT', 'LUK'] | None = None
+
+
+class SoulPotentialRollRequest(RequestModel):
+    region: Literal['KMS']
+    rank: SoulRank
+    amplification_level: int = Field(ge=1, le=4, strict=True)
+    target: SoulRollTarget
+    current_lines: list[str] | None = Field(default=None, min_length=3, max_length=3)
+    budget: int | None = Field(default=None, ge=0, le=10**30, strict=True)
+
+
+@app.post('/api/soul-potential-tier-up', dependencies=[Depends(calculation_slot)])
+def soul_potential_tier_up(request: SoulTierUpRequest):
+    try:
+        return require_finite(estimate_soul_tier_up(**request.model_dump()))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post('/api/soul-potential-roll', dependencies=[Depends(calculation_slot)])
+def soul_potential_roll(request: SoulPotentialRollRequest):
+    try:
+        arguments = request.model_dump()
+        arguments['target'] = request.target.model_dump(exclude_none=True)
+        return require_finite(estimate_soul_potential(**arguments))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 class StrategyRequest(RequestModel):
@@ -458,7 +582,34 @@ class LadderingRequest(RequestModel):
     minimum_potential_score: float = Field(default=0, ge=0, le=1e9, strict=True, allow_inf_nan=False)
 
 
+class MagnificentSoulStat(RequestModel):
+    effect: str = Field(max_length=50)
+    value: float = Field(ge=0, le=100000, allow_inf_nan=False, strict=True)
+
+
+class EquipmentSoulLine(RequestModel):
+    option_id: str = Field(max_length=80)
+    source_rank: Literal['normal', 'rare', 'epic', 'unique', 'legendary']
+
+
+class EquipmentSoulRequest(RequestModel):
+    region: Literal['KMS']
+    magnificent: bool = Field(strict=True)
+    amplification: int = Field(default=0, ge=0, le=4, strict=True)
+    rank: Literal['rare', 'epic', 'unique', 'legendary'] = 'rare'
+    lines: list[EquipmentSoulLine] = Field(default_factory=list, max_length=3)
+    amplification_pity: int = Field(default=0, ge=0, le=50, strict=True)
+    tier_up_pity: int = Field(default=0, ge=0, le=451, strict=True)
+    ether_prices: dict[int, Annotated[int, Field(ge=0, le=10**15, strict=True)]] = Field(default_factory=dict)
+    miracle_time: bool = Field(default=False, strict=True)
+    genesis_liberated: bool = Field(default=False, strict=True)
+    magnificent_stats: list[MagnificentSoulStat] = Field(default_factory=list, max_length=3)
+
+
 class UpgradeEquipmentRequest(RequestModel):
+    soul: EquipmentSoulRequest | None = None
+    time_limited: bool = Field(default=False, strict=True)
+
     laddering: LadderingRequest | None = None
 
     @model_validator(mode='after')
@@ -516,6 +667,8 @@ class UpgradeEquipmentRequest(RequestModel):
 
     @model_validator(mode='after')
     def destiny_equipment(self):
+        from backend.calc.equipment_soul import validate_equipment_soul
+        validate_equipment_soul(self.model_dump())
         destiny = self.name.startswith('Destiny ')
         if self.destiny_transcendence is not None and not destiny:
             raise ValueError('Transcendence applies only to Destiny weapons.')
@@ -545,10 +698,12 @@ class UpgradeEquipmentRequest(RequestModel):
 
 
 class EquipmentUpgradePlanRequest(RequestModel):
+    soul_amplification_enabled: bool = Field(default=False, strict=True)
     laddering_enabled: bool = Field(default=False, strict=True)
     include_overall: bool = Field(default=False, strict=True)
-    categories: list[Literal['starforce', 'flames', 'potential']] = Field(
-        default_factory=lambda: ['starforce', 'flames', 'potential'], min_length=1, max_length=3)
+    soul_weights: dict[str, Annotated[float, Field(ge=0, le=100000, allow_inf_nan=False)]] = Field(default_factory=dict)
+    categories: list[Literal['starforce', 'flames', 'potential', 'soul']] = Field(
+        default_factory=lambda: ['starforce', 'flames', 'potential'], min_length=1, max_length=4)
     main_stat: Literal['STR', 'DEX', 'INT', 'LUK', 'HP'] | Annotated[
         tuple[Literal['STR', 'DEX', 'INT', 'LUK'], ...], Field(min_length=1, max_length=3)]
     secondary_stats: tuple[Literal['STR', 'DEX', 'INT', 'LUK', 'HP'], ...] = Field(max_length=3)

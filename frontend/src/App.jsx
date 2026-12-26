@@ -1,4 +1,4 @@
-import { bugReportPage, plannerPage, potentialPage } from './preloadPage'
+import { bugReportPage, plannerPage, potentialPage, soulPage, soulPotentialPage } from './preloadPage'
 import Navigation from './components/Navigation'
 import LandingPage from './components/LandingPage'
 import usePageRoute from './hooks/usePageRoute'
@@ -12,6 +12,8 @@ import { pageMetadata } from './data/pageContent'
 const PotentialCalculator = potentialPage.Component
 const EquipmentPlanner = plannerPage.Component
 const BugReportPage = bugReportPage.Component
+const SoulAmplificationCalculator = soulPage.Component
+const SoulPotentialCalculator = soulPotentialPage.Component
 
 export default function App() {
   const [calculator, navigate] = usePageRoute()
@@ -50,6 +52,12 @@ function PageContent({ calculator, navigate }) {
       </DeferredPage>
       <DeferredPage active={calculator === 'potential'}>
         <PotentialCalculator />
+      </DeferredPage>
+      <DeferredPage active={calculator === 'soul'}>
+        <SoulAmplificationCalculator />
+      </DeferredPage>
+      <DeferredPage active={calculator === 'soulpotential'}>
+        <SoulPotentialCalculator />
       </DeferredPage>
       <div id="workshop-guides" className="workshop-guides" tabIndex={-1}><PageGuide page={calculator === 'bugs' || !calculator ? 'home' : calculator} onNavigate={navigate} /></div>
       </div>

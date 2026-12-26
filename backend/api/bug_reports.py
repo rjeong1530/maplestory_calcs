@@ -51,7 +51,7 @@ def report_limit(request: Request):
         recent.append(now)
 
 
-def report_collection():
+def report_collection(name='bug_reports'):
     global _client
     uri = os.getenv('MONGODB_URI', '').strip()
     if not uri:
@@ -61,7 +61,7 @@ def report_collection():
             _client = MongoClient(uri, connect=False, maxPoolSize=5, minPoolSize=0,
                 serverSelectionTimeoutMS=5000, connectTimeoutMS=5000,
                 waitQueueTimeoutMS=5000, timeoutMS=10000, w='majority')
-    return _client[os.getenv('MONGODB_DATABASE', 'maplestory')]['bug_reports']
+    return _client[os.getenv('MONGODB_DATABASE', 'maplestory')][name]
 
 
 def close_report_client():

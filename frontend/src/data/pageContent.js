@@ -81,6 +81,31 @@ export const PAGE_CONTENT = {
     description: "Report incorrect calculations or problems with Maple Workshop's MapleStory tools. Include your inputs, reproduction steps, and expected results.",
     sections: [],
   },
+  soul: {
+    title: 'Soul Amplification Calculator | Maple Workshop',
+    heading: 'Soul Amplification Calculator',
+    description: 'Estimate KMS Soul Amplification costs, attempts, materials, pity and budget success probabilities.',
+    guideHeading: 'Understanding Soul Amplification',
+    guideSubtitle: 'KMS rules, remaining costs and optional community reports.',
+    sections: [
+      ['Plan the next amplification', 'Select current and target levels, enter prior failures at the current stage, and value each Soul Ether. All displayed costs cover future attempts only.', null, 'calculator'],
+      ['Pity guarantees the following attempt', 'Failed attempts increase success probability. Once the gauge is full, the next attempt succeeds and still consumes one Soul Ether and the enhancement cost.', null, 'shield'],
+      ['Community participation is optional', 'Only manually reported actual attempts enter community statistics. These self-reported data are separate from calculator use and never change theoretical results. GMS rules are not assumed.', null, 'info'],
+    ],
+  },
+  soulpotential: {
+    title: 'Soul Potential Calculator | Maple Workshop',
+    heading: 'Soul Potential Calculator',
+    description: 'Calculate KMS Soul Potential tier-ups, pity, Miracle Time, exact line targets and mixed stat goals at each amplification level.',
+    guideHeading: 'Understanding Soul Potential',
+    guideSubtitle: 'Tier-up costs, option identities and amplification previews.',
+    sections: [
+      ['Choose tier-up or potential rolling', 'Tier-up combines rank-specific rates, costs and pity. Rolling uses the selected rank and amplification level; it does not combine automatic rank changes with acquiring target lines.', null, 'calculator'],
+      ['Keep prime and non-prime identities', 'Prime options have the same source rank as the potential. Non-prime options come from the rank below. Amplification changes their values without rerolling or changing their identities.', null, 'info'],
+      ['Combine exact lines and total stats', 'Ordered targets constrain specific positions. Unordered targets match distinct positions without counting a result twice. Minimum totals and line requirements must all be satisfied together. All Stats contributes to the four main stats and IED stacks multiplicatively.', null, 'compare'],
+      ['Read approximation labels', 'Tier-up results are exact for the bundled model. Rolling models rejection of identical consecutive results; long-tail percentiles and budget probabilities are labeled when approximated. No GMS rates are assumed.', null, 'book'],
+    ],
+  },
 }
 
 export function pageMetadata(page) {

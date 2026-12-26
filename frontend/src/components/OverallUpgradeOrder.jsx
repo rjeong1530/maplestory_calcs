@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion'
 import EquipmentIcon from './EquipmentIcon'
+import SoulUpgradeDetails from './SoulUpgradeDetails'
+import { soulUpgradeLabel } from '../data/soulPotential'
 import { useMemo } from 'react'
 import { overallDisplayRows } from '../data/overallDisplayRows'
 import { useWorkshopMotion } from '../ui/motion'
@@ -68,7 +70,8 @@ export default function OverallUpgradeOrder({ plan, settings, cubeType, equipmen
             <th scope="row"><div className="upgrade-item-name"><EquipmentIcon item={equipment?.[entry.slot]} /><span><span aria-hidden="true" className="upgrade-type-icon">{entry.category === 'starforce' ? '★' : entry.category === 'flames' ? '🔥' : '◇'}</span> {entry.name}{entry.copy_label && ` — ${entry.copy_label}`}</span></div>
               {entry.copy_label && <small>{entry.laddering ? 'Backup copy → equipped after this step' : 'Equipped copy'}</small>}
               <small>{entry.slot}{entry.equipment_level != null && ` · Lv. ${entry.equipment_level}`}</small>
-              <small>{entry.category === 'flames' ? 'Black Flames'
+              {entry.category === 'soul' && <details className="upgrade-row-details"><summary>Calculation details</summary><SoulUpgradeDetails entry={entry} /></details>}
+              <small>{entry.category === 'soul' ? soulUpgradeLabel(entry) : entry.category === 'flames' ? 'Black Flames'
                 : entry.category === 'potential' ? `${cubeType === 'black' ? 'Black' : 'Red'} cubes`
                   : entry.laddering ? 'Star Force · Ladder second copy' : 'Star Force'}</small>
               {entry.category === 'starforce' && <small>{entry.transfer_route
@@ -129,6 +132,7 @@ export default function OverallUpgradeOrder({ plan, settings, cubeType, equipmen
                   <small>Preparation: {mesos.format(entry.preparation_cost_mesos)} mesos included; then swap copies.</small>
                 </details>}
               </>
+              : entry.category === 'soul' ? <>{score.format(entry.current_score)} → {score.format(entry.expected_final_score)}<small>Expected Soul weighted score</small></>
               : <>{score.format(entry.current_score)} → ≥{score.format(entry.target_score)}
                 <small>{entry.category === 'flames' ? 'Flame score' : 'Potential weighted score'}</small>
                 <small>Average result: {score.format(entry.expected_final_score)}</small></>}

@@ -33,7 +33,10 @@ export const POTENTIAL_WEIGHT_LABELS = {
   attack_pct_value: 'Points per 1% ATT / MATT',
   crit_damage_pct_value: 'Points per 1% critical damage',
 }
-export const UPGRADE_CATEGORIES = { starforce: 'Star Force', flames: 'Flames', potential: 'Potential' }
+export const UPGRADE_CATEGORIES = { starforce: 'Star Force', flames: 'Flames', potential: 'Potential', soul: 'Soul (KMS)' }
+export const SOUL_WEIGHT_LABELS = {
+  IED_PCT: 'Points per 1% IED (optional)',
+}
 export const MVP_RANKS = {
   none: 'None',
   silver: 'Silver — 3%',
@@ -41,6 +44,7 @@ export const MVP_RANKS = {
   diamond_plus: 'Diamond+ — 10%',
 }
 export const DEFAULT_UPGRADE_SETTINGS = {
+  soul_amplification_enabled: false,
   categories: Object.keys(UPGRADE_CATEGORIES),
   cube_type: 'black',
   cube_sale: false,
@@ -52,6 +56,8 @@ export const DEFAULT_UPGRADE_SETTINGS = {
 
 export function restoreUpgradeSettings(saved) {
   return {
+    soul_amplification_enabled: saved?.soul_amplification_enabled === true,
+    soul_weights: { IED_PCT: '0' },
     laddering_enabled: saved?.laddering_enabled === true,
     categories: Array.isArray(saved?.categories) && saved.categories.some(key => Object.hasOwn(UPGRADE_CATEGORIES, key))
       ? Object.keys(UPGRADE_CATEGORIES).filter(key => saved.categories.includes(key))
@@ -141,7 +147,11 @@ export function combineStarforceSteps(entries) {
 
 export function buildUpgradeRequest(equipment, classStats, flameWeights, settings) {
   return {
+    soul_amplification_enabled: settings.soul_amplification_enabled === true,
     include_overall: true,
+    ...(Object.values(equipment).some(item => item?.soul) ? {
+      soul_weights: Object.fromEntries(Object.keys(SOUL_WEIGHT_LABELS).map(key => [key, Number(settings.soul_weights?.[key] ?? 0)])),
+    } : {}),
     laddering_enabled: Object.entries(equipment).some(([slot, item]) => item?.laddering && !isAstraSecondary(item, slot)),
     main_stat: classStats.main,
     secondary_stats: classStats.secondary,
@@ -157,6 +167,7 @@ export function buildUpgradeRequest(equipment, classStats, flameWeights, setting
       .map(key => [key, Number(settings[key])])),
     equipment: Object.entries(equipment).filter(([slot, item]) => item && slot !== FIXED_RING_SLOT).map(([slot, item]) => ({
       name: item.name,
+      ...(item.soul ? { soul: item.soul } : {}),
       slot,
       equipment_level: item.config.equipment_level,
       equipment_type: item.config.equipment_type,

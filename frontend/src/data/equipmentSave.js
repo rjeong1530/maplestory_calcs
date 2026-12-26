@@ -1,3 +1,4 @@
+import { validEquipmentSoul, normalizeEquipmentSoul } from './equipmentSoul.js'
 import { equipInSlot, equipmentChoices, EQUIPMENT_SLOTS, CLASS_FAMILIES, FIXED_RING_SLOT, withFixedRing } from './flameEquipment.js'
 import { maxStarForceForEquipment, replacementCostForEquipment, isDestinyWeapon, minimumStarForceForEquipment, defaultStarForceForEquipment, enhancementModesForEquipment } from './starforce.js'
 import { isObject, LINE_FIELDS, restoreEquipmentLines } from './equipmentLines.js'
@@ -21,6 +22,7 @@ function validateScoreWeights(weights) {
 export function serializeEquipment(equipment) {
   return Object.fromEntries(Object.entries(equipment).filter(([slot]) => slot !== FIXED_RING_SLOT).map(([slot, item]) => [slot, {
     id: item.id,
+    ...(item.soul ? { soul: item.soul } : {}),
     current_star_force: item.currentStarForce ?? defaultStarForceForEquipment(item),
     ...(isDestinyWeapon(item) ? { destiny_transcendence: item.destinyTranscendence ?? 1 } : {}),
     ...(item.scrollingWeaponOffense ? { scrolling_weapon_offense: item.scrollingWeaponOffense } : {}),
@@ -79,6 +81,7 @@ export function importEquipment(text) {
     const invalid = () => { throw new Error(`Invalid equipment data for ${slot}.`) }
     if (!EQUIPMENT_SLOTS.includes(slot) || slot === 'android' || !isObject(item)) invalid()
     const choice = equipmentChoices(slot, saved.equipment_class).find(choice => choice.id === item.id)
+    if (item.soul != null && (!choice || !validEquipmentSoul(item.soul, choice))) invalid()
     if (!choice) throw new Error(`Equipment in ${slot} is unavailable for ${saved.equipment_class}.`)
     if (item.destiny_transcendence !== undefined && (!isDestinyWeapon(choice) || ![1, 2].includes(item.destiny_transcendence))) invalid()
     choice.destinyTranscendence = item.destiny_transcendence ?? 1
@@ -147,6 +150,7 @@ export function restoreEquipment(savedEquipment, mapleClass) {
       ? Math.min(maxStarForce, Math.max(minimumStarForceForEquipment(item), savedItem.current_star_force)) : defaultStarForceForEquipment(item)
     return equipInSlot(equipment, slot, {
       ...restoredItem,
+      ...(validEquipmentSoul(savedItem.soul, restoredItem) ? { soul: normalizeEquipmentSoul(savedItem.soul) } : {}),
       currentStarForce,
       ...(item.config.equipment_type === 'weapon' && Number.isInteger(savedItem.scrolling_weapon_offense)
         && savedItem.scrolling_weapon_offense >= 0 && savedItem.scrolling_weapon_offense <= 100000

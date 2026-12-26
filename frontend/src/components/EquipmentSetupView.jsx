@@ -7,6 +7,7 @@ import WorkshopEquipmentGrid from './WorkshopEquipmentGrid'
 import EquipmentIcon from './EquipmentIcon'
 import { EQUIPMENT_GROUPS, equipmentGroup } from '../data/equipmentGroups'
 import EquipmentDetails from './EquipmentDetails'
+import EquipmentSoul from './EquipmentSoul'
 import { isDestinyWeapon, destinyTranscendencePatch } from '../data/starforce'
 
 export default function EquipmentSetupView({ equipmentClass, mapleClasses, onMapleClassChange, equipment, onActivate, onSelect, onRemove, onOpenStats, dirty, onSave, onDiscard, saveError, saveConfirmed, slots, pickerSlot, fileInput, importing, transferError, transferMessage, setPreferredFamily, family, jobClasses, busy, type, choices, selected, downloadEquipment, uploadEquipment, onScreenshot, screenshotButton }) {
@@ -80,6 +81,7 @@ export default function EquipmentSetupView({ equipmentClass, mapleClasses, onMap
      </select>
      <small>Changing state starts at 22 stars and preserves flames and potentials. Save equips, then edit restored stars and costs in Stats &amp; upgrades.</small>
    </label>}
+   {selected && <EquipmentSoul key={selected.id} item={selected} onChange={updates => onSelect(pickerSlot, selected, updates)} />}
  </motion.div>
          <section className="equipment-catalog min-w-0 border-solid rounded-sm" aria-label="Available equipment">
           <div className="equipment-slot-navigation flex items-center justify-between gap-2 mb-3 [&_h3]:m-0 [&_h3]:text-[15px] [&_button]:py-1.5 [&_button]:px-2.5">

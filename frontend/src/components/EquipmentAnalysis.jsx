@@ -1,3 +1,4 @@
+import EquipmentSoul from './EquipmentSoul'
 import { LoadingPlaceholder } from '../ui/loading'
 import { useEffect, useState } from 'react'
 import { apiRequest } from '../api'
@@ -137,6 +138,7 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
         [&_label]:my-1.5
         [&_label]:mx-0">
       <div className="equipment-analysis-sections grid grid-cols-1 gap-3.5 [&_>_section]:min-w-0 [&_h4]:mt-0 [&_h4]:mx-0 [&_h4]:mb-3 [&_h4]:text-[14px]">
+        {!secondCopy && reviewOptions === undefined && <EquipmentSoul item={item} onChange={onChange} />}
         <section className="current-potential-section equipment-summary-section [&_>_label]:gap-1.25 [&_>_label]:text-[11px] [&_select]:py-1.75 [&_select]:px-2">
           <div className="equipment-section-heading">
             <h4>Current Potential</h4>
@@ -252,7 +254,7 @@ export default function EquipmentAnalysis({ slot, item, offenseStat, onChange, o
         {canStarForce && !fixedDestiny && <details className="equipment-mode-details equipment-advanced-strategy basis-full
         [&_>_summary]:cursor-pointer [&_>_summary]:text-[var(--text-secondary)] [&_>_summary]:text-[13px] [&_>_summary]:font-semibold [&[open]_>_summary]:mb-3
         [&_>_summary:focus-visible]:outline-offset-[4px]">
-          <summary><span aria-hidden="true">⚯</span> Advanced upgrade strategy</summary>
+          <summary><span aria-hidden="true">⚯</span> Per-star enhancement mode settings</summary>
           <p className="hint text-[12px] text-subtle mb-4.5">Star Force modes, safeguards, replacement costs, and second-copy laddering.</p>
           <div className="equipment-strategy-content">
             <section aria-labelledby={`enhancement-settings-${slot}`}>

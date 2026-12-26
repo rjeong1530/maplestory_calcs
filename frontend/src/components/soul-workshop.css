@@ -1,0 +1,14 @@
+.soul-calculator { display: grid; gap: 1.5rem; }
+.soul-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+.soul-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; }
+.soul-summary dt { color: var(--text-muted); font-size: .9rem; }
+.soul-summary dd { margin: .3rem 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.soul-pity { margin-block: 1rem; }
+.soul-pity progress { display: block; width: 100%; margin-top: .5rem; accent-color: var(--purple); }
+.soul-calculator .sf-chart { max-width: 720px; margin-inline: auto; }
+.soul-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: 1rem; }
+.soul-table-wrap { overflow-x: auto; margin-block: 1rem; }
+.soul-community table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.soul-community th, .soul-community td { padding: .65rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+.soul-community details { margin-block: .75rem; }
+.soul-community summary { cursor: pointer; }

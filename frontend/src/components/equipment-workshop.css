@@ -354,7 +354,7 @@
 .mw-theme .workshop-equipment-stats .equipment-editor-panel {
   background: transparent;
 }
-.mw-theme .workshop-equipment-stats .equipment-summary-section,
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .equipment-summary-section,
 .mw-theme .workshop-equipment-stats .current-starforce-section {
   grid-column: 1 / -1;
   min-width: 0;
@@ -366,29 +366,29 @@
 .mw-theme .workshop-equipment-stats .current-starforce-section {
   border-top: 1px solid var(--border);
 }
-.mw-theme .workshop-equipment-stats .equipment-section-heading {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .equipment-section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
 }
-.mw-theme .workshop-equipment-stats .equipment-section-heading h4 {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .equipment-section-heading h4 {
   margin: 0;
   font-size: 15px;
 }
-.mw-theme .workshop-equipment-stats .equipment-section-heading > span {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .equipment-section-heading > span {
   flex: 0 0 auto;
   color: var(--text-secondary);
   font-size: 11px;
   white-space: nowrap;
 }
-.mw-theme .workshop-equipment-stats .current-potential-lines {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .current-potential-lines {
   padding: 0;
   border-radius: 0;
   background: transparent;
 }
-.mw-theme .workshop-equipment-stats .current-potential-lines .current-stat-row {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .current-potential-lines .current-stat-row {
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr) 92px;
   align-items: center;
@@ -396,22 +396,22 @@
   margin: 0;
   padding: 7px 0;
 }
-.mw-theme .workshop-equipment-stats .current-potential-lines .current-stat-row + .current-stat-row {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .current-potential-lines .current-stat-row + .current-stat-row {
   border-top: 1px solid var(--border);
 }
-.mw-theme .workshop-equipment-stats .current-potential-lines .current-stat-row label {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .current-potential-lines .current-stat-row label {
   display: block;
   min-width: 0;
   line-height: normal;
 }
-.mw-theme .workshop-equipment-stats .current-potential-lines .potential-line-number {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .current-potential-lines .potential-line-number {
   display: block;
   align-self: center;
   margin: 0;
   line-height: 1.2;
   white-space: nowrap;
 }
-.mw-theme .workshop-equipment-stats .current-potential-lines .current-stat-row select {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .current-potential-lines .current-stat-row select {
   box-sizing: border-box;
   display: block;
   min-width: 0;
@@ -420,19 +420,19 @@
   margin: 0;
   align-self: center;
 }
-.mw-theme .workshop-equipment-stats .current-potential-lines .current-stat-row select:disabled {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .current-potential-lines .current-stat-row select:disabled {
   opacity: 0.62;
 }
-.mw-theme .workshop-equipment-stats .current-potential-lines .potential-effect-control,
-.mw-theme .workshop-equipment-stats .current-potential-lines .potential-value-control {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .current-potential-lines .potential-effect-control,
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .current-potential-lines .potential-value-control {
   min-width: 0;
   margin: 0;
   color: var(--text-primary);
 }
-.mw-theme .workshop-equipment-stats .current-potential-lines .potential-value-control {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .current-potential-lines .potential-value-control {
   display: block;
 }
-.mw-theme .workshop-equipment-stats .current-potential-lines .potential-line-number {
+.mw-theme :is(.workshop-equipment-stats, .equipment-soul) .current-potential-lines .potential-line-number {
   color: var(--text-secondary);
   font-size: 11px;
 }
@@ -485,8 +485,6 @@
   margin-top: 6px;
   padding: 8px 0;
   border: 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
   border-radius: 0;
   background: transparent;
 }

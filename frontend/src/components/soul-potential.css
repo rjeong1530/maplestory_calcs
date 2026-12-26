@@ -1,0 +1,7 @@
+.mw-theme .soul-potential-workspace { grid-template-columns: minmax(0, 1fr); }
+.soul-mode-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.soul-potential-workspace .target-list { margin-bottom: 1rem; }
+.soul-potential-preview table { width: 100%; border-collapse: collapse; }
+.soul-potential-preview th, .soul-potential-preview td { padding: .8rem; text-align: left; border-bottom: 1px solid var(--border); min-width: 130px; }
+.soul-potential-preview [aria-current=true] { background: var(--surface-selected); }
+.soul-potential-workspace [role=tabpanel] { min-width: 0; }

@@ -84,7 +84,7 @@ def _starforce_candidate(queue):
     return best
 
 
-def overall_upgrade_order(starforce_entries, roll_states, limit=20, laddering_states=None, laddering_notes=None):
+def overall_upgrade_order(starforce_entries, roll_states, limit=20, laddering_states=None, laddering_notes=None, soul_candidates=None):
     """Re-evaluate after each projected action; actual rolls require recalculation.
 
     The next action maximizes current gain/meso (with Star Force lookahead).
@@ -92,6 +92,7 @@ def overall_upgrade_order(starforce_entries, roll_states, limit=20, laddering_st
     action. Subsequent states use conditional mean outcomes, not guaranteed rolls.
     This is a greedy projection, not a globally optimal stochastic budget policy.
     """
+    souls = list(soul_candidates or [])
     queues = {}
     for entry in starforce_entries:
         if entry['expected_score_gain'] is not None and entry['action_cost_mesos'] > 0:
@@ -110,7 +111,8 @@ def overall_upgrade_order(starforce_entries, roll_states, limit=20, laddering_st
     rows = []
     cumulative_cost = 0.0
     for _ in range(limit):
-        candidates = []
+        candidates = [(row['gain_per_meso'], 'soul', row['slot'], row) for row in souls
+                      if row.get('gain_per_meso', 0) and row['expected_score_gain'] > 0]
         pending_transfers = set()
         for slot, queue in queues.items():
             ladder = ladders.get(slot)
@@ -154,7 +156,10 @@ def overall_upgrade_order(starforce_entries, roll_states, limit=20, laddering_st
             -candidate[0]))
         efficiency, category, key, candidate = candidates[0]
         competitor = candidates[1][0] if len(candidates) > 1 else 0
-        if category == 'starforce':
+        if category == 'soul':
+            row = dict(candidate)
+            souls = [entry for entry in souls if entry['slot'] != key]
+        elif category == 'starforce':
             row = dict(candidate)
             if row.get('transfer_route'):
                 ladder = ladders[key]

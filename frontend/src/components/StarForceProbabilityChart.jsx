@@ -1,10 +1,12 @@
 import { memo, useId, useMemo, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { count } from '../data/numberFormat'
+import './probability-chart.css'
 
 // Plot the backend's sampled CDF as steps. No interpolation, fitted curve,
 // independent-roll formula, or new probability computation is introduced.
-export default memo(function StarForceProbabilityChart({ distribution }) {
+export default memo(function StarForceProbabilityChart({ distribution,
+  footnote = 'Sampled estimates, including boom recovery. Use the budget controls below for exact grid lookups.' }) {
   const id = useId()
   const reduced = useReducedMotion()
   const [activeIndex, setActiveIndex] = useState(null)
@@ -83,6 +85,6 @@ export default memo(function StarForceProbabilityChart({ distribution }) {
         ? 'Hover a point, or focus the graph and use arrow keys to inspect samples.'
         : <>Budget: <strong>{count(sampleBudget)} mesos</strong> · Success probability: <strong>{(sampleProbability * 100).toFixed(3)}%</strong></>}
     </p>
-    <p className="mw-help">Sampled estimates, including boom recovery. Use the budget controls below for exact grid lookups.</p>
+    <p className="mw-help">{footnote}</p>
   </motion.figure>
 })

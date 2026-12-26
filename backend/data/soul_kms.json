@@ -1,0 +1,2529 @@
+{
+  "schema_version": 1,
+  "region": "KMS",
+  "amplification_ruleset_version": "kms-soul-amplification-2026-12-22-v1",
+  "verified_at": "2026-12-22",
+  "probability_unit": "percent",
+  "probability_precision": "Published decimal strings; rounded by Nexon. Do not normalize or infer hidden weights.",
+  "sources": {
+    "potential": "https://maplestory.nexon.com/Guide/OtherProbability/cube/Soulpotential",
+    "option_endpoint": "https://maplestory.nexon.com/Guide/OtherProbability/cube/GetSoulPotentialProbList",
+    "guide": "https://maplestory.nexon.com/Guide/N23GameInformation/Articles/416",
+    "update": "https://maplestory.nexon.com/News/Update/813",
+    "miracle_time": "https://maplestory.nexon.com/News/Event/1418",
+    "miracle_time_table": "https://lwi.nexon.com/maplestory/2026/1122_sundaymaple/261122_DFWIODJF12SKDJF.png"
+  },
+  "mechanics": {
+    "minimum_weapon_level": 200,
+    "requires_magnificent_soul": true,
+    "initial_potential_rank": "rare",
+    "pity_semantics": "After pity_failures consecutive failures, the next attempt is guaranteed. Use integer counts, not rounded gauge increments.",
+    "amplification_failure_bonus": "Additive percentage points per failure; resets on successful amplification.",
+    "amplification_preserves_option_identity": true,
+    "reroll_rejects_identical_three_line_result": true,
+    "miracle_time_pity_increment": 1
+  },
+  "amplification": {
+    "0": {
+      "potential_available": false
+    },
+    "1": {
+      "potential_available": true,
+      "base_success_percent": "5",
+      "failure_bonus_percentage_points": "1",
+      "published_gauge_increment_percent": "4.00",
+      "pity_failures": 25,
+      "meso_cost": 500000000,
+      "soul_ether_level": 1,
+      "soul_ether_count": 1
+    },
+    "2": {
+      "potential_available": true,
+      "base_success_percent": "3",
+      "failure_bonus_percentage_points": "0.6",
+      "published_gauge_increment_percent": "3.03",
+      "pity_failures": 33,
+      "meso_cost": 1000000000,
+      "soul_ether_level": 2,
+      "soul_ether_count": 1
+    },
+    "3": {
+      "potential_available": true,
+      "base_success_percent": "2",
+      "failure_bonus_percentage_points": "0.4",
+      "published_gauge_increment_percent": "2.33",
+      "pity_failures": 43,
+      "meso_cost": 1750000000,
+      "soul_ether_level": 3,
+      "soul_ether_count": 1
+    },
+    "4": {
+      "potential_available": true,
+      "base_success_percent": "1.5",
+      "failure_bonus_percentage_points": "0.3",
+      "published_gauge_increment_percent": "2.00",
+      "pity_failures": 50,
+      "meso_cost": 2750000000,
+      "soul_ether_level": 4,
+      "soul_ether_count": 1
+    }
+  },
+  "potential": {
+    "rare": {
+      "next_rank": "epic",
+      "tier_up_percent": "1.5000",
+      "miracle_time_tier_up_percent": "3.0000",
+      "pity_failures": 100,
+      "reroll_meso_cost": 20000000,
+      "lines": {
+        "1": {
+          "rank_probabilities_percent": {
+            "rare": "100"
+          },
+          "option_probabilities_percent": {
+            "rare:STR": "5.8824",
+            "rare:DEX": "5.8824",
+            "rare:INT": "5.8824",
+            "rare:LUK": "5.8824",
+            "rare:MAX_HP": "5.8824",
+            "rare:MAX_MP": "5.8824",
+            "rare:SPEED": "5.8824",
+            "rare:JUMP": "5.8824",
+            "rare:ATT": "3.9216",
+            "rare:MAGIC_ATT": "3.9216",
+            "rare:DEF": "5.8824",
+            "rare:STR_PCT": "3.9216",
+            "rare:DEX_PCT": "3.9216",
+            "rare:INT_PCT": "3.9216",
+            "rare:LUK_PCT": "3.9216",
+            "rare:MAX_HP_PCT": "3.9216",
+            "rare:MAX_MP_PCT": "3.9216",
+            "rare:ATT_PCT": "1.9608",
+            "rare:MAGIC_ATT_PCT": "1.9608",
+            "rare:CRIT_RATE_PCT": "3.9216",
+            "rare:DAMAGE_PCT": "1.9608",
+            "rare:ALL_STATS": "5.8824"
+          }
+        },
+        "2": {
+          "rank_probabilities_percent": {
+            "rare": "1.9608",
+            "normal": "98.03922"
+          },
+          "option_probabilities_percent": {
+            "normal:STR": "7.2622",
+            "normal:DEX": "7.2622",
+            "normal:INT": "7.2622",
+            "normal:LUK": "7.2622",
+            "normal:MAX_HP": "10.8932",
+            "normal:MAX_MP": "10.8932",
+            "normal:SPEED": "10.8932",
+            "normal:JUMP": "10.8932",
+            "normal:ATT": "7.2622",
+            "normal:MAGIC_ATT": "7.2622",
+            "normal:DEF": "10.8932",
+            "rare:STR": "0.1153",
+            "rare:DEX": "0.1153",
+            "rare:INT": "0.1153",
+            "rare:LUK": "0.1153",
+            "rare:MAX_HP": "0.1153",
+            "rare:MAX_MP": "0.1153",
+            "rare:SPEED": "0.1153",
+            "rare:JUMP": "0.1153",
+            "rare:ATT": "0.07689",
+            "rare:MAGIC_ATT": "0.07689",
+            "rare:DEF": "0.1153",
+            "rare:STR_PCT": "0.07689",
+            "rare:DEX_PCT": "0.07689",
+            "rare:INT_PCT": "0.07689",
+            "rare:LUK_PCT": "0.07689",
+            "rare:MAX_HP_PCT": "0.07689",
+            "rare:MAX_MP_PCT": "0.07689",
+            "rare:ATT_PCT": "0.03845",
+            "rare:MAGIC_ATT_PCT": "0.03845",
+            "rare:CRIT_RATE_PCT": "0.07689",
+            "rare:DAMAGE_PCT": "0.03845",
+            "rare:ALL_STATS": "0.1153"
+          }
+        },
+        "3": {
+          "rank_probabilities_percent": {
+            "rare": "1.9608",
+            "normal": "98.03922"
+          },
+          "option_probabilities_percent": {
+            "normal:STR": "7.2622",
+            "normal:DEX": "7.2622",
+            "normal:INT": "7.2622",
+            "normal:LUK": "7.2622",
+            "normal:MAX_HP": "10.8932",
+            "normal:MAX_MP": "10.8932",
+            "normal:SPEED": "10.8932",
+            "normal:JUMP": "10.8932",
+            "normal:ATT": "7.2622",
+            "normal:MAGIC_ATT": "7.2622",
+            "normal:DEF": "10.8932",
+            "rare:STR": "0.1153",
+            "rare:DEX": "0.1153",
+            "rare:INT": "0.1153",
+            "rare:LUK": "0.1153",
+            "rare:MAX_HP": "0.1153",
+            "rare:MAX_MP": "0.1153",
+            "rare:SPEED": "0.1153",
+            "rare:JUMP": "0.1153",
+            "rare:ATT": "0.07689",
+            "rare:MAGIC_ATT": "0.07689",
+            "rare:DEF": "0.1153",
+            "rare:STR_PCT": "0.07689",
+            "rare:DEX_PCT": "0.07689",
+            "rare:INT_PCT": "0.07689",
+            "rare:LUK_PCT": "0.07689",
+            "rare:MAX_HP_PCT": "0.07689",
+            "rare:MAX_MP_PCT": "0.07689",
+            "rare:ATT_PCT": "0.03845",
+            "rare:MAGIC_ATT_PCT": "0.03845",
+            "rare:CRIT_RATE_PCT": "0.07689",
+            "rare:DAMAGE_PCT": "0.03845",
+            "rare:ALL_STATS": "0.1153"
+          }
+        }
+      }
+    },
+    "epic": {
+      "next_rank": "unique",
+      "tier_up_percent": "0.5875",
+      "miracle_time_tier_up_percent": "1.1751",
+      "pity_failures": 256,
+      "reroll_meso_cost": 40000000,
+      "lines": {
+        "1": {
+          "rank_probabilities_percent": {
+            "epic": "100"
+          },
+          "option_probabilities_percent": {
+            "epic:STR_PCT": "8.8235",
+            "epic:DEX_PCT": "8.8235",
+            "epic:INT_PCT": "8.8235",
+            "epic:LUK_PCT": "8.8235",
+            "epic:MAX_HP_PCT": "8.8235",
+            "epic:MAX_MP_PCT": "8.8235",
+            "epic:ATT_PCT": "5.8824",
+            "epic:MAGIC_ATT_PCT": "5.8824",
+            "epic:CRIT_RATE_PCT": "2.9412",
+            "epic:DAMAGE_PCT": "2.9412",
+            "epic:ALL_STATS_PCT": "5.8824",
+            "epic:HP_RECOVERY_ON_ATTACK": "8.8235",
+            "epic:MP_RECOVERY_ON_ATTACK": "8.8235",
+            "epic:IED_PCT": "5.8824"
+          }
+        },
+        "2": {
+          "rank_probabilities_percent": {
+            "epic": "4.7619",
+            "rare": "95.2381"
+          },
+          "option_probabilities_percent": {
+            "rare:STR": "5.6022",
+            "rare:DEX": "5.6022",
+            "rare:INT": "5.6022",
+            "rare:LUK": "5.6022",
+            "rare:MAX_HP": "5.6022",
+            "rare:MAX_MP": "5.6022",
+            "rare:SPEED": "5.6022",
+            "rare:JUMP": "5.6022",
+            "rare:ATT": "3.7348",
+            "rare:MAGIC_ATT": "3.7348",
+            "rare:DEF": "5.6022",
+            "rare:STR_PCT": "3.7348",
+            "rare:DEX_PCT": "3.7348",
+            "rare:INT_PCT": "3.7348",
+            "rare:LUK_PCT": "3.7348",
+            "rare:MAX_HP_PCT": "3.7348",
+            "rare:MAX_MP_PCT": "3.7348",
+            "rare:ATT_PCT": "1.8674",
+            "rare:MAGIC_ATT_PCT": "1.8674",
+            "rare:CRIT_RATE_PCT": "3.7348",
+            "rare:DAMAGE_PCT": "1.8674",
+            "rare:ALL_STATS": "5.6022",
+            "epic:STR_PCT": "0.4202",
+            "epic:DEX_PCT": "0.4202",
+            "epic:INT_PCT": "0.4202",
+            "epic:LUK_PCT": "0.4202",
+            "epic:MAX_HP_PCT": "0.4202",
+            "epic:MAX_MP_PCT": "0.4202",
+            "epic:ATT_PCT": "0.2801",
+            "epic:MAGIC_ATT_PCT": "0.2801",
+            "epic:CRIT_RATE_PCT": "0.1401",
+            "epic:DAMAGE_PCT": "0.1401",
+            "epic:ALL_STATS_PCT": "0.2801",
+            "epic:HP_RECOVERY_ON_ATTACK": "0.4202",
+            "epic:MP_RECOVERY_ON_ATTACK": "0.4202",
+            "epic:IED_PCT": "0.2801"
+          }
+        },
+        "3": {
+          "rank_probabilities_percent": {
+            "epic": "4.7619",
+            "rare": "95.2381"
+          },
+          "option_probabilities_percent": {
+            "rare:STR": "5.6022",
+            "rare:DEX": "5.6022",
+            "rare:INT": "5.6022",
+            "rare:LUK": "5.6022",
+            "rare:MAX_HP": "5.6022",
+            "rare:MAX_MP": "5.6022",
+            "rare:SPEED": "5.6022",
+            "rare:JUMP": "5.6022",
+            "rare:ATT": "3.7348",
+            "rare:MAGIC_ATT": "3.7348",
+            "rare:DEF": "5.6022",
+            "rare:STR_PCT": "3.7348",
+            "rare:DEX_PCT": "3.7348",
+            "rare:INT_PCT": "3.7348",
+            "rare:LUK_PCT": "3.7348",
+            "rare:MAX_HP_PCT": "3.7348",
+            "rare:MAX_MP_PCT": "3.7348",
+            "rare:ATT_PCT": "1.8674",
+            "rare:MAGIC_ATT_PCT": "1.8674",
+            "rare:CRIT_RATE_PCT": "3.7348",
+            "rare:DAMAGE_PCT": "1.8674",
+            "rare:ALL_STATS": "5.6022",
+            "epic:STR_PCT": "0.4202",
+            "epic:DEX_PCT": "0.4202",
+            "epic:INT_PCT": "0.4202",
+            "epic:LUK_PCT": "0.4202",
+            "epic:MAX_HP_PCT": "0.4202",
+            "epic:MAX_MP_PCT": "0.4202",
+            "epic:ATT_PCT": "0.2801",
+            "epic:MAGIC_ATT_PCT": "0.2801",
+            "epic:CRIT_RATE_PCT": "0.1401",
+            "epic:DAMAGE_PCT": "0.1401",
+            "epic:ALL_STATS_PCT": "0.2801",
+            "epic:HP_RECOVERY_ON_ATTACK": "0.4202",
+            "epic:MP_RECOVERY_ON_ATTACK": "0.4202",
+            "epic:IED_PCT": "0.2801"
+          }
+        }
+      }
+    },
+    "unique": {
+      "next_rank": "legendary",
+      "tier_up_percent": "0.3322",
+      "miracle_time_tier_up_percent": "0.6645",
+      "pity_failures": 451,
+      "reroll_meso_cost": 65000000,
+      "lines": {
+        "1": {
+          "rank_probabilities_percent": {
+            "unique": "100"
+          },
+          "option_probabilities_percent": {
+            "unique:STR": "4.6512",
+            "unique:DEX": "4.6512",
+            "unique:INT": "4.6512",
+            "unique:LUK": "4.6512",
+            "unique:STR_PCT": "6.9767",
+            "unique:DEX_PCT": "6.9767",
+            "unique:INT_PCT": "6.9767",
+            "unique:LUK_PCT": "6.9767",
+            "unique:MAX_HP_PCT": "6.9767",
+            "unique:MAX_MP_PCT": "6.9767",
+            "unique:ATT_PCT": "4.6512",
+            "unique:MAGIC_ATT_PCT": "4.6512",
+            "unique:CRIT_RATE_PCT": "4.6512",
+            "unique:DAMAGE_PCT": "2.3256",
+            "unique:ALL_STATS_PCT": "4.6512",
+            "unique:HP_RECOVERY_ON_ATTACK": "6.9767",
+            "unique:MP_RECOVERY_ON_ATTACK": "6.9767",
+            "unique:IED_PCT": "2.3256",
+            "unique:BOSS_DAMAGE_PCT": "2.3256"
+          }
+        },
+        "2": {
+          "rank_probabilities_percent": {
+            "unique": "1.9608",
+            "epic": "98.03922"
+          },
+          "option_probabilities_percent": {
+            "epic:STR_PCT": "8.6505",
+            "epic:DEX_PCT": "8.6505",
+            "epic:INT_PCT": "8.6505",
+            "epic:LUK_PCT": "8.6505",
+            "epic:MAX_HP_PCT": "8.6505",
+            "epic:MAX_MP_PCT": "8.6505",
+            "epic:ATT_PCT": "5.7670",
+            "epic:MAGIC_ATT_PCT": "5.7670",
+            "epic:CRIT_RATE_PCT": "2.8835",
+            "epic:DAMAGE_PCT": "2.8835",
+            "epic:ALL_STATS_PCT": "5.7670",
+            "epic:HP_RECOVERY_ON_ATTACK": "8.6505",
+            "epic:MP_RECOVERY_ON_ATTACK": "8.6505",
+            "epic:IED_PCT": "5.7670",
+            "unique:STR": "0.09120",
+            "unique:DEX": "0.09120",
+            "unique:INT": "0.09120",
+            "unique:LUK": "0.09120",
+            "unique:STR_PCT": "0.1368",
+            "unique:DEX_PCT": "0.1368",
+            "unique:INT_PCT": "0.1368",
+            "unique:LUK_PCT": "0.1368",
+            "unique:MAX_HP_PCT": "0.1368",
+            "unique:MAX_MP_PCT": "0.1368",
+            "unique:ATT_PCT": "0.09120",
+            "unique:MAGIC_ATT_PCT": "0.09120",
+            "unique:CRIT_RATE_PCT": "0.09120",
+            "unique:DAMAGE_PCT": "0.04560",
+            "unique:ALL_STATS_PCT": "0.09120",
+            "unique:HP_RECOVERY_ON_ATTACK": "0.1368",
+            "unique:MP_RECOVERY_ON_ATTACK": "0.1368",
+            "unique:IED_PCT": "0.04560",
+            "unique:BOSS_DAMAGE_PCT": "0.04560"
+          }
+        },
+        "3": {
+          "rank_probabilities_percent": {
+            "unique": "1.9608",
+            "epic": "98.03922"
+          },
+          "option_probabilities_percent": {
+            "epic:STR_PCT": "8.6505",
+            "epic:DEX_PCT": "8.6505",
+            "epic:INT_PCT": "8.6505",
+            "epic:LUK_PCT": "8.6505",
+            "epic:MAX_HP_PCT": "8.6505",
+            "epic:MAX_MP_PCT": "8.6505",
+            "epic:ATT_PCT": "5.7670",
+            "epic:MAGIC_ATT_PCT": "5.7670",
+            "epic:CRIT_RATE_PCT": "2.8835",
+            "epic:DAMAGE_PCT": "2.8835",
+            "epic:ALL_STATS_PCT": "5.7670",
+            "epic:HP_RECOVERY_ON_ATTACK": "8.6505",
+            "epic:MP_RECOVERY_ON_ATTACK": "8.6505",
+            "epic:IED_PCT": "5.7670",
+            "unique:STR": "0.09120",
+            "unique:DEX": "0.09120",
+            "unique:INT": "0.09120",
+            "unique:LUK": "0.09120",
+            "unique:STR_PCT": "0.1368",
+            "unique:DEX_PCT": "0.1368",
+            "unique:INT_PCT": "0.1368",
+            "unique:LUK_PCT": "0.1368",
+            "unique:MAX_HP_PCT": "0.1368",
+            "unique:MAX_MP_PCT": "0.1368",
+            "unique:ATT_PCT": "0.09120",
+            "unique:MAGIC_ATT_PCT": "0.09120",
+            "unique:CRIT_RATE_PCT": "0.09120",
+            "unique:DAMAGE_PCT": "0.04560",
+            "unique:ALL_STATS_PCT": "0.09120",
+            "unique:HP_RECOVERY_ON_ATTACK": "0.1368",
+            "unique:MP_RECOVERY_ON_ATTACK": "0.1368",
+            "unique:IED_PCT": "0.04560",
+            "unique:BOSS_DAMAGE_PCT": "0.04560"
+          }
+        }
+      }
+    },
+    "legendary": {
+      "next_rank": null,
+      "tier_up_percent": "0",
+      "miracle_time_tier_up_percent": "0",
+      "pity_failures": null,
+      "reroll_meso_cost": 88000000,
+      "lines": {
+        "1": {
+          "rank_probabilities_percent": {
+            "legendary": "100"
+          },
+          "option_probabilities_percent": {
+            "legendary:STR": "5.1282",
+            "legendary:DEX": "5.1282",
+            "legendary:INT": "5.1282",
+            "legendary:LUK": "5.1282",
+            "legendary:ATT": "2.5641",
+            "legendary:MAGIC_ATT": "2.5641",
+            "legendary:STR_PCT": "7.6923",
+            "legendary:DEX_PCT": "7.6923",
+            "legendary:INT_PCT": "7.6923",
+            "legendary:LUK_PCT": "7.6923",
+            "legendary:MAX_HP_PCT": "7.6923",
+            "legendary:MAX_MP_PCT": "7.6923",
+            "legendary:ATT_PCT": "5.1282",
+            "legendary:MAGIC_ATT_PCT": "5.1282",
+            "legendary:CRIT_RATE_PCT": "5.1282",
+            "legendary:DAMAGE_PCT": "2.5641",
+            "legendary:ALL_STATS_PCT": "5.1282",
+            "legendary:IED_PCT": "2.5641",
+            "legendary:BOSS_DAMAGE_PCT": "2.5641"
+          }
+        },
+        "2": {
+          "rank_probabilities_percent": {
+            "legendary": "0.4975",
+            "unique": "99.5025"
+          },
+          "option_probabilities_percent": {
+            "unique:STR": "4.6280",
+            "unique:DEX": "4.6280",
+            "unique:INT": "4.6280",
+            "unique:LUK": "4.6280",
+            "unique:STR_PCT": "6.9420",
+            "unique:DEX_PCT": "6.9420",
+            "unique:INT_PCT": "6.9420",
+            "unique:LUK_PCT": "6.9420",
+            "unique:MAX_HP_PCT": "6.9420",
+            "unique:MAX_MP_PCT": "6.9420",
+            "unique:ATT_PCT": "4.6280",
+            "unique:MAGIC_ATT_PCT": "4.6280",
+            "unique:CRIT_RATE_PCT": "4.6280",
+            "unique:DAMAGE_PCT": "2.3140",
+            "unique:ALL_STATS_PCT": "4.6280",
+            "unique:HP_RECOVERY_ON_ATTACK": "6.9420",
+            "unique:MP_RECOVERY_ON_ATTACK": "6.9420",
+            "unique:IED_PCT": "2.3140",
+            "unique:BOSS_DAMAGE_PCT": "2.3140",
+            "legendary:STR": "0.02551",
+            "legendary:DEX": "0.02551",
+            "legendary:INT": "0.02551",
+            "legendary:LUK": "0.02551",
+            "legendary:ATT": "0.01276",
+            "legendary:MAGIC_ATT": "0.01276",
+            "legendary:STR_PCT": "0.03827",
+            "legendary:DEX_PCT": "0.03827",
+            "legendary:INT_PCT": "0.03827",
+            "legendary:LUK_PCT": "0.03827",
+            "legendary:MAX_HP_PCT": "0.03827",
+            "legendary:MAX_MP_PCT": "0.03827",
+            "legendary:ATT_PCT": "0.02551",
+            "legendary:MAGIC_ATT_PCT": "0.02551",
+            "legendary:CRIT_RATE_PCT": "0.02551",
+            "legendary:DAMAGE_PCT": "0.01276",
+            "legendary:ALL_STATS_PCT": "0.02551",
+            "legendary:IED_PCT": "0.01276",
+            "legendary:BOSS_DAMAGE_PCT": "0.01276"
+          }
+        },
+        "3": {
+          "rank_probabilities_percent": {
+            "legendary": "0.4975",
+            "unique": "99.5025"
+          },
+          "option_probabilities_percent": {
+            "unique:STR": "4.6280",
+            "unique:DEX": "4.6280",
+            "unique:INT": "4.6280",
+            "unique:LUK": "4.6280",
+            "unique:STR_PCT": "6.9420",
+            "unique:DEX_PCT": "6.9420",
+            "unique:INT_PCT": "6.9420",
+            "unique:LUK_PCT": "6.9420",
+            "unique:MAX_HP_PCT": "6.9420",
+            "unique:MAX_MP_PCT": "6.9420",
+            "unique:ATT_PCT": "4.6280",
+            "unique:MAGIC_ATT_PCT": "4.6280",
+            "unique:CRIT_RATE_PCT": "4.6280",
+            "unique:DAMAGE_PCT": "2.3140",
+            "unique:ALL_STATS_PCT": "4.6280",
+            "unique:HP_RECOVERY_ON_ATTACK": "6.9420",
+            "unique:MP_RECOVERY_ON_ATTACK": "6.9420",
+            "unique:IED_PCT": "2.3140",
+            "unique:BOSS_DAMAGE_PCT": "2.3140",
+            "legendary:STR": "0.02551",
+            "legendary:DEX": "0.02551",
+            "legendary:INT": "0.02551",
+            "legendary:LUK": "0.02551",
+            "legendary:ATT": "0.01276",
+            "legendary:MAGIC_ATT": "0.01276",
+            "legendary:STR_PCT": "0.03827",
+            "legendary:DEX_PCT": "0.03827",
+            "legendary:INT_PCT": "0.03827",
+            "legendary:LUK_PCT": "0.03827",
+            "legendary:MAX_HP_PCT": "0.03827",
+            "legendary:MAX_MP_PCT": "0.03827",
+            "legendary:ATT_PCT": "0.02551",
+            "legendary:MAGIC_ATT_PCT": "0.02551",
+            "legendary:CRIT_RATE_PCT": "0.02551",
+            "legendary:DAMAGE_PCT": "0.01276",
+            "legendary:ALL_STATS_PCT": "0.02551",
+            "legendary:IED_PCT": "0.01276",
+            "legendary:BOSS_DAMAGE_PCT": "0.01276"
+          }
+        }
+      }
+    }
+  },
+  "options": {
+    "rare:STR": {
+      "source_rank": "rare",
+      "effect": "STR",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "STR +2"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "STR +4"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "STR +6"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "STR +8"
+        }
+      }
+    },
+    "rare:DEX": {
+      "source_rank": "rare",
+      "effect": "DEX",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "DEX +2"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "DEX +4"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "DEX +6"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "DEX +8"
+        }
+      }
+    },
+    "rare:INT": {
+      "source_rank": "rare",
+      "effect": "INT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "INT +2"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "INT +4"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "INT +6"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "INT +8"
+        }
+      }
+    },
+    "rare:LUK": {
+      "source_rank": "rare",
+      "effect": "LUK",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "LUK +2"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "LUK +4"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "LUK +6"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "LUK +8"
+        }
+      }
+    },
+    "rare:MAX_HP": {
+      "source_rank": "rare",
+      "effect": "MAX_HP",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "20",
+          "label_ko": "최대 HP +20"
+        },
+        "2": {
+          "amount": "40",
+          "label_ko": "최대 HP +40"
+        },
+        "3": {
+          "amount": "60",
+          "label_ko": "최대 HP +60"
+        },
+        "4": {
+          "amount": "80",
+          "label_ko": "최대 HP +80"
+        }
+      }
+    },
+    "rare:MAX_MP": {
+      "source_rank": "rare",
+      "effect": "MAX_MP",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "20",
+          "label_ko": "최대 MP +20"
+        },
+        "2": {
+          "amount": "40",
+          "label_ko": "최대 MP +40"
+        },
+        "3": {
+          "amount": "60",
+          "label_ko": "최대 MP +60"
+        },
+        "4": {
+          "amount": "80",
+          "label_ko": "최대 MP +80"
+        }
+      }
+    },
+    "rare:SPEED": {
+      "source_rank": "rare",
+      "effect": "SPEED",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "이동속도 +1"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "이동속도 +2"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "이동속도 +3"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "이동속도 +4"
+        }
+      }
+    },
+    "rare:JUMP": {
+      "source_rank": "rare",
+      "effect": "JUMP",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "점프력 +1"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "점프력 +2"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "점프력 +3"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "점프력 +4"
+        }
+      }
+    },
+    "rare:ATT": {
+      "source_rank": "rare",
+      "effect": "ATT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "공격력 +2"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "공격력 +4"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "공격력 +6"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "공격력 +8"
+        }
+      }
+    },
+    "rare:MAGIC_ATT": {
+      "source_rank": "rare",
+      "effect": "MAGIC_ATT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "마력 +2"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "마력 +4"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "마력 +6"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "마력 +8"
+        }
+      }
+    },
+    "rare:DEF": {
+      "source_rank": "rare",
+      "effect": "DEF",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "20",
+          "label_ko": "방어력 +20"
+        },
+        "2": {
+          "amount": "40",
+          "label_ko": "방어력 +40"
+        },
+        "3": {
+          "amount": "60",
+          "label_ko": "방어력 +60"
+        },
+        "4": {
+          "amount": "80",
+          "label_ko": "방어력 +80"
+        }
+      }
+    },
+    "rare:STR_PCT": {
+      "source_rank": "rare",
+      "effect": "STR_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "0.5",
+          "label_ko": "STR +0.5%"
+        },
+        "2": {
+          "amount": "1",
+          "label_ko": "STR +1%"
+        },
+        "3": {
+          "amount": "1.5",
+          "label_ko": "STR +1.5%"
+        },
+        "4": {
+          "amount": "2",
+          "label_ko": "STR +2%"
+        }
+      }
+    },
+    "rare:DEX_PCT": {
+      "source_rank": "rare",
+      "effect": "DEX_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "0.5",
+          "label_ko": "DEX +0.5%"
+        },
+        "2": {
+          "amount": "1",
+          "label_ko": "DEX +1%"
+        },
+        "3": {
+          "amount": "1.5",
+          "label_ko": "DEX +1.5%"
+        },
+        "4": {
+          "amount": "2",
+          "label_ko": "DEX +2%"
+        }
+      }
+    },
+    "rare:INT_PCT": {
+      "source_rank": "rare",
+      "effect": "INT_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "0.5",
+          "label_ko": "INT +0.5%"
+        },
+        "2": {
+          "amount": "1",
+          "label_ko": "INT +1%"
+        },
+        "3": {
+          "amount": "1.5",
+          "label_ko": "INT +1.5%"
+        },
+        "4": {
+          "amount": "2",
+          "label_ko": "INT +2%"
+        }
+      }
+    },
+    "rare:LUK_PCT": {
+      "source_rank": "rare",
+      "effect": "LUK_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "0.5",
+          "label_ko": "LUK +0.5%"
+        },
+        "2": {
+          "amount": "1",
+          "label_ko": "LUK +1%"
+        },
+        "3": {
+          "amount": "1.5",
+          "label_ko": "LUK +1.5%"
+        },
+        "4": {
+          "amount": "2",
+          "label_ko": "LUK +2%"
+        }
+      }
+    },
+    "rare:MAX_HP_PCT": {
+      "source_rank": "rare",
+      "effect": "MAX_HP_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "0.5",
+          "label_ko": "최대 HP +0.5%"
+        },
+        "2": {
+          "amount": "1",
+          "label_ko": "최대 HP +1%"
+        },
+        "3": {
+          "amount": "1.5",
+          "label_ko": "최대 HP +1.5%"
+        },
+        "4": {
+          "amount": "2",
+          "label_ko": "최대 HP +2%"
+        }
+      }
+    },
+    "rare:MAX_MP_PCT": {
+      "source_rank": "rare",
+      "effect": "MAX_MP_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "0.5",
+          "label_ko": "최대 MP +0.5%"
+        },
+        "2": {
+          "amount": "1",
+          "label_ko": "최대 MP +1%"
+        },
+        "3": {
+          "amount": "1.5",
+          "label_ko": "최대 MP +1.5%"
+        },
+        "4": {
+          "amount": "2",
+          "label_ko": "최대 MP +2%"
+        }
+      }
+    },
+    "rare:ATT_PCT": {
+      "source_rank": "rare",
+      "effect": "ATT_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "0.5",
+          "label_ko": "공격력 +0.5%"
+        },
+        "2": {
+          "amount": "1",
+          "label_ko": "공격력 +1%"
+        },
+        "3": {
+          "amount": "1.5",
+          "label_ko": "공격력 +1.5%"
+        },
+        "4": {
+          "amount": "2",
+          "label_ko": "공격력 +2%"
+        }
+      }
+    },
+    "rare:MAGIC_ATT_PCT": {
+      "source_rank": "rare",
+      "effect": "MAGIC_ATT_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "0.5",
+          "label_ko": "마력 +0.5%"
+        },
+        "2": {
+          "amount": "1",
+          "label_ko": "마력 +1%"
+        },
+        "3": {
+          "amount": "1.5",
+          "label_ko": "마력 +1.5%"
+        },
+        "4": {
+          "amount": "2",
+          "label_ko": "마력 +2%"
+        }
+      }
+    },
+    "rare:CRIT_RATE_PCT": {
+      "source_rank": "rare",
+      "effect": "CRIT_RATE_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "크리티컬 확률 +1%"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "크리티컬 확률 +2%"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "크리티컬 확률 +3%"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "크리티컬 확률 +4%"
+        }
+      }
+    },
+    "rare:DAMAGE_PCT": {
+      "source_rank": "rare",
+      "effect": "DAMAGE_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "0.5",
+          "label_ko": "데미지 +0.5%"
+        },
+        "2": {
+          "amount": "1",
+          "label_ko": "데미지 +1%"
+        },
+        "3": {
+          "amount": "1.5",
+          "label_ko": "데미지 +1.5%"
+        },
+        "4": {
+          "amount": "2",
+          "label_ko": "데미지 +2%"
+        }
+      }
+    },
+    "rare:ALL_STATS": {
+      "source_rank": "rare",
+      "effect": "ALL_STATS",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "올스탯 +1"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "올스탯 +2"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "올스탯 +3"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "올스탯 +4"
+        }
+      }
+    },
+    "normal:STR": {
+      "source_rank": "normal",
+      "effect": "STR",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "STR +1"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "STR +2"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "STR +3"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "STR +4"
+        }
+      }
+    },
+    "normal:DEX": {
+      "source_rank": "normal",
+      "effect": "DEX",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "DEX +1"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "DEX +2"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "DEX +3"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "DEX +4"
+        }
+      }
+    },
+    "normal:INT": {
+      "source_rank": "normal",
+      "effect": "INT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "INT +1"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "INT +2"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "INT +3"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "INT +4"
+        }
+      }
+    },
+    "normal:LUK": {
+      "source_rank": "normal",
+      "effect": "LUK",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "LUK +1"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "LUK +2"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "LUK +3"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "LUK +4"
+        }
+      }
+    },
+    "normal:MAX_HP": {
+      "source_rank": "normal",
+      "effect": "MAX_HP",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "10",
+          "label_ko": "최대 HP +10"
+        },
+        "2": {
+          "amount": "20",
+          "label_ko": "최대 HP +20"
+        },
+        "3": {
+          "amount": "30",
+          "label_ko": "최대 HP +30"
+        },
+        "4": {
+          "amount": "40",
+          "label_ko": "최대 HP +40"
+        }
+      }
+    },
+    "normal:MAX_MP": {
+      "source_rank": "normal",
+      "effect": "MAX_MP",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "10",
+          "label_ko": "최대 MP +10"
+        },
+        "2": {
+          "amount": "20",
+          "label_ko": "최대 MP +20"
+        },
+        "3": {
+          "amount": "30",
+          "label_ko": "최대 MP +30"
+        },
+        "4": {
+          "amount": "40",
+          "label_ko": "최대 MP +40"
+        }
+      }
+    },
+    "normal:SPEED": {
+      "source_rank": "normal",
+      "effect": "SPEED",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "이동속도 +1"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "이동속도 +2"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "이동속도 +3"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "이동속도 +4"
+        }
+      }
+    },
+    "normal:JUMP": {
+      "source_rank": "normal",
+      "effect": "JUMP",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "점프력 +1"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "점프력 +2"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "점프력 +3"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "점프력 +4"
+        }
+      }
+    },
+    "normal:ATT": {
+      "source_rank": "normal",
+      "effect": "ATT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "공격력 +1"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "공격력 +2"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "공격력 +3"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "공격력 +4"
+        }
+      }
+    },
+    "normal:MAGIC_ATT": {
+      "source_rank": "normal",
+      "effect": "MAGIC_ATT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "마력 +1"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "마력 +2"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "마력 +3"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "마력 +4"
+        }
+      }
+    },
+    "normal:DEF": {
+      "source_rank": "normal",
+      "effect": "DEF",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "10",
+          "label_ko": "방어력 +10"
+        },
+        "2": {
+          "amount": "20",
+          "label_ko": "방어력 +20"
+        },
+        "3": {
+          "amount": "30",
+          "label_ko": "방어력 +30"
+        },
+        "4": {
+          "amount": "40",
+          "label_ko": "방어력 +40"
+        }
+      }
+    },
+    "epic:STR_PCT": {
+      "source_rank": "epic",
+      "effect": "STR_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "STR +1%"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "STR +2%"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "STR +3%"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "STR +4%"
+        }
+      }
+    },
+    "epic:DEX_PCT": {
+      "source_rank": "epic",
+      "effect": "DEX_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "DEX +1%"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "DEX +2%"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "DEX +3%"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "DEX +4%"
+        }
+      }
+    },
+    "epic:INT_PCT": {
+      "source_rank": "epic",
+      "effect": "INT_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "INT +1%"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "INT +2%"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "INT +3%"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "INT +4%"
+        }
+      }
+    },
+    "epic:LUK_PCT": {
+      "source_rank": "epic",
+      "effect": "LUK_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "LUK +1%"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "LUK +2%"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "LUK +3%"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "LUK +4%"
+        }
+      }
+    },
+    "epic:MAX_HP_PCT": {
+      "source_rank": "epic",
+      "effect": "MAX_HP_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "최대 HP +1%"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "최대 HP +2%"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "최대 HP +3%"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "최대 HP +4%"
+        }
+      }
+    },
+    "epic:MAX_MP_PCT": {
+      "source_rank": "epic",
+      "effect": "MAX_MP_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "최대 MP +1%"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "최대 MP +2%"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "최대 MP +3%"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "최대 MP +4%"
+        }
+      }
+    },
+    "epic:ATT_PCT": {
+      "source_rank": "epic",
+      "effect": "ATT_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "공격력 +1%"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "공격력 +2%"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "공격력 +3%"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "공격력 +4%"
+        }
+      }
+    },
+    "epic:MAGIC_ATT_PCT": {
+      "source_rank": "epic",
+      "effect": "MAGIC_ATT_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "마력 +1%"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "마력 +2%"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "마력 +3%"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "마력 +4%"
+        }
+      }
+    },
+    "epic:CRIT_RATE_PCT": {
+      "source_rank": "epic",
+      "effect": "CRIT_RATE_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "크리티컬 확률 +2%"
+        },
+        "2": {
+          "amount": "3",
+          "label_ko": "크리티컬 확률 +3%"
+        },
+        "3": {
+          "amount": "4",
+          "label_ko": "크리티컬 확률 +4%"
+        },
+        "4": {
+          "amount": "5",
+          "label_ko": "크리티컬 확률 +5%"
+        }
+      }
+    },
+    "epic:DAMAGE_PCT": {
+      "source_rank": "epic",
+      "effect": "DAMAGE_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "데미지 +1%"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "데미지 +2%"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "데미지 +3%"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "데미지 +4%"
+        }
+      }
+    },
+    "epic:ALL_STATS_PCT": {
+      "source_rank": "epic",
+      "effect": "ALL_STATS_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "0.5",
+          "label_ko": "올스탯 +0.5%"
+        },
+        "2": {
+          "amount": "1",
+          "label_ko": "올스탯 +1%"
+        },
+        "3": {
+          "amount": "2",
+          "label_ko": "올스탯 +2%"
+        },
+        "4": {
+          "amount": "3",
+          "label_ko": "올스탯 +3%"
+        }
+      }
+    },
+    "epic:HP_RECOVERY_ON_ATTACK": {
+      "source_rank": "epic",
+      "effect": "HP_RECOVERY_ON_ATTACK",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "53",
+          "trigger_chance_percent": "3",
+          "label_ko": "공격 시 3% 확률로 53의 HP 회복"
+        },
+        "2": {
+          "amount": "53",
+          "trigger_chance_percent": "3",
+          "label_ko": "공격 시 3% 확률로 53의 HP 회복"
+        },
+        "3": {
+          "amount": "53",
+          "trigger_chance_percent": "3",
+          "label_ko": "공격 시 3% 확률로 53의 HP 회복"
+        },
+        "4": {
+          "amount": "53",
+          "trigger_chance_percent": "3",
+          "label_ko": "공격 시 3% 확률로 53의 HP 회복"
+        }
+      }
+    },
+    "epic:MP_RECOVERY_ON_ATTACK": {
+      "source_rank": "epic",
+      "effect": "MP_RECOVERY_ON_ATTACK",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "53",
+          "trigger_chance_percent": "3",
+          "label_ko": "공격 시 3% 확률로 53의 MP 회복"
+        },
+        "2": {
+          "amount": "53",
+          "trigger_chance_percent": "3",
+          "label_ko": "공격 시 3% 확률로 53의 MP 회복"
+        },
+        "3": {
+          "amount": "53",
+          "trigger_chance_percent": "3",
+          "label_ko": "공격 시 3% 확률로 53의 MP 회복"
+        },
+        "4": {
+          "amount": "53",
+          "trigger_chance_percent": "3",
+          "label_ko": "공격 시 3% 확률로 53의 MP 회복"
+        }
+      }
+    },
+    "epic:IED_PCT": {
+      "source_rank": "epic",
+      "effect": "IED_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "몬스터 방어율 무시 +1%"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "몬스터 방어율 무시 +2%"
+        },
+        "3": {
+          "amount": "3",
+          "label_ko": "몬스터 방어율 무시 +3%"
+        },
+        "4": {
+          "amount": "4",
+          "label_ko": "몬스터 방어율 무시 +4%"
+        }
+      }
+    },
+    "unique:STR": {
+      "source_rank": "unique",
+      "effect": "STR",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "8",
+          "label_ko": "STR +8"
+        },
+        "2": {
+          "amount": "16",
+          "label_ko": "STR +16"
+        },
+        "3": {
+          "amount": "24",
+          "label_ko": "STR +24"
+        },
+        "4": {
+          "amount": "32",
+          "label_ko": "STR +32"
+        }
+      }
+    },
+    "unique:DEX": {
+      "source_rank": "unique",
+      "effect": "DEX",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "8",
+          "label_ko": "DEX +8"
+        },
+        "2": {
+          "amount": "16",
+          "label_ko": "DEX +16"
+        },
+        "3": {
+          "amount": "24",
+          "label_ko": "DEX +24"
+        },
+        "4": {
+          "amount": "32",
+          "label_ko": "DEX +32"
+        }
+      }
+    },
+    "unique:INT": {
+      "source_rank": "unique",
+      "effect": "INT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "8",
+          "label_ko": "INT +8"
+        },
+        "2": {
+          "amount": "16",
+          "label_ko": "INT +16"
+        },
+        "3": {
+          "amount": "24",
+          "label_ko": "INT +24"
+        },
+        "4": {
+          "amount": "32",
+          "label_ko": "INT +32"
+        }
+      }
+    },
+    "unique:LUK": {
+      "source_rank": "unique",
+      "effect": "LUK",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "8",
+          "label_ko": "LUK +8"
+        },
+        "2": {
+          "amount": "16",
+          "label_ko": "LUK +16"
+        },
+        "3": {
+          "amount": "24",
+          "label_ko": "LUK +24"
+        },
+        "4": {
+          "amount": "32",
+          "label_ko": "LUK +32"
+        }
+      }
+    },
+    "unique:STR_PCT": {
+      "source_rank": "unique",
+      "effect": "STR_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1.5",
+          "label_ko": "STR +1.5%"
+        },
+        "2": {
+          "amount": "3",
+          "label_ko": "STR +3%"
+        },
+        "3": {
+          "amount": "4.5",
+          "label_ko": "STR +4.5%"
+        },
+        "4": {
+          "amount": "6",
+          "label_ko": "STR +6%"
+        }
+      }
+    },
+    "unique:DEX_PCT": {
+      "source_rank": "unique",
+      "effect": "DEX_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1.5",
+          "label_ko": "DEX +1.5%"
+        },
+        "2": {
+          "amount": "3",
+          "label_ko": "DEX +3%"
+        },
+        "3": {
+          "amount": "4.5",
+          "label_ko": "DEX +4.5%"
+        },
+        "4": {
+          "amount": "6",
+          "label_ko": "DEX +6%"
+        }
+      }
+    },
+    "unique:INT_PCT": {
+      "source_rank": "unique",
+      "effect": "INT_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1.5",
+          "label_ko": "INT +1.5%"
+        },
+        "2": {
+          "amount": "3",
+          "label_ko": "INT +3%"
+        },
+        "3": {
+          "amount": "4.5",
+          "label_ko": "INT +4.5%"
+        },
+        "4": {
+          "amount": "6",
+          "label_ko": "INT +6%"
+        }
+      }
+    },
+    "unique:LUK_PCT": {
+      "source_rank": "unique",
+      "effect": "LUK_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1.5",
+          "label_ko": "LUK +1.5%"
+        },
+        "2": {
+          "amount": "3",
+          "label_ko": "LUK +3%"
+        },
+        "3": {
+          "amount": "4.5",
+          "label_ko": "LUK +4.5%"
+        },
+        "4": {
+          "amount": "6",
+          "label_ko": "LUK +6%"
+        }
+      }
+    },
+    "unique:MAX_HP_PCT": {
+      "source_rank": "unique",
+      "effect": "MAX_HP_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1.5",
+          "label_ko": "최대 HP +1.5%"
+        },
+        "2": {
+          "amount": "3",
+          "label_ko": "최대 HP +3%"
+        },
+        "3": {
+          "amount": "4.5",
+          "label_ko": "최대 HP +4.5%"
+        },
+        "4": {
+          "amount": "6",
+          "label_ko": "최대 HP +6%"
+        }
+      }
+    },
+    "unique:MAX_MP_PCT": {
+      "source_rank": "unique",
+      "effect": "MAX_MP_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1.5",
+          "label_ko": "최대 MP +1.5%"
+        },
+        "2": {
+          "amount": "3",
+          "label_ko": "최대 MP +3%"
+        },
+        "3": {
+          "amount": "4.5",
+          "label_ko": "최대 MP +4.5%"
+        },
+        "4": {
+          "amount": "6",
+          "label_ko": "최대 MP +6%"
+        }
+      }
+    },
+    "unique:ATT_PCT": {
+      "source_rank": "unique",
+      "effect": "ATT_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1.5",
+          "label_ko": "공격력 +1.5%"
+        },
+        "2": {
+          "amount": "3",
+          "label_ko": "공격력 +3%"
+        },
+        "3": {
+          "amount": "4.5",
+          "label_ko": "공격력 +4.5%"
+        },
+        "4": {
+          "amount": "6",
+          "label_ko": "공격력 +6%"
+        }
+      }
+    },
+    "unique:MAGIC_ATT_PCT": {
+      "source_rank": "unique",
+      "effect": "MAGIC_ATT_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1.5",
+          "label_ko": "마력 +1.5%"
+        },
+        "2": {
+          "amount": "3",
+          "label_ko": "마력 +3%"
+        },
+        "3": {
+          "amount": "4.5",
+          "label_ko": "마력 +4.5%"
+        },
+        "4": {
+          "amount": "6",
+          "label_ko": "마력 +6%"
+        }
+      }
+    },
+    "unique:CRIT_RATE_PCT": {
+      "source_rank": "unique",
+      "effect": "CRIT_RATE_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "3",
+          "label_ko": "크리티컬 확률 +3%"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "크리티컬 확률 +4%"
+        },
+        "3": {
+          "amount": "5",
+          "label_ko": "크리티컬 확률 +5%"
+        },
+        "4": {
+          "amount": "6",
+          "label_ko": "크리티컬 확률 +6%"
+        }
+      }
+    },
+    "unique:DAMAGE_PCT": {
+      "source_rank": "unique",
+      "effect": "DAMAGE_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1.5",
+          "label_ko": "데미지 +1.5%"
+        },
+        "2": {
+          "amount": "3",
+          "label_ko": "데미지 +3%"
+        },
+        "3": {
+          "amount": "4.5",
+          "label_ko": "데미지 +4.5%"
+        },
+        "4": {
+          "amount": "6",
+          "label_ko": "데미지 +6%"
+        }
+      }
+    },
+    "unique:ALL_STATS_PCT": {
+      "source_rank": "unique",
+      "effect": "ALL_STATS_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1",
+          "label_ko": "올스탯 +1%"
+        },
+        "2": {
+          "amount": "2",
+          "label_ko": "올스탯 +2%"
+        },
+        "3": {
+          "amount": "3.5",
+          "label_ko": "올스탯 +3.5%"
+        },
+        "4": {
+          "amount": "5",
+          "label_ko": "올스탯 +5%"
+        }
+      }
+    },
+    "unique:HP_RECOVERY_ON_ATTACK": {
+      "source_rank": "unique",
+      "effect": "HP_RECOVERY_ON_ATTACK",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "95",
+          "trigger_chance_percent": "15",
+          "label_ko": "공격 시 15% 확률로 95의 HP 회복"
+        },
+        "2": {
+          "amount": "95",
+          "trigger_chance_percent": "15",
+          "label_ko": "공격 시 15% 확률로 95의 HP 회복"
+        },
+        "3": {
+          "amount": "95",
+          "trigger_chance_percent": "15",
+          "label_ko": "공격 시 15% 확률로 95의 HP 회복"
+        },
+        "4": {
+          "amount": "95",
+          "trigger_chance_percent": "15",
+          "label_ko": "공격 시 15% 확률로 95의 HP 회복"
+        }
+      }
+    },
+    "unique:MP_RECOVERY_ON_ATTACK": {
+      "source_rank": "unique",
+      "effect": "MP_RECOVERY_ON_ATTACK",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "95",
+          "trigger_chance_percent": "15",
+          "label_ko": "공격 시 15% 확률로 95의 MP 회복"
+        },
+        "2": {
+          "amount": "95",
+          "trigger_chance_percent": "15",
+          "label_ko": "공격 시 15% 확률로 95의 MP 회복"
+        },
+        "3": {
+          "amount": "95",
+          "trigger_chance_percent": "15",
+          "label_ko": "공격 시 15% 확률로 95의 MP 회복"
+        },
+        "4": {
+          "amount": "95",
+          "trigger_chance_percent": "15",
+          "label_ko": "공격 시 15% 확률로 95의 MP 회복"
+        }
+      }
+    },
+    "unique:IED_PCT": {
+      "source_rank": "unique",
+      "effect": "IED_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "몬스터 방어율 무시 +2%"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "몬스터 방어율 무시 +4%"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "몬스터 방어율 무시 +6%"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "몬스터 방어율 무시 +8%"
+        }
+      }
+    },
+    "unique:BOSS_DAMAGE_PCT": {
+      "source_rank": "unique",
+      "effect": "BOSS_DAMAGE_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "보스 몬스터 데미지 +2%"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "보스 몬스터 데미지 +4%"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "보스 몬스터 데미지 +6%"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "보스 몬스터 데미지 +8%"
+        }
+      }
+    },
+    "legendary:STR": {
+      "source_rank": "legendary",
+      "effect": "STR",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "12",
+          "label_ko": "STR +12"
+        },
+        "2": {
+          "amount": "24",
+          "label_ko": "STR +24"
+        },
+        "3": {
+          "amount": "36",
+          "label_ko": "STR +36"
+        },
+        "4": {
+          "amount": "48",
+          "label_ko": "STR +48"
+        }
+      }
+    },
+    "legendary:DEX": {
+      "source_rank": "legendary",
+      "effect": "DEX",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "12",
+          "label_ko": "DEX +12"
+        },
+        "2": {
+          "amount": "24",
+          "label_ko": "DEX +24"
+        },
+        "3": {
+          "amount": "36",
+          "label_ko": "DEX +36"
+        },
+        "4": {
+          "amount": "48",
+          "label_ko": "DEX +48"
+        }
+      }
+    },
+    "legendary:INT": {
+      "source_rank": "legendary",
+      "effect": "INT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "12",
+          "label_ko": "INT +12"
+        },
+        "2": {
+          "amount": "24",
+          "label_ko": "INT +24"
+        },
+        "3": {
+          "amount": "36",
+          "label_ko": "INT +36"
+        },
+        "4": {
+          "amount": "48",
+          "label_ko": "INT +48"
+        }
+      }
+    },
+    "legendary:LUK": {
+      "source_rank": "legendary",
+      "effect": "LUK",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "12",
+          "label_ko": "LUK +12"
+        },
+        "2": {
+          "amount": "24",
+          "label_ko": "LUK +24"
+        },
+        "3": {
+          "amount": "36",
+          "label_ko": "LUK +36"
+        },
+        "4": {
+          "amount": "48",
+          "label_ko": "LUK +48"
+        }
+      }
+    },
+    "legendary:ATT": {
+      "source_rank": "legendary",
+      "effect": "ATT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "6",
+          "label_ko": "공격력 +6"
+        },
+        "2": {
+          "amount": "12",
+          "label_ko": "공격력 +12"
+        },
+        "3": {
+          "amount": "18",
+          "label_ko": "공격력 +18"
+        },
+        "4": {
+          "amount": "24",
+          "label_ko": "공격력 +24"
+        }
+      }
+    },
+    "legendary:MAGIC_ATT": {
+      "source_rank": "legendary",
+      "effect": "MAGIC_ATT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "6",
+          "label_ko": "마력 +6"
+        },
+        "2": {
+          "amount": "12",
+          "label_ko": "마력 +12"
+        },
+        "3": {
+          "amount": "18",
+          "label_ko": "마력 +18"
+        },
+        "4": {
+          "amount": "24",
+          "label_ko": "마력 +24"
+        }
+      }
+    },
+    "legendary:STR_PCT": {
+      "source_rank": "legendary",
+      "effect": "STR_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "STR +2%"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "STR +4%"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "STR +6%"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "STR +8%"
+        }
+      }
+    },
+    "legendary:DEX_PCT": {
+      "source_rank": "legendary",
+      "effect": "DEX_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "DEX +2%"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "DEX +4%"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "DEX +6%"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "DEX +8%"
+        }
+      }
+    },
+    "legendary:INT_PCT": {
+      "source_rank": "legendary",
+      "effect": "INT_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "INT +2%"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "INT +4%"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "INT +6%"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "INT +8%"
+        }
+      }
+    },
+    "legendary:LUK_PCT": {
+      "source_rank": "legendary",
+      "effect": "LUK_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "LUK +2%"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "LUK +4%"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "LUK +6%"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "LUK +8%"
+        }
+      }
+    },
+    "legendary:MAX_HP_PCT": {
+      "source_rank": "legendary",
+      "effect": "MAX_HP_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "최대 HP +2%"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "최대 HP +4%"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "최대 HP +6%"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "최대 HP +8%"
+        }
+      }
+    },
+    "legendary:MAX_MP_PCT": {
+      "source_rank": "legendary",
+      "effect": "MAX_MP_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "최대 MP +2%"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "최대 MP +4%"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "최대 MP +6%"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "최대 MP +8%"
+        }
+      }
+    },
+    "legendary:ATT_PCT": {
+      "source_rank": "legendary",
+      "effect": "ATT_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "공격력 +2%"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "공격력 +4%"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "공격력 +6%"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "공격력 +8%"
+        }
+      }
+    },
+    "legendary:MAGIC_ATT_PCT": {
+      "source_rank": "legendary",
+      "effect": "MAGIC_ATT_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "마력 +2%"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "마력 +4%"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "마력 +6%"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "마력 +8%"
+        }
+      }
+    },
+    "legendary:CRIT_RATE_PCT": {
+      "source_rank": "legendary",
+      "effect": "CRIT_RATE_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "4",
+          "label_ko": "크리티컬 확률 +4%"
+        },
+        "2": {
+          "amount": "5",
+          "label_ko": "크리티컬 확률 +5%"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "크리티컬 확률 +6%"
+        },
+        "4": {
+          "amount": "7",
+          "label_ko": "크리티컬 확률 +7%"
+        }
+      }
+    },
+    "legendary:DAMAGE_PCT": {
+      "source_rank": "legendary",
+      "effect": "DAMAGE_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "2",
+          "label_ko": "데미지 +2%"
+        },
+        "2": {
+          "amount": "4",
+          "label_ko": "데미지 +4%"
+        },
+        "3": {
+          "amount": "6",
+          "label_ko": "데미지 +6%"
+        },
+        "4": {
+          "amount": "8",
+          "label_ko": "데미지 +8%"
+        }
+      }
+    },
+    "legendary:ALL_STATS_PCT": {
+      "source_rank": "legendary",
+      "effect": "ALL_STATS_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "1.5",
+          "label_ko": "올스탯 +1.5%"
+        },
+        "2": {
+          "amount": "3",
+          "label_ko": "올스탯 +3%"
+        },
+        "3": {
+          "amount": "5",
+          "label_ko": "올스탯 +5%"
+        },
+        "4": {
+          "amount": "7",
+          "label_ko": "올스탯 +7%"
+        }
+      }
+    },
+    "legendary:IED_PCT": {
+      "source_rank": "legendary",
+      "effect": "IED_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "3",
+          "label_ko": "몬스터 방어율 무시 +3%"
+        },
+        "2": {
+          "amount": "6",
+          "label_ko": "몬스터 방어율 무시 +6%"
+        },
+        "3": {
+          "amount": "9",
+          "label_ko": "몬스터 방어율 무시 +9%"
+        },
+        "4": {
+          "amount": "12",
+          "label_ko": "몬스터 방어율 무시 +12%"
+        }
+      }
+    },
+    "legendary:BOSS_DAMAGE_PCT": {
+      "source_rank": "legendary",
+      "effect": "BOSS_DAMAGE_PCT",
+      "values": {
+        "0": null,
+        "1": {
+          "amount": "3",
+          "label_ko": "보스 몬스터 데미지 +3%"
+        },
+        "2": {
+          "amount": "6",
+          "label_ko": "보스 몬스터 데미지 +6%"
+        },
+        "3": {
+          "amount": "9",
+          "label_ko": "보스 몬스터 데미지 +9%"
+        },
+        "4": {
+          "amount": "12",
+          "label_ko": "보스 몬스터 데미지 +12%"
+        }
+      }
+    }
+  },
+  "options_retrieved_at": "2026-12-22T05:39:49.036205+00:00"
+}

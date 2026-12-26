@@ -2,7 +2,7 @@ import { LoadingButtonContent, LoadingPlaceholder } from '../ui/loading'
 import { SecondaryButton } from '../ui/controls'
 
 import { SLOT_LABELS } from '../data/flameEquipment'
-import { UPGRADE_CATEGORIES, MVP_RANKS, FLAME_WEIGHT_LABELS, POTENTIAL_WEIGHT_LABELS } from '../data/equipmentUpgrade'
+import { UPGRADE_CATEGORIES, MVP_RANKS, FLAME_WEIGHT_LABELS, POTENTIAL_WEIGHT_LABELS, SOUL_WEIGHT_LABELS } from '../data/equipmentUpgrade'
 import { cubeCostLabel } from '../data/cubeCosts'
 import FlameUpgradeOrder from './FlameUpgradeOrder'
 import OverallUpgradeOrder from './OverallUpgradeOrder'
@@ -59,13 +59,19 @@ export default function UpgradePlanView({ equipment, equipmentClass, classStats,
                       ? [...settings.categories, key] : settings.categories.filter(value => value !== key) })} />
                   <span className={`upgrade-category-icon upgrade-category-icon-${key}`} aria-hidden="true">
                     {key === 'potential' ? <img src="/images/workshop/bright-cube.png" width="32" height="32" alt="" />
-                      : key === 'starforce' ? '★' : '🔥'}
+                      : key === 'starforce' ? '★' : key === 'soul' ? '✦' : '🔥'}
                   </span>
                   <span className="upgrade-category-name">{label}</span>
                   <span className="upgrade-category-check" aria-hidden="true">✓</span>
                 </label>)}
               </div>
             </fieldset>
+            <label className="upgrade-setting-toggle upgrade-soul-amplification">
+              <input type="checkbox" checked={settings.soul_amplification_enabled === true}
+                disabled={!settings.categories.includes('soul')}
+                onChange={event => onSettingsChange({ ...settings, soul_amplification_enabled: event.target.checked })} />
+              <span>Include Soul amplification <small>Enable when you have Soul Ethers available.</small></span>
+            </label>
           </ContentCard>
           <ContentCard className="upgrade-settings-card upgrade-event-card">
             <div className="upgrade-section-heading"><span className="upgrade-section-icon" aria-hidden="true">◷</span><div><h3>Event and cube settings</h3><p>Set event bonuses and cube assumptions for the calculation.</p></div></div>
@@ -102,10 +108,11 @@ export default function UpgradePlanView({ equipment, equipmentClass, classStats,
             <span className="upgrade-section-icon" aria-hidden="true">⚖</span>
             <div>
               <h3 id="upgrade-score-weights-heading" className="upgrade-advanced-title">Advanced Score Weights</h3>
-              <p className="upgrade-advanced-help">These weights define how upgrade value is scored for your class.</p>
+              <p className="upgrade-advanced-help">These weights define how upgrade value is scored for your class. Soul bonuses reuse the same stat weights. Damage uses the boss damage weight. Optional IED defaults to zero when loading settings.</p>
             </div>
           </div>
           <div className="upgrade-weight-grid">
+            {Object.values(equipment).some(item => item?.soul) && Object.entries(SOUL_WEIGHT_LABELS).map(([key, label]) => <label key={key}>{label}<input type="number" min="0" max="100000" step="any" required value={settings.soul_weights?.[key] ?? 0} onChange={event => onSettingsChange({ ...settings, soul_weights: { ...settings.soul_weights, [key]: event.target.value } })} /></label>)}
             {Object.entries(POTENTIAL_WEIGHT_LABELS).map(([key, label]) => (
               <label key={key}>{label}
                 <input type="number" min="0" step="any" required value={settings[key]}
@@ -169,6 +176,7 @@ export default function UpgradePlanView({ equipment, equipmentClass, classStats,
         <p className="hint text-[12px] text-subtle mb-4.5">Scores are weighted stat points. Gain is measured for each star range or first better roll. Efficiency is expected weighted score gain per 100M mesos.</p>
         {category === 'flames' && <p className="hint text-[12px] text-subtle mb-4.5">Flame recommendations are ordered by the existing improvement-probability display criterion. Black flame costs use the configured price; unavailable flame costs are listed separately.</p>}
         {category === 'potential' && <p className="hint text-[12px] text-subtle mb-4.5">Potential recommendations use the selected cube type and sale setting. Tier-ups are excluded; costs estimate rolling until the next qualifying improvement.</p>}
+        {category === 'soul' && <p className="mw-help">KMS Soul bundles are alternatives and include all prerequisites. Amplification retains recorded lines; tier-up and rolling replace them. Recalculate after actual rolls. Rolling holds rank fixed; automatic tier-ups during rolling are not modeled. Other equipment calculations retain their existing regional rules. Damage uses the boss damage weight. IED is optional and defaults to zero; critical rate and utility stats do not contribute to the score. HP-based classes use their existing main-stat weights.</p>}
         {category === 'starforce' && <p className="hint text-[12px] text-subtle mb-4.5">
           Showing the top {rows.length} of {groupedRows.length} upgrade ranges in the selected order.{' '}
           Consecutive steps for the same item are combined, with total costs and gains for the range.

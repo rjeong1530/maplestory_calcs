@@ -9,6 +9,7 @@ import json
 import math
 from pathlib import Path
 import re
+from backend.calc.probability import cubes_for_probability
 
 TABLE_LEVELS = (100, 140, 150, 160, 200, 250)
 SUPPORTED_LEVELS = tuple(range(100, 251))
@@ -328,15 +329,6 @@ def validate_probability_distributions(*, equipment_type='hat', level=150, cube_
         if any(p.probability < 0 for p in potentials) or not math.isclose(
                 math.fsum(p.probability for p in potentials), 1, abs_tol=1e-9):
             raise ValueError(f'Invalid distribution for line {line}')
-
-
-def cubes_for_probability(probability_per_cube, target_probability):
-    """Independent-roll estimate; identical-result rerolls are not modeled."""
-    if not 0 < probability_per_cube < 1:
-        raise ValueError('probability_per_cube must be between 0 and 1')
-    if not 0 < target_probability < 1:
-        raise ValueError('target_probability must be between 0 and 1')
-    return math.ceil(math.log1p(-target_probability) / math.log1p(-probability_per_cube))
 
 
 def print_result(label, probability):

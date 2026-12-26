@@ -274,7 +274,7 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
       window.__upgradePayload = JSON.parse(init.body);
       const ranks = {gain_per_meso_first:[], largest_gain_first:[], unavailable:[]};
       return Promise.resolve({ok:true, json:async()=>({
-        rankings:{starforce:ranks,flames:ranks,potential:ranks},
+        rankings:{starforce:ranks,flames:ranks,potential:ranks,soul:ranks},
         flame_rankings:{black:ranks,abyssal:ranks},
         cost_assumptions_mesos:{black_flame:3000000,abyssal_flame:null},
         excluded_superior_equipment:[],
@@ -286,7 +286,7 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
   assert.equal(await execute('return window.__upgradeRequests'), 1, 'repeated upgrade-plan submits share one request')
   await until(() => execute("return !!document.querySelector('[aria-label=\"Upgrade category\"]')"), 'upgrade tabs')
   assert.deepEqual(await execute("return [...document.querySelectorAll('[aria-label=\"Upgrade category\"] button')].map(b=>b.textContent)"),
-    ['Star Force', 'Flames', 'Potential', 'Overall'])
+    ['Star Force', 'Flames', 'Potential', 'Soul (KMS)', 'Overall'])
   assert.equal(await execute('return window.__upgradePayload.include_overall'), true)
   await visibleButton('Overall')
   await until(() => execute("return !!document.querySelector('.overall-upgrade-table')"), 'overall recommendations')
@@ -461,6 +461,8 @@ test('navigation, stale responses, persistence, sorting, and selected equipment 
       starforce: 'Star Force Calculator',
       flame: 'Flame Calculator',
       potential: 'Potential Calculator',
+      soul: PAGE_CONTENT.soul.heading,
+      soulpotential: PAGE_CONTENT.soulpotential.heading,
       equipment: 'Equipment Workshop',
       bugs: PAGE_CONTENT.bugs.heading,
     })[page]

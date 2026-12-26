@@ -10,6 +10,7 @@ from backend.calc import maplestory_potential as potential
 from backend.calc import starforce_calculator as starforce
 from backend.calc.overall_upgrade import overall_upgrade_order
 from backend.calc.gollux_transfer import configure_transfer
+from backend.calc.equipment_soul import soul_upgrade_candidates, equipment_soul_stats, validate_equipment_soul
 
 
 BLACK_FLAME_COST = 3_000_000
@@ -364,6 +365,8 @@ def _laddering_states(request, entries, main_stat, secondary_stats, offense_stat
                  'active': item['current_star_force'] >= settings['start_star']}
         states[slot] = state
         try:
+            if item.get('soul'):
+                raise ValueError('Soul progression belongs to the equipped weapon. Spare-copy Soul preparation is not modeled; disable laddering to compare ordinary Star Force restoration.')
             cap = maximum_star_force(item['equipment_level'], item['name'], item.get('destiny_transcendence'))
             if item.get('max_star_force') is not None:
                 cap = min(cap, item['max_star_force'])
@@ -436,13 +439,23 @@ def equipment_upgrade_plan(request: Mapping[str, Any]) -> dict[str, Any]:
     potential_effect_weights = _potential_effect_weights(
         main_stat, secondary_stats, offense_stat, flame_weights, potential_weights,
     )
-    results = {'starforce': [], 'flames': [], 'potential': []}
+    results = {'starforce': [], 'flames': [], 'potential': [], 'soul': []}
+    soul_weights = dict(potential_effect_weights)
+    soul_weights['IED_PCT'] = request.get('soul_weights', {}).get('IED_PCT', 0)
+    soul_weights['DAMAGE_PCT'] = flame_weights['boss_damage_pct_value']
+    soul_weights.update({'MAX_HP' if stat == 'HP' else stat: 1 for stat in main_stat})
+    soul_weights.update({'MAX_HP' if stat == 'HP' else stat: flame_weights['secondary_stat_value'] for stat in secondary_stats})
+    soul_weights['ATT' if offense_stat == 'ATT' else 'MAGIC_ATT'] = flame_weights['attack_value']
     excluded_superior = []
     flame_results = {flame_type: [] for flame_type in FLAME_COSTS}
     include_overall = request.get('include_overall', False)
     roll_states = []
 
     for item in request['equipment']:
+        validate_equipment_soul(item)
+        if 'soul' in categories:
+            results['soul'].extend(soul_upgrade_candidates(item, soul_weights,
+                allow_amplification=request.get('soul_amplification_enabled', False)))
         name = item['name']
         slot = str(item['slot']).split('-', 1)[0]
         level = item['equipment_level']
@@ -585,7 +598,8 @@ def equipment_upgrade_plan(request: Mapping[str, Any]) -> dict[str, Any]:
         ladder_states, ladder_notes = _laddering_states(request, results['starforce'], main_stat,
             secondary_stats, offense_stat, flame_weights, potential_weights)
         steps = overall_upgrade_order(results['starforce'], roll_states,
-            laddering_states=ladder_states, laddering_notes=ladder_notes)
+            laddering_states=ladder_states, laddering_notes=ladder_notes,
+            soul_candidates=results['soul'])
         overall = {
             'steps': steps, 'laddering_enabled': any(item.get('laddering') for item in request['equipment']),
             'laddering_status': [
@@ -603,6 +617,8 @@ def equipment_upgrade_plan(request: Mapping[str, Any]) -> dict[str, Any]:
 
     return {
         **({'overall_upgrade_order': overall} if include_overall else {}),
+        'soul_stats': {item['slot']: equipment_soul_stats(item.get('soul'))
+                       for item in request['equipment'] if item.get('soul')},
         'cube_type': cube_type,
         'cube_sale': cube_sale,
         'categories': categories,

@@ -3,6 +3,8 @@ export const PAGE_PATHS = {
   potential: '/calculators/potential',
   flame: '/calculators/flames',
   starforce: '/calculators/starforce',
+  soul: '/calculators/soul-amplification',
+  soulpotential: '/calculators/soul-potential',
   equipment: '/equipment',
   bugs: '/bug-report',
 }

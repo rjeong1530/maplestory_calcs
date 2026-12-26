@@ -3,7 +3,7 @@ import test from 'node:test'
 import { CLASS_STATS } from '../src/data/classStats.js'
 import { equipmentChoices } from '../src/data/flameEquipment.js'
 import { restoreEquipment } from '../src/data/equipmentSave.js'
-import { buildUpgradeRequest, combineStarforceSteps, orderStarforceSteps, restoreUpgradeSettings, restoreSecondaryStatWeight } from '../src/data/equipmentUpgrade.js'
+import { buildUpgradeRequest, combineStarforceSteps, orderStarforceSteps, restoreUpgradeSettings, restoreSecondaryStatWeight, SOUL_WEIGHT_LABELS } from '../src/data/equipmentUpgrade.js'
 
 test('upgrade requests carry the hat cooldown minimum', () => {
   const hat = { ...equipmentChoices('hat', 'Hero')[0], minimumCooldownSeconds: 4 }
@@ -228,9 +228,11 @@ test('upgrade requests map overall and weapon types, retain clean offense and de
 test('saved upgrade settings accept zero weights and recover from invalid values', () => {
   assert.deepEqual(restoreUpgradeSettings({ cube_type: 'invalid', base_stat_pct_value: 0,
     attack_pct_value: -1, crit_damage_pct_value: 'Infinity' }), {
-    categories: ['starforce', 'flames', 'potential'],
+    categories: ['starforce', 'flames', 'potential', 'soul'],
     cube_type: 'black', cube_sale: false, shining_starforce_sunday: true, mvp_rank: 'none',
     laddering_enabled: false,
+    soul_amplification_enabled: false,
+    soul_weights: Object.fromEntries(Object.keys(SOUL_WEIGHT_LABELS).map(key => [key, '0'])),
     base_stat_pct_value: '0', attack_pct_value: '10', crit_damage_pct_value: '8',
   })
 })
@@ -246,7 +248,7 @@ test('upgrade selections survive restoration and reach the API', () => {
   assert.equal('flame_cost_mesos' in request, false)
   assert.deepEqual(request.categories, ['flames'])
   assert.deepEqual(restoreUpgradeSettings({ categories: ['invalid'] }).categories,
-    ['starforce', 'flames', 'potential'])
+    ['starforce', 'flames', 'potential', 'soul'])
 })
 
 test('fixed ring four is excluded from all upgrade requests', () => {

@@ -9,7 +9,7 @@ import { buildPotentialTargets } from '../src/data/potentialTargets.js'
 import { CLASS_STATS } from '../src/data/classStats.js'
 
 test('migration contract: every route keeps its pre-Workshop URL', () => {
-  assert.deepEqual(PAGE_PATHS, legacyRoutes)
+  assert.deepEqual(Object.fromEntries(Object.keys(legacyRoutes).map(page => [page, PAGE_PATHS[page]])), legacyRoutes)
   for (const [page, path] of Object.entries(legacyRoutes)) assert.equal(pageForPath(path), page)
 })
 

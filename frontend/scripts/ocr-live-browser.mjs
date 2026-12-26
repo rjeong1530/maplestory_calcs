@@ -90,6 +90,7 @@ export async function liveBrowser(kind, temporary, cleanup) {
   const version = (await command('Browser.getVersion')).product
   return {
     version,
+    command,
     navigate: url => command('Page.navigate', { url }),
     evaluate: async expression => {
       const result = await command('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })

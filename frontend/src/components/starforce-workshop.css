@@ -194,57 +194,6 @@
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
-  .sf-chart {
-    margin: 1.5rem 0 0;
-    border-top: 1px solid var(--border);
-    padding-top: 1.25rem;
-  }
-  .sf-chart figcaption {
-    font-size: 13px;
-    font-weight: 650;
-  }
-  .sf-chart svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin-top: 0.75rem;
-    overflow: visible;
-  }
-  .sf-chart text {
-    fill: var(--text-secondary);
-    font-family: inherit;
-    font-size: 10px;
-  }
-  .sf-chart-hit-area {
-    cursor: crosshair;
-    outline: none;
-  }
-  .sf-chart-hit-area:focus-visible {
-    stroke: var(--primary);
-    stroke-dasharray: 3 3;
-    stroke-width: 1;
-  }
-  .sf-chart-active-point line {
-    stroke: var(--purple);
-    stroke-dasharray: 3 3;
-    opacity: .7;
-  }
-  .sf-chart-active-point circle {
-    fill: var(--surface);
-    stroke: var(--purple);
-    stroke-width: 2;
-  }
-  .sf-chart-readout {
-    min-height: 1.5em;
-    margin: .25rem 0 0;
-    padding: .5rem .75rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface-secondary);
-    color: var(--text-primary);
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-  }
   .sf-error {
     color: var(--danger-ink);
     background: var(--danger-bg);
@@ -358,10 +307,7 @@
     .sf-metrics .mw-stat:last-child {
       grid-column: auto;
     }
-    .sf-chart {
-      max-width: 620px;
-      margin-inline: auto;
-    }
+
   }
   @media (max-width: 699px) {
     .sf-form-grid {

@@ -80,7 +80,7 @@ export default function useEquipmentPlanner() {
       const current = draft?.equipment ?? equipment
       const previous = current[slot]?.id === item.id ? current[slot] : equipment[slot]
       const selected = previous?.id === item.id
-        ? { ...item, currentPotential: previous.currentPotential, currentFlames: previous.currentFlames,
+        ? { ...item, soul: previous.soul, currentPotential: previous.currentPotential, currentFlames: previous.currentFlames,
           currentFlameType: previous.currentFlameType, currentBossEquipment: previous.currentBossEquipment,
           currentStarForce: previous.currentStarForce ?? defaultStarForceForEquipment(item), starForceModes: previous.starForceModes,
           destinyTranscendence: previous.destinyTranscendence, scrollingWeaponOffense: previous.scrollingWeaponOffense,
@@ -92,6 +92,7 @@ export default function useEquipmentPlanner() {
         : { ...item, currentStarForce: defaultStarForceForEquipment(item), currentPotential: [], currentFlames: [], currentFlameType: form.flame_type,
           currentBossEquipment: item.config.boss_equipment ?? form.boss_equipment }
       return { ...draft, equipmentClass: draft?.equipmentClass ?? equipmentClass,
+        edits: { ...draft?.edits, [slot]: { ...(current[slot]?.id === item.id ? draft?.edits?.[slot] : {}), ...updates } },
         equipment: equipInSlot(current, slot, { ...selected, ...updates }) }
     })
     setActiveSlot(slot)
@@ -134,7 +135,8 @@ export default function useEquipmentPlanner() {
     setEquipmentClass(setupDraft.equipmentClass)
     // Keep any stats edited in another tab for unchanged items; imports supply their own stats.
     setEquipment(current => Object.fromEntries(Object.entries(setupDraft.equipment).map(([slot, item]) =>
-      [slot, !setupDraft.imported && current[slot]?.id === item.id ? current[slot] : item])))
+      [slot, !setupDraft.imported && current[slot]?.id === item.id
+        ? { ...current[slot], ...setupDraft.edits?.[slot] } : item])))
     if (setupDraft.scoreWeights) {
       setEquipmentWeights(current => ({ ...current, ...setupDraft.scoreWeights.flame }))
       setUpgradeSettings(current => ({ ...current, ...setupDraft.scoreWeights.potential }))
